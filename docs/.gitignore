@@ -1,5 +1,6 @@
 **/dist/
 **/public/docs/
+/util/public/vendor/
 **/node_modules/
 **/.astro/
 
