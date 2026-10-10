@@ -1,0 +1,16 @@
+@startuml
+!include ../_theme.puml
+title UC05 – Quản lý tài khoản nội bộ và bộ phận
+left to right direction
+actor Admin
+actor "Quản lý bộ phận" as Manager
+rectangle "Resort Management" {
+  usecase "Quản lý tài khoản nội bộ\nvà bộ phận" as UC05
+  usecase "Khóa / mở khóa tài khoản" as Lock
+  usecase "Bàn giao đầu mối" as Handover
+}
+Admin --> UC05
+Lock ..> UC05 : <<extend>>
+UC05 ..> Handover : <<extend>>\nkhi đổi vai trò/bộ phận
+Manager --> Handover
+@enduml

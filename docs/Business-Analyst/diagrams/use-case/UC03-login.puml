@@ -1,0 +1,14 @@
+@startuml
+!include ../_theme.puml
+title UC03 – Đăng nhập
+left to right direction
+actor "Người dùng có tài khoản" as User
+rectangle "Resort Management" {
+  usecase "Đăng nhập" as UC03
+  usecase "Xác thực danh tính" as Verify
+  usecase "Áp dụng vai trò và bộ phận" as RBAC
+}
+User --> UC03
+UC03 ..> Verify : <<include>>
+UC03 ..> RBAC : <<include>>
+@enduml

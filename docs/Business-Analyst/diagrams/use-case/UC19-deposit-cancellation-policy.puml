@@ -1,0 +1,14 @@
+@startuml
+!include ../_theme.puml
+title UC19 – Cấu hình chính sách cọc và hủy
+left to right direction
+actor "Quản lý tổng" as GM
+rectangle "Resort Management" {
+  usecase "Cấu hình chính sách cọc và hủy" as UC19
+  usecase "Kiểm tra tỷ lệ và mốc hoàn" as Validate
+  usecase "Áp dụng cho đặt phòng mới" as Apply
+}
+GM --> UC19
+UC19 ..> Validate : <<include>>
+UC19 ..> Apply : <<include>>
+@enduml

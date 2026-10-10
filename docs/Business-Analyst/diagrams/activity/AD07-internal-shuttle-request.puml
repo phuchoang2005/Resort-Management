@@ -1,0 +1,27 @@
+@startuml
+!include ../_theme.puml
+title AD07 – Gọi xe nội khu (UC16)
+|Khách hàng|
+start
+:Chọn điểm đón, điểm đến và số người;
+:Gửi yêu cầu gọi xe;
+|Hệ thống|
+:Thông báo đầu mối đưa đón;
+|Đầu mối đưa đón|
+:Chọn tài xế đang trong ca;
+|Tài xế|
+:Nhận cuốc và cập nhật "đang đến";
+|Hệ thống|
+:Thông báo khách;
+if (Khách hủy trước khi xe đến?) then (Có)
+  :Hủy yêu cầu và báo tài xế;
+  stop
+else (Không)
+  |Tài xế|
+  :Đón và trả khách;
+  :Cập nhật "hoàn thành";
+  |Hệ thống|
+  :Thông báo hoàn tất và lưu thời gian;
+  stop
+endif
+@enduml

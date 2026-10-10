@@ -1,0 +1,27 @@
+@startuml
+!include ../_theme.puml
+title AD16 – Báo cáo doanh thu và tổng quan vận hành (UC44, UC45)
+|Quản lý|
+start
+:Mở báo cáo hoặc bảng tổng quan;
+|Hệ thống|
+:Xác định vai trò và bộ phận;
+if (Quản lý tổng?) then (Có)
+  :Cho phép phạm vi toàn resort;
+else (Không)
+  :Giới hạn dữ liệu trong bộ phận;
+endif
+|Quản lý|
+:Chọn thời gian, nguồn hoặc KPI;
+|Hệ thống|
+:Tổng hợp từ giao dịch và dữ liệu vận hành;
+:Hiển thị bảng, biểu đồ và thời điểm cập nhật;
+|Quản lý|
+:Chọn một chỉ số cần kiểm tra;
+|Hệ thống|
+:Mở danh sách nguồn trong cùng phạm vi quyền;
+if (Có yêu cầu vượt phạm vi?) then (Có)
+  :Từ chối và ghi nhật ký truy cập;
+endif
+stop
+@enduml

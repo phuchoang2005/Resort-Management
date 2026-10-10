@@ -1,0 +1,26 @@
+@startuml
+!include ../_theme.puml
+title AD10 – Cấu hình và áp dụng chính sách cọc/hủy (UC19)
+|Quản lý tổng|
+start
+:Nhập tỷ lệ cọc và các mốc hoàn;
+|Hệ thống|
+if (Tỷ lệ 0–100%, mốc hợp lệ và không trùng?) then (Có)
+  :Lưu phiên bản chính sách mới;
+  :Ghi người thay đổi và thời điểm;
+  :Chỉ định hiệu lực cho đặt phòng tạo sau đó;
+  |Khách hàng|
+  :Tạo đặt phòng mới;
+  |Hệ thống|
+  :Gắn bản sao/phiên bản chính sách\nvào đặt phòng;
+  :Hiển thị tiền cọc và điều kiện hủy;
+  |Khách hàng|
+  :Xác nhận cam kết và thanh toán cọc;
+  |Hệ thống|
+  :Giữ chính sách đã gắn\ncho mọi lần tính hoàn sau này;
+  stop
+else (Không)
+  :Chỉ ra dữ liệu sai, không lưu;
+  stop
+endif
+@enduml

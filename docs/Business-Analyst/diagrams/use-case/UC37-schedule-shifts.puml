@@ -1,0 +1,18 @@
+@startuml
+!include ../_theme.puml
+title UC37 – Xếp ca
+left to right direction
+actor "Quản lý bộ phận" as Manager
+actor "Nhân viên" as Staff
+rectangle "Resort Management" {
+  usecase "Xếp ca" as UC37
+  usecase "Quản lý khung ca" as Shift
+  usecase "Kiểm tra trùng lịch" as Conflict
+  usecase "Thông báo lịch mới" as Notify
+}
+Manager --> UC37
+UC37 ..> Shift : <<include>>
+UC37 ..> Conflict : <<include>>
+UC37 ..> Notify : <<include>>
+Staff --> Notify
+@enduml

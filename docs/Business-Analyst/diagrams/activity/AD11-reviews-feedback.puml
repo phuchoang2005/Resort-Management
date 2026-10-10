@@ -1,0 +1,34 @@
+@startuml
+!include ../_theme.puml
+title AD11 – Đánh giá, phản hồi và kiểm duyệt (UC28, UC29)
+|Khách hàng|
+start
+:Chọn dịch vụ hoặc kỳ lưu trú để đánh giá;
+|Hệ thống|
+if (Đã hoàn thành và chưa đánh giá?) then (Có)
+  |Khách hàng|
+  :Chấm sao, viết bình luận, thêm ảnh;
+  |Hệ thống|
+  :Lưu và cập nhật điểm trung bình;
+  if (Đánh giá thấp?) then (Có)
+    :Thông báo quản lý liên quan;
+  endif
+else (Không)
+  :Từ chối và giải thích;
+  stop
+endif
+|Quản lý|
+:Xem và viết phản hồi;
+|Hệ thống|
+:Công khai phản hồi và báo khách;
+if (Nội dung bị báo vi phạm?) then (Có)
+  |Quản lý tổng|
+  :Đánh giá lý do kiểm duyệt;
+  if (Xác định vi phạm?) then (Có)
+    :Ẩn đánh giá và ghi lý do;
+    |Hệ thống|
+    :Loại khỏi điểm trung bình\nnhưng giữ bản ghi;
+  endif
+endif
+stop
+@enduml

@@ -1,0 +1,18 @@
+@startuml
+!include ../_theme.puml
+title UC08 – Đặt phòng
+left to right direction
+actor "Khách hàng" as Customer
+actor "Bộ hẹn giờ" as Timer
+rectangle "Resort Management" {
+  usecase "Đặt phòng" as UC08
+  usecase "Kiểm tra phòng trống" as Availability
+  usecase "Thanh toán cọc" as Deposit
+  usecase "Hủy giữ chỗ hết hạn" as Expire
+}
+Customer --> UC08
+UC08 ..> Availability : <<include>>
+UC08 ..> Deposit : <<include>>
+Timer --> Expire
+Expire ..> UC08 : <<extend>>
+@enduml

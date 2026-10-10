@@ -1,0 +1,14 @@
+@startuml
+!include ../_theme.puml
+title UC31 – Cấu hình tích điểm và kho phần thưởng
+left to right direction
+actor "Quản lý tổng" as GM
+rectangle "Resort Management" {
+  usecase "Cấu hình tích điểm\nvà kho phần thưởng" as UC31
+  usecase "Cấu hình tỷ lệ tích điểm" as Rate
+  usecase "Quản lý phần thưởng" as Reward
+}
+GM --> UC31
+Rate ..> UC31 : <<extend>>
+Reward ..> UC31 : <<extend>>
+@enduml

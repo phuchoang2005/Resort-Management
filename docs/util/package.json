@@ -6,7 +6,7 @@
     "doc": "docs"
   },
   "scripts": {
-    "dev": "astro dev",
+    "dev": "npm run copy:assets && astro dev",
     "copy:assets": "node copy-assets.mjs",
     "build": "npm run copy:assets && astro build",
     "preview": "astro preview",

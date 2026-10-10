@@ -1,0 +1,14 @@
+@startuml
+!include ../_theme.puml
+title UC32 – Đổi điểm lấy phần thưởng
+left to right direction
+actor "Khách hàng" as Customer
+rectangle "Resort Management" {
+  usecase "Đổi điểm lấy phần thưởng" as UC32
+  usecase "Kiểm tra điểm và số lượng" as Validate
+  usecase "Trừ điểm và phát hành mã" as Issue
+}
+Customer --> UC32
+UC32 ..> Validate : <<include>>
+UC32 ..> Issue : <<include>>
+@enduml

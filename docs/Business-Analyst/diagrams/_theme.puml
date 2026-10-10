@@ -1,0 +1,17 @@
+' Giao diện dùng chung cho sơ đồ BA
+skinparam backgroundColor transparent
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #475569
+skinparam ActorBorderColor #0F766E
+skinparam ActorFontColor #134E4A
+skinparam UsecaseBorderColor #2563EB
+skinparam UsecaseBackgroundColor #EFF6FF
+skinparam ActivityBorderColor #2563EB
+skinparam ActivityBackgroundColor #EFF6FF
+skinparam ActivityDiamondBorderColor #D97706
+skinparam ActivityDiamondBackgroundColor #FFFBEB
+skinparam NoteBorderColor #94A3B8
+skinparam NoteBackgroundColor #F8FAFC
+

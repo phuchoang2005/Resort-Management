@@ -1,0 +1,16 @@
+@startuml
+!include ../_theme.puml
+title UC09 – Quản lý đặt phòng tại quầy
+left to right direction
+actor "Lễ tân" as Reception
+rectangle "Resort Management" {
+  usecase "Quản lý đặt phòng tại quầy" as UC09
+  usecase "Tạo đặt phòng hộ khách" as Create
+  usecase "Đổi phòng / ngày" as Change
+  usecase "Ghi nhận tiền cọc" as Deposit
+}
+Reception --> UC09
+Create ..> UC09 : <<extend>>
+Change ..> UC09 : <<extend>>
+Create ..> Deposit : <<include>>
+@enduml

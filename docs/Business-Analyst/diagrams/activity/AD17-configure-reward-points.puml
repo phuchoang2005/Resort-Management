@@ -1,0 +1,41 @@
+@startuml
+!include ../_theme.puml
+title AD17 – Cấu hình tích điểm và phần thưởng (UC31)
+|Quản lý tổng|
+start
+:Chọn cấu hình tích điểm hoặc kho phần thưởng;
+if (Cấu hình tỷ lệ tích điểm?) then (Có)
+  :Nhập tỷ lệ mới;
+  |Hệ thống|
+  if (Tỷ lệ hợp lệ?) then (Có)
+    :Lưu phiên bản và thời điểm hiệu lực;
+    :Chỉ áp dụng cho thanh toán về sau;
+    stop
+  else (Không)
+    :Báo lỗi, giữ cấu hình hiện tại;
+    stop
+  endif
+else (Kho phần thưởng)
+  |Quản lý tổng|
+  :Thêm, sửa, ngưng hoặc xóa phần thưởng;
+  |Hệ thống|
+  if (Yêu cầu xóa?) then (Có)
+    if (Đã có khách đổi?) then (Có)
+      :Từ chối xóa, gợi ý ngưng;
+      stop
+    else (Không)
+      :Xóa phần thưởng chưa phát sinh;
+      stop
+    endif
+  else (Không)
+    :Kiểm tra giá điểm, số lượng và hạn dùng;
+    if (Dữ liệu hợp lệ?) then (Có)
+      :Lưu thay đổi;
+      :Giữ nguyên mã đã phát hành;
+    else (Không)
+      :Báo lỗi, không lưu;
+    endif
+    stop
+  endif
+endif
+@enduml

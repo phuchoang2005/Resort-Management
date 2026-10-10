@@ -1,0 +1,30 @@
+@startuml
+!include ../_theme.puml
+title AD08 – Đổi điểm và sử dụng mã (UC32, UC33)
+|Khách hàng|
+start
+:Chọn phần thưởng và xác nhận đổi;
+|Hệ thống|
+if (Đủ điểm và còn số lượng?) then (Có)
+  :Trừ điểm và giảm số lượng\ntrong cùng giao dịch;
+  :Phát hành mã kèm hạn dùng;
+else (Không)
+  :Không trừ điểm, báo lý do;
+  stop
+endif
+|Khách hàng|
+:Xuất trình mã;
+|Lễ tân / Nhân viên|
+:Quét hoặc nhập mã;
+|Hệ thống|
+if (Mã hợp lệ, còn hạn, chưa dùng?) then (Có)
+  |Lễ tân / Nhân viên|
+  :Xác nhận cung cấp quyền lợi;
+  |Hệ thống|
+  :Đánh dấu mã đã dùng;
+  stop
+else (Không)
+  :Từ chối và hiển thị lý do;
+  stop
+endif
+@enduml

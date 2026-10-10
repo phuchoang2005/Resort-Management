@@ -1,0 +1,16 @@
+@startuml
+!include ../_theme.puml
+title UC43 – Quản lý giao dịch
+left to right direction
+actor "Quản lý tổng" as GM
+rectangle "Resort Management" {
+  usecase "Quản lý giao dịch" as UC43
+  usecase "Lọc và đối soát" as Reconcile
+  usecase "Tạo giao dịch điều chỉnh" as Adjust
+  usecase "Giữ nguyên giao dịch gốc" as Immutable
+}
+GM --> UC43
+UC43 ..> Reconcile : <<include>>
+Adjust ..> UC43 : <<extend>>
+Adjust ..> Immutable : <<include>>
+@enduml

@@ -1,0 +1,14 @@
+@startuml
+!include ../_theme.puml
+title UC30 – Xem điểm và hạng thành viên
+left to right direction
+actor "Khách hàng" as Customer
+rectangle "Resort Management" {
+  usecase "Xem điểm và hạng thành viên" as UC30
+  usecase "Xem lịch sử điểm" as History
+  usecase "Xem tiến độ lên hạng" as Tier
+}
+Customer --> UC30
+UC30 ..> History : <<include>>
+Tier ..> UC30 : <<extend>>\nưu tiên thấp
+@enduml

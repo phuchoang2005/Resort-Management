@@ -1,0 +1,18 @@
+@startuml
+!include ../_theme.puml
+title UC20 – Hủy đặt phòng và hoàn cọc
+left to right direction
+actor "Khách hàng" as Customer
+actor "Lễ tân" as Reception
+rectangle "Resort Management" {
+  usecase "Hủy đặt phòng và hoàn cọc" as UC20
+  usecase "Tính tiền hoàn" as RefundCalc
+  usecase "Giải phóng phòng" as Release
+  usecase "Ghi giao dịch hoàn" as Refund
+}
+Customer --> UC20
+Reception --> UC20 : hủy hộ
+UC20 ..> RefundCalc : <<include>>
+UC20 ..> Release : <<include>>
+Refund ..> UC20 : <<extend>>\nkhi mức hoàn > 0
+@enduml

@@ -1,0 +1,18 @@
+@startuml
+!include ../_theme.puml
+title UC23 – Xử lý công việc
+left to right direction
+actor "Nhân viên bộ phận" as Staff
+actor "Đầu mối bộ phận" as Coordinator
+rectangle "Resort Management" {
+  usecase "Xử lý công việc" as UC23
+  usecase "Cập nhật đang xử lý / hoàn thành" as Status
+  usecase "Báo không thực hiện được" as Failed
+  usecase "Gửi yêu cầu liên bộ phận" as CrossDept
+}
+Staff --> UC23
+UC23 ..> Status : <<include>>
+Failed ..> UC23 : <<extend>>
+CrossDept ..> UC23 : <<extend>>
+Coordinator --> Failed : phân công lại
+@enduml

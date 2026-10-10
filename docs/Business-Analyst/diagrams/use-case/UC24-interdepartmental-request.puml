@@ -1,0 +1,18 @@
+@startuml
+!include ../_theme.puml
+title UC24 – Gửi yêu cầu liên bộ phận
+left to right direction
+actor "Nhân viên bộ phận" as Staff
+actor "Đầu mối bộ phận nhận" as Coordinator
+actor "Hệ thống" as System
+rectangle "Resort Management" {
+  usecase "Gửi yêu cầu liên bộ phận" as UC24
+  usecase "Gắn yêu cầu / phòng gốc" as Context
+  usecase "Tạo việc dọn phòng tự động" as AutoClean
+}
+Staff --> UC24
+Coordinator --> UC24
+UC24 ..> Context : <<include>>
+System --> AutoClean
+AutoClean ..> UC24 : <<extend>>
+@enduml

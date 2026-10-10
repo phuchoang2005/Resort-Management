@@ -1,0 +1,30 @@
+@startuml
+!include ../_theme.puml
+title AD02 – Check-in (UC10)
+|Khách hàng|
+start
+:Cung cấp mã đặt phòng hoặc thông tin cá nhân;
+|Lễ tân|
+:Tìm đặt phòng và xác nhận khách;
+|Hệ thống|
+if (Đặt phòng hợp lệ cho hôm nay?) then (Có)
+  :Kiểm tra trạng thái phòng;
+  if (Phòng đã dọn và trống?) then (Có)
+    |Lễ tân|
+    :Xác nhận check-in và giao phòng;
+  else (Không)
+    |Lễ tân|
+    :Chọn phòng khác cùng loại\nhoặc báo khách chờ;
+    :Báo buồng phòng ưu tiên dọn;
+  endif
+  |Hệ thống|
+  :Mở lượt lưu trú và hóa đơn;
+  :Chuyển phòng sang "có khách";
+  :Kích hoạt quyền đặt dịch vụ;
+  :Gửi thông báo chào mừng;
+  stop
+else (Không)
+  :Báo lý do không thể check-in;
+  stop
+endif
+@enduml

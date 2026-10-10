@@ -3,3 +3,5 @@
 **/node_modules/
 **/.astro/
 
+# PlantUML output: chỉ lưu source .puml trong repository
+/Business-Analyst/diagrams/**/*.svg

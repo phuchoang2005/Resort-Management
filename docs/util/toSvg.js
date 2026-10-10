@@ -16,11 +16,21 @@ const path = require('path');
 const { spawnSync } = require('child_process');
 
 const ROOT = path.resolve(__dirname, '..');
-const IGNORED_DIRS = new Set(['node_modules', '.git', '.github']);
+const IGNORED_DIRS = new Set(['node_modules', '.git', '.github', '.astro', 'dist', 'public']);
+const plantUmlEnv = {
+  ...process.env,
+  // PlantUML chỉ render file, không cần giao diện đồ họa. Cấu hình này giúp
+  // lệnh hoạt động ổn định trên CI, container và máy không có display server.
+  JAVA_TOOL_OPTIONS: [process.env.JAVA_TOOL_OPTIONS, '-Djava.awt.headless=true']
+    .filter(Boolean)
+    .join(' '),
+};
 
 function findPumlFiles(dir, results = []) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-    if (entry.name.startsWith('.')) continue;
+    // File bắt đầu bằng dấu chấm là file ẩn; dấu gạch dưới là PlantUML
+    // include dùng chung (ví dụ _theme.puml), không phải sơ đồ độc lập.
+    if (entry.name.startsWith('.') || entry.name.startsWith('_')) continue;
     const fullPath = path.join(dir, entry.name);
     if (entry.isDirectory()) {
       if (!IGNORED_DIRS.has(entry.name)) findPumlFiles(fullPath, results);
@@ -39,7 +49,7 @@ function resolveTargets(args) {
 // The Homebrew `plantuml` wrapper locates its own bundled JDK, so a missing or
 // stubbed `java` on PATH is not itself a problem -- only a missing `plantuml` is.
 function assertPlantUmlAvailable() {
-  const probe = spawnSync('plantuml', ['-version'], { encoding: 'utf8' });
+  const probe = spawnSync('plantuml', ['-version'], { encoding: 'utf8', env: plantUmlEnv });
   if (probe.error || probe.status !== 0) {
     console.error('Error: the `plantuml` CLI is required but was not found on PATH.');
     console.error('  macOS:  brew install plantuml graphviz');
@@ -60,27 +70,28 @@ function main() {
 
   assertPlantUmlAvailable();
 
-  let failed = 0;
+  // Khởi động Java một lần cho toàn bộ sơ đồ nhanh hơn đáng kể so với chạy
+  // một tiến trình PlantUML cho từng file.
+  const result = spawnSync(
+    'plantuml',
+    ['-tsvg', '-nometadata', ...targets],
+    { encoding: 'utf8', env: plantUmlEnv }
+  );
 
+  let failed = 0;
   for (const pumlPath of targets) {
     const svgPath = pumlPath.replace(/\.puml$/i, '.svg');
-    // -o takes a directory; passing the source's own directory keeps the SVG
-    // as a sibling of the .puml so relative markdown links stay stable.
-    const result = spawnSync(
-      'plantuml',
-      ['-tsvg', '-nometadata', '-o', path.dirname(pumlPath), pumlPath],
-      { encoding: 'utf8' }
-    );
-
-    if (result.status !== 0 || !fs.existsSync(svgPath)) {
+    if (!fs.existsSync(svgPath)) {
       failed += 1;
       console.error(`FAILED ${path.relative(ROOT, pumlPath)}`);
-      const detail = [result.stdout, result.stderr].filter(Boolean).join('\n').trim();
-      if (detail) console.error(detail);
       continue;
     }
-
     console.log(`${path.relative(ROOT, pumlPath)} -> ${path.relative(ROOT, svgPath)}`);
+  }
+
+  if (result.error || result.status !== 0) {
+    const detail = [result.stdout, result.stderr].filter(Boolean).join('\n').trim();
+    if (detail) console.error(detail);
   }
 
   console.log(`\n${targets.length - failed}/${targets.length} diagram(s) compiled.`);

@@ -1,0 +1,18 @@
+@startuml
+!include ../_theme.puml
+title UC39 – Đổi ca và xin nghỉ
+left to right direction
+actor "Nhân viên" as Staff
+actor "Đồng nghiệp" as Peer
+actor "Quản lý bộ phận" as Manager
+rectangle "Resort Management" {
+  usecase "Đổi ca và xin nghỉ" as UC39
+  usecase "Đồng nghiệp đồng ý đổi ca" as Consent
+  usecase "Phê duyệt đề nghị" as Approve
+}
+Staff --> UC39
+Peer --> Consent
+Consent ..> UC39 : <<include>>\nkhi đổi ca
+Manager --> Approve
+Approve ..> UC39 : <<include>>
+@enduml

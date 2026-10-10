@@ -1,0 +1,14 @@
+@startuml
+!include ../_theme.puml
+title UC35 – Chơi mini-game nhận điểm
+left to right direction
+actor "Khách hàng" as Customer
+rectangle "Resort Management" {
+  usecase "Chơi mini-game nhận điểm" as UC35
+  usecase "Kiểm tra lượt chơi" as Quota
+  usecase "Cộng điểm khi trúng" as Reward
+}
+Customer --> UC35
+UC35 ..> Quota : <<include>>
+Reward ..> UC35 : <<extend>>\nkhi trúng
+@enduml

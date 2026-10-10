@@ -1,0 +1,33 @@
+@startuml
+!include ../_theme.puml
+title AD09 – Đăng nhập và áp dụng phân quyền (UC03, UC05)
+|Người dùng|
+start
+:Nhập thông tin đăng nhập;
+|Hệ thống|
+:Xác thực danh tính;
+if (Thông tin đúng?) then (Có)
+  if (Tài khoản đang hoạt động?) then (Có)
+    :Nạp vai trò, bộ phận và phạm vi quyền;
+    :Tạo phiên đăng nhập;
+    :Hiển thị màn hình theo vai trò;
+    |Người dùng|
+    :Thực hiện thao tác nghiệp vụ;
+    |Hệ thống|
+    :Kiểm tra quyền ở thời điểm thao tác;
+    if (Còn quyền?) then (Có)
+      :Cho phép và ghi nhật ký nếu nhạy cảm;
+      stop
+    else (Không)
+      :Từ chối, làm mới quyền hoặc đăng xuất;
+      stop
+    endif
+  else (Không)
+    :Từ chối và hướng dẫn liên hệ quản trị;
+    stop
+  endif
+else (Không)
+  :Báo sai thông tin, cho nhập lại;
+  stop
+endif
+@enduml

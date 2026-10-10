@@ -1,0 +1,16 @@
+@startuml
+!include ../_theme.puml
+title UC07 – Quản lý phòng và loại phòng
+left to right direction
+actor "Quản lý tổng" as GM
+actor "Lễ tân" as Reception
+actor "Buồng phòng / Kỹ thuật" as Staff
+rectangle "Resort Management" {
+  usecase "Quản lý phòng và loại phòng" as UC07
+  usecase "Cập nhật trạng thái phòng" as Status
+}
+GM --> UC07
+Reception --> Status
+Staff --> Status
+Status ..> UC07 : <<extend>>
+@enduml

@@ -1,0 +1,16 @@
+@startuml
+!include ../_theme.puml
+title UC15 – Xem bản đồ resort
+left to right direction
+actor "Khách vãng lai" as Guest
+actor "Khách hàng" as Customer
+rectangle "Resort Management" {
+  usecase "Xem bản đồ resort" as UC15
+  usecase "Xem địa điểm và dịch vụ" as Place
+  usecase "Đặt dịch vụ / Gọi xe" as Action
+}
+Guest --> UC15
+Customer --> UC15
+UC15 ..> Place : <<include>>
+Action ..> UC15 : <<extend>>
+@enduml
