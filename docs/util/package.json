@@ -8,10 +8,11 @@
   "scripts": {
     "dev": "npm run copy:assets && astro dev",
     "copy:assets": "node copy-assets.mjs",
-    "build": "npm run copy:assets && astro build",
+    "check:links": "node check-links.mjs",
+    "build": "npm run check:links && npm run copy:assets && astro build",
     "preview": "astro preview",
-    "test": "npm run build",
-    "diagrams:build": "node toSvg.js"
+    "diagrams:build": "node toSvg.js",
+    "markdown": "npm run copy:assets && astro build"
   },
   "keywords": [],
   "author": "",
@@ -23,6 +24,7 @@
     "katex": "^0.16.47",
     "marked": "^12.0.2",
     "mermaid": "^12.1.0",
+    "redoc": "^2.5.4",
     "tailwindcss": "^4.3.3"
   }
 }

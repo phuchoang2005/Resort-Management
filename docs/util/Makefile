@@ -1,4 +1,4 @@
-.PHONY: install dev build preview test diagrams run
+.PHONY: install dev build docs preview test diagrams run
 
 install:
 	npm ci
@@ -12,8 +12,8 @@ build:
 preview: 
 	npm run preview
 
-test:
-	npm test
+markdown:
+	npm run mardown
 
 diagrams:
 	npm run diagrams:build

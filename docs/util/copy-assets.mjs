@@ -3,6 +3,7 @@ import { basename, relative, resolve, sep } from 'node:path';
 
 const source = process.env.DOCS_ROOT ? resolve(process.env.DOCS_ROOT) : resolve(import.meta.dirname, '..');
 const destination = resolve(import.meta.dirname, 'public', 'docs');
+const vendorDestination = resolve(import.meta.dirname, 'public', 'vendor');
 const utilityDirectory = basename(import.meta.dirname);
 
 async function containsMarkdown(directory) {
@@ -26,6 +27,14 @@ const rootAssets = (await readdir(source, { withFileTypes: true }))
 
 await rm(destination, { recursive: true, force: true });
 await mkdir(destination, { recursive: true });
+await mkdir(vendorDestination, { recursive: true });
+
+// Keep API documentation self-contained: ReDoc is pinned by package-lock and
+// the OpenAPI source is copied below with the other documentation assets.
+await cp(
+  resolve(import.meta.dirname, 'node_modules', 'redoc', 'bundles', 'redoc.standalone.js'),
+  resolve(vendorDestination, 'redoc.standalone.js'),
+);
 
 await Promise.all(rootAssets.map((entry) => cp(resolve(source, entry.name), resolve(destination, entry.name))));
 

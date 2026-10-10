@@ -1,6 +1,6 @@
 # Markdown documentation reader
 
-This Astro app turns the Markdown files in its parent directory into a static documentation site. It has no project-specific content or folder list: moving `util/` beside a different documentation repository is enough to reuse it.
+This Astro app turns the Markdown files in its parent directory into a static documentation site. It also renders a local OpenAPI source as a ReDoc SPA when `Solution-Architecture/03-backend-api/openapi.yaml` is present.
 
 ## Requirements
 
@@ -43,7 +43,7 @@ For other Linux distributions, install a supported Node.js version, `npm`, and `
    make preview
    ```
 
-Open the local URL printed by Astro. For production output, run `make build`; the static site is written to `util/dist/`. Run `make preview` to build and serve that output, `make test` to verify a production build, and `make diagrams` to render PlantUML files. `make run` remains an alias for `make preview`.
+Open the local URL printed by Astro. The document library is at `/`; the ReDoc SPA is at `/api-reference/`. `make docs` (or `make build`) writes the static site to `util/dist/`. Run `make preview` to serve that output, `make test` to verify a production build, and `make diagrams` to render PlantUML files. `make run` remains an alias for `make preview`.
 
 If you must run the commands from another working directory, set `DOCS_ROOT` to the absolute path of the documentation repository.
 
@@ -55,6 +55,7 @@ If you must run the commands from another working directory, set `DOCS_ROOT` to 
 - The homepage automatically lists each direct child `README.md` at `<field>/README.md`, in path order.
 - Non-Markdown files under a field directory, plus non-Markdown files at repository root, are copied to `public/docs/` before the build. Any `dist/` directory is excluded as generated output.
 - Relative Markdown links and images resolve to their corresponding generated document and copied asset paths.
+- `Solution-Architecture/03-backend-api/openapi.yaml` is the only API source. It is copied to the site and loaded by the pinned, locally bundled ReDoc dependency; the built SPA does not require a ReDoc CDN.
 
 ## Optional diagrams
 
