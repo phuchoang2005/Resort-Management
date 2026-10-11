@@ -1,13 +1,5 @@
-# Resort Management Documentation
+# Resort Management — đồ án Android
 
-Bộ tài liệu thống nhất từ yêu cầu nghiệp vụ đến thiết kế giải pháp cho hệ thống quản lý resort.
+Tài liệu đang dùng nằm trong [docs/](docs/README.md). Đây là phạm vi rút gọn cho đồ án khoảng 9 tuần, ưu tiên Android với ba vai trò Khách/Nhân viên/Admin, NestJS làm nguồn dữ liệu chính và Admin WebUI đơn giản bằng Waku + Ant Design.
 
-| Nhóm | Nội dung |
-|---|---|
-| [Business Analyst](Business-Analyst/README.md) | Yêu cầu Product Owner, use case, user story và sơ đồ nghiệp vụ |
-| [Solution Architecture](Solution-Architecture/README.md) | Thiết kế Android, backend, dữ liệu, bảo mật, API và quyết định kiến trúc |
-| [Documentation utility](util/README.md) | Cách chạy website tài liệu, ReDoc và build diagram |
-
-## Nguyên tắc truy vết
-
-ID `Rxx`, `UCxx`, `USxx` thuộc tài liệu BA. Các quyết định kiến trúc dùng `ADR-xxx`; endpoint và schema dùng duy nhất nguồn [OpenAPI](Solution-Architecture/03-backend-api/openapi.yaml). Mọi tài liệu kiến trúc phải chỉ ra quy tắc nghiệp vụ được bảo vệ thay vì lặp lại định nghĩa kỹ thuật.
+`staled-docs/` là tài liệu của phương án lớn hơn trước đây, chỉ dùng để tham khảo. Khi có khác biệt, hãy theo [tài liệu hiện hành](docs/README.md).

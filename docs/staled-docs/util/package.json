@@ -1,0 +1,30 @@
+{
+  "name": "markdown-documentation-reader",
+  "version": "1.0.0",
+  "description": "A focused Astro reader for Markdown documentation in a repository.",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "dev": "npm run copy:assets && astro dev",
+    "copy:assets": "node copy-assets.mjs",
+    "check:links": "node check-links.mjs",
+    "build": "npm run check:links && npm run copy:assets && astro build",
+    "preview": "astro preview",
+    "diagrams:build": "node toSvg.js",
+    "markdown": "npm run copy:assets && astro build"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@tailwindcss/vite": "^4.3.3",
+    "astro": "^7.3.5",
+    "katex": "^0.16.47",
+    "marked": "^12.0.2",
+    "mermaid": "^12.1.0",
+    "redoc": "^2.5.4",
+    "tailwindcss": "^4.3.3"
+  }
+}

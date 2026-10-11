@@ -1,8 +1,8 @@
 **/dist/
 **/public/docs/
-/util/public/vendor/
+**/public/vendor/
 **/node_modules/
 **/.astro/
 
-# PlantUML output: chỉ lưu source .puml trong repository
-/Business-Analyst/diagrams/**/*.svg
+# Chỉ version nguồn sơ đồ (.puml); mọi SVG được tạo lại khi chạy/build docs.
+**/*.svg
