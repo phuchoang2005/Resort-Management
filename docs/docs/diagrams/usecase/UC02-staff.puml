@@ -1,9 +1,9 @@
 @startuml
 !include ../_theme.puml
-title UC02 — Chức năng của nhân viên trên Android
+title UC02 — Chức năng của nhân viên trên Android và iOS
 left to right direction
 actor "Nhân viên" as Staff
-rectangle "Android + NestJS API" {
+rectangle "Ứng dụng KMP + NestJS API" {
   usecase "Đăng nhập" as Login
   usecase "Xem/tìm đặt phòng" as Bookings
   usecase "Check-in" as CheckIn

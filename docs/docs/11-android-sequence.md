@@ -1,6 +1,6 @@
-# 11 — Sequence Diagram Android cho toàn bộ MVP
+# 11 — Sequence Diagram ứng dụng Kotlin Multiplatform
 
-Các sơ đồ mô tả đường đi từ UI Android đến NestJS/PostgreSQL và cache Room. `POST/PATCH` chỉ được coi là thành công khi server xác nhận; Room nhận **response server** hoặc kết quả GET sau đó. Các nhánh `409` giữ nguyên trạng thái local và hiển thị thông báo có thể hiểu. Endpoint chi tiết nằm tại [API contract](06-api-contract.md).
+Các sơ đồ mô tả đường đi từ Compose Multiplatform UI dùng chung đến NestJS/PostgreSQL và Room KMP. Luồng giống nhau trên Android và iOS; chỉ HTTP engine, đường dẫn database và kho token nằm sau adapter nền tảng. `POST/PATCH` chỉ được coi là thành công khi server xác nhận; Room nhận **response server** hoặc kết quả GET sau đó. Các nhánh `409` giữ nguyên trạng thái local và hiển thị thông báo có thể hiểu. Endpoint chi tiết nằm tại [API contract](06-api-contract.md).
 
 ## S1. Đăng nhập, khởi tạo phiên và điều hướng theo vai trò
 
@@ -12,9 +12,9 @@ sequenceDiagram
   participant R as AuthRepository
   participant API as NestJS Auth API
   participant SM as SessionManager
-  participant S as SessionStore
-  participant DB as Room cache
-  participant NAV as AppNavHost
+  participant S as SecureSessionStore
+  participant DB as Room KMP cache
+  participant NAV as AppNavHost dùng chung
   U->>UI: Nhập email và mật khẩu
   UI->>VM: login(credentials)
   VM->>R: login(credentials)
@@ -34,7 +34,7 @@ sequenceDiagram
   end
 ```
 
-Admin đăng nhập Android bằng tài khoản do seed/quản trị tạo và vào graph ADMIN; cùng tài khoản có thể đăng nhập Waku WebUI. Đăng ký khách cũng qua `AuthRepository` với `POST /auth/register`, sau đó đăng nhập; không cho client tự chọn vai trò `STAFF/ADMIN`.
+Admin đăng nhập trên Android hoặc iOS bằng tài khoản do seed/quản trị tạo và vào graph ADMIN; cùng tài khoản có thể đăng nhập Waku WebUI. Đăng ký khách cũng qua `AuthRepository` với `POST /auth/register`, sau đó đăng nhập; không cho client tự chọn vai trò `STAFF/ADMIN`.
 
 ## S2. Xem cache, tìm phòng và đặt phòng
 
@@ -332,7 +332,7 @@ sequenceDiagram
   participant VM as FeatureViewModel
   participant R as Repository
   participant API as NestJS API
-  participant L as Room cache
+  participant L as Room KMP cache
   participant S as SessionManager
   U->>VM: Gửi POST với một ý định ghi
   VM->>R: submit(payload, stableKey)
@@ -352,7 +352,7 @@ sequenceDiagram
   opt API trả 401 hoặc người dùng logout
     R->>S: onUnauthorized() hoặc logout()
     S->>L: clearAll cache
-    S->>S: xóa token DataStore
+    S->>S: xóa token Keystore/Keychain
     S-->>U: quay về đăng nhập
   end
 ```
@@ -363,11 +363,11 @@ Nếu request chưa bao giờ tới server, retry cùng key tạo một bản gh
 
 ```mermaid
 sequenceDiagram
-  actor A as Admin Android
+  actor A as Admin mobile
   participant AM as AdminViewModel
   participant AR as AdminRepository
   actor W as Admin WebUI
-  actor E as Nhân viên Android
+  actor E as Nhân viên mobile
   participant VM as RoomStatusViewModel
   participant SR as StaffRepository
   participant API as NestJS Catalog API
@@ -410,4 +410,4 @@ sequenceDiagram
   end
 ```
 
-Admin có thể tạo/sửa/vô hiệu hóa loại phòng, phòng, dịch vụ, slot và tài khoản nhân viên trên **cả Android lẫn WebUI** qua cùng `/admin/*` API. Ví dụ trên dùng phòng/loại phòng; các form còn lại theo cùng mẫu request/response/lỗi. Thay đổi không tự đẩy realtime đến client còn lại; tải lại khi mở hoặc bấm Refresh. Nhân viên chỉ được chuyển `AVAILABLE ↔ MAINTENANCE`, không dùng nút này để bỏ qua dọn phòng.
+Admin có thể tạo/sửa/vô hiệu hóa loại phòng, phòng, dịch vụ, slot và tài khoản nhân viên trên **Android, iOS hoặc WebUI** qua cùng `/admin/*` API. Ví dụ trên dùng phòng/loại phòng; các form còn lại theo cùng mẫu request/response/lỗi. Thay đổi không tự đẩy realtime đến client còn lại; tải lại khi mở hoặc bấm Refresh. Nhân viên chỉ được chuyển `AVAILABLE ↔ MAINTENANCE`, không dùng nút này để bỏ qua dọn phòng.

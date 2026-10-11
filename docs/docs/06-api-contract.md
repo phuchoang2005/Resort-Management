@@ -1,6 +1,6 @@
 # 06 — Hợp đồng API tối thiểu
 
-Đây là hợp đồng để Android (Khách, Nhân viên, Admin), NestJS và WebUI làm song song. Tiền tố `/api/v1`, JSON UTF-8, ID dạng UUID, tiền VND số nguyên. Ngày phòng `YYYY-MM-DD` theo `Asia/Ho_Chi_Minh`; thời điểm dùng ISO 8601 có offset. Mọi endpoint trừ `register/login`, danh mục phòng/dịch vụ công khai đều cần `Authorization: Bearer <token>`.
+Đây là hợp đồng để client KMP Android/iOS (Khách, Nhân viên, Admin), NestJS và WebUI làm song song. Tiền tố `/api/v1`, JSON UTF-8, ID dạng UUID, tiền VND số nguyên. Ngày phòng `YYYY-MM-DD` theo `Asia/Ho_Chi_Minh`; thời điểm dùng ISO 8601 có offset. Mọi endpoint trừ `register/login`, danh mục phòng/dịch vụ công khai đều cần `Authorization: Bearer <token>`.
 
 ## Quy ước phản hồi
 
@@ -46,7 +46,7 @@ Trả object trực tiếp hoặc danh sách `{ items: [...] }`. Không bọc nh
 | Nhân viên đã nhận | `POST /staff/requests/{id}/complete` | — | `DONE`, dọn phòng thì room `AVAILABLE` |
 | Nhân viên/Admin | `PATCH /rooms/{id}/status` | `status: MAINTENANCE/AVAILABLE` | chỉ `AVAILABLE ↔ MAINTENANCE`; không dùng để bỏ qua việc dọn |
 
-Admin CRUD dùng `/admin/room-types`, `/admin/rooms`, `/admin/services`, `/admin/service-slots`, `/admin/staff`: `GET` danh sách, `POST` tạo, `PATCH /{id}` cập nhật. **Admin Android và Waku WebUI dùng đúng các endpoint/DTO này**, không có API riêng cho từng giao diện. `active=false` thay cho `DELETE` với bản ghi đã dùng. Dữ liệu nhân viên trả ra không bao giờ gồm `passwordHash`. Các endpoint Admin chỉ nhận vai trò `ADMIN`, bất kể request đến từ mobile hay WebUI.
+Admin CRUD dùng `/admin/room-types`, `/admin/rooms`, `/admin/services`, `/admin/service-slots`, `/admin/staff`: `GET` danh sách, `POST` tạo, `PATCH /{id}` cập nhật. **Admin trên Android/iOS và Waku WebUI dùng đúng các endpoint/DTO này**, không có API riêng cho từng giao diện. `active=false` thay cho `DELETE` với bản ghi đã dùng. Dữ liệu nhân viên trả ra không bao giờ gồm `passwordHash`. Các endpoint Admin chỉ nhận vai trò `ADMIN`, bất kể request đến từ mobile hay WebUI.
 
 ## Shape dữ liệu hai phía dùng chung
 
@@ -79,4 +79,4 @@ Content-Type: application/json
 
 ## Quy trình chốt contract
 
-Tuần 1, nhóm chốt tên field/path, enum, ví dụ JSON và fixture để làm **UI tương tác trước**; chưa cần triển khai nghiệp vụ server. Android/WebUI tạo fake repository theo đúng shape response, không hardcode dữ liệu trong Screen. Từ tuần 3, NestJS dựng DTO và xuất OpenAPI bằng `@nestjs/swagger`; file xuất từ server (hoặc endpoint Swagger của môi trường demo) là đặc tả máy đọc được. Bảng endpoint và quy tắc trong trang này là mốc phạm vi; khi thay tên field/path, sửa DTO, ví dụ request/response và trang này trong cùng PR. Mỗi endpoint có một fixture thành công và ít nhất một fixture lỗi nghiệp vụ trong repo; không để ba phía tự đoán tên field hoặc enum.
+Tuần 1, nhóm chốt tên field/path, enum, ví dụ JSON và fixture để làm **UI tương tác trước**; chưa cần triển khai nghiệp vụ server. Ứng dụng KMP và WebUI tạo fake repository theo đúng shape response, không hardcode dữ liệu trong Screen. Từ tuần 3, NestJS dựng DTO và xuất OpenAPI bằng `@nestjs/swagger`; file xuất từ server (hoặc endpoint Swagger của môi trường demo) là đặc tả máy đọc được. Bảng endpoint và quy tắc trong trang này là mốc phạm vi; khi thay tên field/path, sửa DTO, ví dụ request/response và trang này trong cùng PR. Mỗi endpoint có một fixture thành công và ít nhất một fixture lỗi nghiệp vụ trong repo; không để client Android/iOS, server và WebUI tự đoán tên field hoặc enum.

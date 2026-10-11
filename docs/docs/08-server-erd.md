@@ -1,6 +1,6 @@
 # 08 — Sơ đồ CSDL quan hệ của NestJS/PostgreSQL
 
-Sơ đồ là **mô hình logic cho toàn bộ MVP** trong [phạm vi](01-pham-vi.md). Prisma model và migration khi triển khai phải giữ các khóa, quan hệ và ràng buộc dưới đây. PostgreSQL là nguồn dữ liệu nghiệp vụ chính; [SQLite Android](10-android-sqlite.md) chỉ là bản sao đọc có thể xóa. Quan hệ 1–n/1–1 dùng khóa ngoại thật, không chỉ là field ID trong JSON; điều này phù hợp với cách [Prisma mô hình hóa quan hệ](https://www.prisma.io/docs/orm/data-modeling/relational-databases).
+Sơ đồ là **mô hình logic cho toàn bộ MVP** trong [phạm vi](01-pham-vi.md). Prisma model và migration khi triển khai phải giữ các khóa, quan hệ và ràng buộc dưới đây. PostgreSQL là nguồn dữ liệu nghiệp vụ chính; [Room KMP/SQLite](10-android-sqlite.md) chỉ là bản sao đọc có thể xóa trên từng thiết bị. Quan hệ 1–n/1–1 dùng khóa ngoại thật, không chỉ là field ID trong JSON; điều này phù hợp với cách [Prisma mô hình hóa quan hệ](https://www.prisma.io/docs/orm/data-modeling/relational-databases).
 
 ## ERD
 

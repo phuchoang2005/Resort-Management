@@ -1,5 +1,5 @@
-# Resort Management — đồ án Android
+# Resort Management — ứng dụng Kotlin Multiplatform
 
-Tài liệu đang dùng nằm trong [docs/](docs/README.md). Đây là phạm vi rút gọn cho đồ án khoảng 9 tuần, ưu tiên Android với ba vai trò Khách/Nhân viên/Admin, NestJS làm nguồn dữ liệu chính và Admin WebUI đơn giản bằng Waku + Ant Design.
+Tài liệu triển khai nằm trong [docs/](docs/README.md). Phạm vi là một đồ án khoảng 9 tuần với ứng dụng di động Android và iOS dùng Kotlin Multiplatform cùng Compose Multiplatform cho ba vai trò Khách, Nhân viên và Admin. NestJS/PostgreSQL giữ dữ liệu nghiệp vụ chính; Waku + Ant Design cung cấp giao diện quản trị bổ sung.
 
-`staled-docs/` là tài liệu của phương án lớn hơn trước đây, chỉ dùng để tham khảo. Khi có khác biệt, hãy theo [tài liệu hiện hành](docs/README.md).
+Thư mục `docs/` là nguồn đặc tả duy nhất. Mọi thay đổi phạm vi, hợp đồng API, kiến trúc client hoặc kế hoạch bàn giao phải được cập nhật tại đây trước khi triển khai.

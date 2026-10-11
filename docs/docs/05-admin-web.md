@@ -1,6 +1,6 @@
 # 05 — Admin WebUI bằng Waku và Ant Design
 
-WebUI là **kênh quản trị bổ sung**; Admin cũng thực hiện các tác vụ dưới đây trên Android. Waku cung cấp routing theo file và ranh giới server/client component; màn hình nhập liệu Ant Design là client component (`'use client'`) gọi NestJS API. Cách này bám theo [Waku](https://waku.gg/) và [Ant Design](https://ant.design/docs/react/getting-started/). Cả hai giao diện gọi cùng `/admin/*` API, không dùng Waku server action hay Android Room để ghi trực tiếp DB: NestJS là nguồn ghi duy nhất.
+WebUI là **kênh quản trị bổ sung**; Admin cũng thực hiện các tác vụ dưới đây trên ứng dụng Android/iOS. Waku cung cấp routing theo file và ranh giới server/client component; màn hình nhập liệu Ant Design là client component (`'use client'`) gọi NestJS API. Cách này bám theo [Waku](https://waku.gg/) và [Ant Design](https://ant.design/docs/react/getting-started/). Cả WebUI và ứng dụng gọi cùng `/admin/*` API, không dùng Waku server action hay Room KMP để ghi trực tiếp DB: NestJS là nguồn ghi duy nhất.
 
 ## Màn hình cần có
 
@@ -13,7 +13,7 @@ WebUI là **kênh quản trị bổ sung**; Admin cũng thực hiện các tác 
 | Khung dịch vụ | Tạo/sửa khung giờ và sức chứa; không giảm dưới số lượt đã xác nhận |
 | Nhân viên | Tạo tài khoản, đổi trạng thái hoạt động; mật khẩu khởi tạo đổi qua quy trình đơn giản hoặc seed demo |
 
-Không có dashboard doanh thu, báo cáo, chat, quản lý booking hay xử lý yêu cầu trên WebUI hoặc Admin Android. Admin cần nhìn thấy lỗi nghiệp vụ server trả về khi sửa cấu hình, ví dụ không thể chuyển phòng đang có khách sang bảo trì. Hai giao diện có cùng quyền và cùng tập CRUD tối thiểu; có thể khác bố cục để phù hợp màn hình.
+Không có dashboard doanh thu, báo cáo, chat, quản lý booking hay xử lý yêu cầu trên WebUI hoặc màn Admin mobile. Admin cần nhìn thấy lỗi nghiệp vụ server trả về khi sửa cấu hình, ví dụ không thể chuyển phòng đang có khách sang bảo trì. Các giao diện có cùng quyền và cùng tập CRUD tối thiểu; có thể khác bố cục để phù hợp màn hình.
 
 ## Cách tổ chức nhanh
 

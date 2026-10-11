@@ -2,9 +2,9 @@
 
 ## Trách nhiệm và stack
 
-Một ứng dụng NestJS, một PostgreSQL, một API JSON chung cho Android (cả ba vai trò) và Admin WebUI. Nest module chia theo nghiệp vụ: `auth`, `catalog`, `bookings`, `services`, `requests`, `billing`, `admin`. Mỗi module có controller nhận request, DTO được validate, service chứa quy tắc, và truy cập DB. Không cần CQRS/event bus, microservice, Redis, S3 hay worker. Nest hỗ trợ tổ chức theo [controller/provider](https://docs.nestjs.com/controllers), [ValidationPipe](https://docs.nestjs.com/application/validation) và sinh [OpenAPI](https://docs.nestjs.com/openapi/introduction).
+Một ứng dụng NestJS, một PostgreSQL, một API JSON chung cho ứng dụng KMP Android/iOS (cả ba vai trò) và Admin WebUI. Nest module chia theo nghiệp vụ: `auth`, `catalog`, `bookings`, `services`, `requests`, `billing`, `admin`. Mỗi module có controller nhận request, DTO được validate, service chứa quy tắc, và truy cập DB. Không cần CQRS/event bus, microservice, Redis, S3 hay worker. Nest hỗ trợ tổ chức theo [controller/provider](https://docs.nestjs.com/controllers), [ValidationPipe](https://docs.nestjs.com/application/validation) và sinh [OpenAPI](https://docs.nestjs.com/openapi/introduction).
 
-Dùng Prisma với migration để nhóm cùng có schema và seed có thể lặp lại. Chỉ `server/` đọc/ghi DB; Waku không truy cập DB trực tiếp. Dữ liệu nghiệp vụ được trả qua API, không lấy nguồn từ cache Android hoặc WebUI. Tắt/mở app không làm mất đặt phòng, trạng thái hay khoản thanh toán.
+Dùng Prisma với migration để nhóm cùng có schema và seed có thể lặp lại. Chỉ `server/` đọc/ghi DB; Waku không truy cập DB trực tiếp. Dữ liệu nghiệp vụ được trả qua API, không lấy nguồn từ Room KMP hoặc WebUI. Tắt/mở app trên bất kỳ nền tảng nào không làm mất đặt phòng, trạng thái hay khoản thanh toán.
 
 ## Mô hình dữ liệu tối thiểu
 

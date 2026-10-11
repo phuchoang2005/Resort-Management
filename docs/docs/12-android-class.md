@@ -1,6 +1,6 @@
-# 12 — Class Diagram Android cho toàn bộ MVP
+# 12 — Class Diagram client Kotlin Multiplatform
 
-Các sơ đồ mô tả class/interface cần có để triển khai [cấu trúc module](09-android-structure.md). Tên là hợp đồng thiết kế, có thể đổi nhất quán trong PR nếu API đổi. Hàm Compose như `LoginScreen`, `SearchRoomsScreen`, `StaffRequestsScreen` là **function**, nên nằm trong cây thư mục và sequence, không vẽ sai thành class. `Route` giữ ViewModel và điều hướng; `Screen` nhận state/callback. Không có Domain layer riêng cho MVP: quy tắc quyết định ở NestJS, repository Android điều phối API + cache.
+Các sơ đồ mô tả class/interface trong `commonMain` để triển khai [cấu trúc KMP](09-android-structure.md). Tên là hợp đồng thiết kế, có thể đổi nhất quán trong PR nếu API đổi. Hàm Compose như `LoginScreen`, `SearchRoomsScreen`, `StaffRequestsScreen` là **function**, nên nằm trong cây thư mục và sequence, không vẽ sai thành class. `Route` giữ ViewModel và điều hướng; `Screen` nhận state/callback. Không có Domain layer riêng cho MVP: quy tắc quyết định ở NestJS, repository dùng chung điều phối Ktor + Room KMP.
 
 ## C1. Class phụ thuộc và trách nhiệm
 
@@ -17,7 +17,8 @@ classDiagram
     +staffRepository
     +adminRepository
   }
-  class SessionStore {
+  class SecureSessionStore {
+    <<expect/actual boundary>>
     +readSession()
     +saveSession()
     +clear()
@@ -28,8 +29,8 @@ classDiagram
     +logout()
   }
   class ApiClientFactory {
-    +createRetrofit()
-    +createAuthInterceptor()
+    +createHttpClient()
+    +installAuthPlugin()
   }
   class AppDatabase {
     +catalogDao()
@@ -228,7 +229,7 @@ classDiagram
   AppContainer --> StaffRepository : cấp
   AppContainer --> AdminRepository : cấp
   AuthRepository --> SessionManager : cập nhật phiên
-  SessionManager --> SessionStore : lưu token
+  SessionManager --> SecureSessionStore : lưu token
   SessionManager --> AppDatabase : xóa cache
   LoginViewModel --> AuthRepository
   RegisterViewModel --> AuthRepository
@@ -254,11 +255,11 @@ classDiagram
   DefaultAdminRepository ..|> AdminRepository
 ```
 
-Để không biến sơ đồ thành mạng đường nối khó đọc, các dependency API/DAO của implementation được chốt ở bảng dưới. Repository không tạo Retrofit/Room bằng tay; `AppContainer` truyền vào constructor.
+Để không biến sơ đồ thành mạng đường nối khó đọc, các dependency API/DAO của implementation được chốt ở bảng dưới. Repository không tạo Ktor client hoặc Room bằng tay; `AppContainer` truyền vào constructor.
 
 | Implementation | Remote API | Local DAO | Kết quả chính |
 |---|---|---|---|
-| `AuthRepository` | `AuthApi` | `SessionStore` | token/role, xóa cache khi đổi user |
+| `AuthRepository` | `AuthApi` | `SecureSessionStore` | token/role, xóa cache khi đổi user |
 | `DefaultBookingRepository` | `BookingApi`, `CatalogApi` | `BookingDao`, `CatalogDao` | catalog, tìm/đặt/hủy phòng |
 | `DefaultServiceRepository` | `ServiceApi` | `ServiceDao`, `InvoiceDao` | slot, lượt dịch vụ, khoản hóa đơn |
 | `DefaultRequestRepository` | `RequestApi` | `RequestDao` | yêu cầu và lịch sử |
@@ -463,7 +464,7 @@ classDiagram
   CachedRequestHistoryEntity --> CachedSupportRequestEntity : requestId
 ```
 
-`AppDatabase` ở sơ đồ C2 là class đã định nghĩa trong C1; hai khối được vẽ riêng để dễ đọc. C2 chỉ liệt kê field đại diện trong hình; [ERD SQLite](10-android-sqlite.md) là danh sách cột đầy đủ. DTO network (`AuthDtos`, `BookingDtos`, `ServiceDtos`, `RequestDtos`, `InvoiceDtos`, `AdminDtos`) ánh xạ theo [API contract](06-api-contract.md), không dùng trực tiếp làm `@Entity` hay `UiState`. `AdminApi` dùng cùng `/admin/*` endpoint với Waku; tài khoản nhân viên không tạo bảng Room riêng.
+`AppDatabase` ở sơ đồ C2 là class đã định nghĩa trong C1; hai khối được vẽ riêng để dễ đọc. C2 chỉ liệt kê field đại diện trong hình; [ERD SQLite](10-android-sqlite.md) là danh sách cột đầy đủ. DTO network (`AuthDtos`, `BookingDtos`, `ServiceDtos`, `RequestDtos`, `InvoiceDtos`, `AdminDtos`) ánh xạ theo [API contract](06-api-contract.md), không dùng trực tiếp làm `@Entity` hay `UiState`. `AdminApi` dùng cùng `/admin/*` endpoint với Waku; tài khoản nhân viên không tạo bảng Room riêng. `ApiClientFactory`, entity, DAO và repository ở `commonMain`; HTTP engine, database builder và `SecureSessionStore` có triển khai Android/iOS riêng.
 
 ## C3. State và enum màn hình
 

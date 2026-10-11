@@ -3,12 +3,12 @@
 title AD08 — Admin cấu hình dữ liệu nền và tài khoản nhân viên
 |Admin|
 start
-:Đăng nhập Android hoặc Waku WebUI;
+:Đăng nhập Android, iOS hoặc Waku WebUI;
 |NestJS|
 :Xác thực role ADMIN;
 if (Đúng quyền?) then (Không)
   :Trả 401/403;
-  |Android / Waku WebUI|
+  |Ứng dụng KMP / Waku WebUI|
   :Hiển thị lỗi truy cập;
   stop
 endif
@@ -16,14 +16,14 @@ endif
 :Chọn loại phòng, phòng, dịch vụ,
 slot hoặc tài khoản nhân viên;
 :Nhập dữ liệu và lưu;
-|Android / Waku WebUI|
+|Ứng dụng KMP / Waku WebUI|
 :Gửi POST/PATCH admin API;
 |NestJS|
 :Kiểm tra DTO, unique, giá/sức chứa,
 quan hệ và lịch sử sử dụng;
 if (Dữ liệu hợp lệ?) then (Không)
   :Trả 400/409;
-  |Android / Waku WebUI|
+  |Ứng dụng KMP / Waku WebUI|
   :Giữ form, hiển thị lỗi trường;
   stop
 endif
@@ -34,7 +34,7 @@ if (Ngừng sử dụng bản ghi có lịch sử?) then (Có)
 endif
 |NestJS|
 :Trả bản ghi mới;
-|Android / Waku WebUI|
+|Ứng dụng KMP / Waku WebUI|
 :Tải lại danh sách;
 |Admin|
 :Kiểm tra dữ liệu demo;

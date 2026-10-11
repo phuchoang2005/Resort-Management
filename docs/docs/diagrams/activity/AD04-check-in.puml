@@ -4,7 +4,7 @@ title AD04 — Nhân viên check-in và mở hóa đơn
 |Nhân viên|
 start
 :Tìm booking, xem phòng và ngày đến;
-|Android|
+|Ứng dụng KMP|
 :POST /staff/bookings/{id}/check-in;
 |NestJS|
 :Kiểm tra quyền STAFF;
@@ -16,7 +16,7 @@ if (Điều kiện hợp lệ?) then (Không)
   :Rollback;
   |NestJS|
   :Trả 409 INVALID_STATE;
-  |Android|
+  |Ứng dụng KMP|
   :Hiển thị lý do và tải lại booking;
   stop
 endif
@@ -26,7 +26,7 @@ endif
 :Commit;
 |NestJS|
 :Trả booking mới;
-|Android|
+|Ứng dụng KMP|
 :Tải hóa đơn, cập nhật Room cache;
 |Nhân viên|
 :Xem xác nhận check-in;

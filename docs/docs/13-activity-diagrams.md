@@ -1,30 +1,30 @@
 # 13 — Activity Diagram cho các luồng MVP
 
-Sơ đồ mô tả quyết định nghiệp vụ từ giao diện đến NestJS và PostgreSQL. Android chỉ ghi cache khi server đã xác nhận; NestJS kiểm tra quyền, trạng thái và tính nguyên tử của từng thao tác. Các trạng thái và điều kiện ở [nghiệp vụ MVP](02-nghiep-vu.md) và endpoint ở [API contract](06-api-contract.md) là nguồn đối chiếu khi hiện thực.
+Sơ đồ mô tả quyết định nghiệp vụ từ giao diện Compose Multiplatform đến NestJS và PostgreSQL. Client chỉ ghi Room KMP cache khi server đã xác nhận; NestJS kiểm tra quyền, trạng thái và tính nguyên tử của từng thao tác. Các trạng thái và điều kiện ở [nghiệp vụ MVP](02-nghiep-vu.md) và endpoint ở [API contract](06-api-contract.md) là nguồn đối chiếu khi hiện thực.
 
 Git chỉ lưu các file `.puml`. Nếu xem trực tiếp Markdown trên GitHub, dùng liên kết **Nguồn PlantUML** dưới từng sơ đồ; chạy `npm --prefix docs/util run dev` hoặc `build` để tạo SVG và xem hình trong bộ đọc tài liệu.
 
-Các làn **Khách, Nhân viên, Admin** là người thao tác. **Android/Waku** hiển thị và gửi yêu cầu. **NestJS** ra quyết định nghiệp vụ. **PostgreSQL** lưu trạng thái chính. Nhánh kết thúc sau lỗi nghĩa là người dùng ở lại màn hình và có thể sửa/tải lại, không phải ứng dụng đóng.
+Các làn **Khách, Nhân viên, Admin** là người thao tác. **Ứng dụng KMP/Waku** hiển thị và gửi yêu cầu. **NestJS** ra quyết định nghiệp vụ. **PostgreSQL** lưu trạng thái chính. Nhánh kết thúc sau lỗi nghĩa là người dùng ở lại màn hình và có thể sửa/tải lại, không phải ứng dụng đóng.
 
 | ID | Luồng | Chủ sở hữu gợi ý |
 |---|---|---|
-| AD01 | Đăng ký, đăng nhập, tạo phiên Android | Android auth + NestJS auth |
-| AD02–03 | Tìm/đặt phòng và hủy đặt phòng | Android booking + NestJS booking |
-| AD04 | Check-in và tạo hóa đơn | Android staff + NestJS booking/billing |
-| AD05 | Đặt, hủy, hoàn thành dịch vụ | Android service + NestJS service |
-| AD06 | Gửi, hủy, nhận, hoàn thành yêu cầu | Android request/staff + NestJS request |
-| AD07 | Thanh toán, check-out, dọn phòng | Android staff + NestJS billing/request |
-| AD08 | Admin quản lý dữ liệu nền | Android Admin/Waku + NestJS catalog/auth |
-| AD09 | Bật/tắt bảo trì phòng | Android staff + NestJS room |
-| AD10 | Offline, retry, xóa phiên | Android core + NestJS idempotency |
+| AD01 | Đăng ký, đăng nhập, tạo phiên mobile | KMP auth + NestJS auth |
+| AD02–03 | Tìm/đặt phòng và hủy đặt phòng | KMP booking + NestJS booking |
+| AD04 | Check-in và tạo hóa đơn | KMP staff + NestJS booking/billing |
+| AD05 | Đặt, hủy, hoàn thành dịch vụ | KMP service + NestJS service |
+| AD06 | Gửi, hủy, nhận, hoàn thành yêu cầu | KMP request/staff + NestJS request |
+| AD07 | Thanh toán, check-out, dọn phòng | KMP staff + NestJS billing/request |
+| AD08 | Admin quản lý dữ liệu nền | KMP Admin/Waku + NestJS catalog/auth |
+| AD09 | Bật/tắt bảo trì phòng | KMP staff + NestJS room |
+| AD10 | Offline, retry, xóa phiên | KMP core + NestJS idempotency |
 
 <span id="ad01"></span>
 
-## AD01 — Đăng ký, đăng nhập và phiên Android
+## AD01 — Đăng ký, đăng nhập và phiên mobile
 
 ![Activity Diagram AD01: đăng ký, đăng nhập và điều hướng theo vai trò](diagrams/activity/AD01-auth.svg)
 
-[Nguồn PlantUML AD01](diagrams/activity/AD01-auth.puml). Admin có graph Android riêng và có thể đăng nhập Waku WebUI. Đổi tài khoản trên Android phải xóa cache của phiên cũ trước khi hiển thị dữ liệu mới.
+[Nguồn PlantUML AD01](diagrams/activity/AD01-auth.puml). Admin có graph dùng chung trên Android/iOS và có thể đăng nhập Waku WebUI. Đổi tài khoản trên ứng dụng phải xóa cache của phiên cũ trước khi hiển thị dữ liệu mới.
 
 <span id="ad02"></span>
 
@@ -40,7 +40,7 @@ Các làn **Khách, Nhân viên, Admin** là người thao tác. **Android/Waku*
 
 ![Activity Diagram AD03: xem và hủy booking trước ngày check-in](diagrams/activity/AD03-cancel-booking.svg)
 
-[Nguồn PlantUML AD03](diagrams/activity/AD03-cancel-booking.puml). Khách chỉ thao tác trên booking của mình; Android không tự đổi trạng thái `CANCELLED` trước response thành công.
+[Nguồn PlantUML AD03](diagrams/activity/AD03-cancel-booking.puml). Khách chỉ thao tác trên booking của mình; client không tự đổi trạng thái `CANCELLED` trước response thành công.
 
 <span id="ad04"></span>
 
@@ -80,7 +80,7 @@ Các làn **Khách, Nhân viên, Admin** là người thao tác. **Android/Waku*
 
 ![Activity Diagram AD08: Admin quản lý phòng, dịch vụ, slot và tài khoản nhân viên](diagrams/activity/AD08-admin.svg)
 
-[Nguồn PlantUML AD08](diagrams/activity/AD08-admin.puml). Admin thao tác trên Android hoặc WebUI Waku + Ant Design, cùng đi qua API NestJS. Bản ghi đã có lịch sử được ngừng dùng bằng `active=false` để không mất liên kết cũ.
+[Nguồn PlantUML AD08](diagrams/activity/AD08-admin.puml). Admin thao tác trên Android, iOS hoặc WebUI Waku + Ant Design, cùng đi qua API NestJS. Bản ghi đã có lịch sử được ngừng dùng bằng `active=false` để không mất liên kết cũ.
 
 <span id="ad09"></span>
 
@@ -98,4 +98,4 @@ Các làn **Khách, Nhân viên, Admin** là người thao tác. **Android/Waku*
 
 [Nguồn PlantUML AD10](diagrams/activity/AD10-offline-retry.puml). Khi không có response xác nhận, UI không báo thành công. Retry một ý định ghi giữ cùng key và payload; logout/401 xóa token lẫn Room cache.
 
-Các luồng thông điệp chi tiết và lớp Android tương ứng nằm ở [Sequence Diagram](11-android-sequence.md) và [Class Diagram](12-android-class.md).
+Các luồng thông điệp chi tiết và lớp KMP tương ứng nằm ở [Sequence Diagram](11-android-sequence.md) và [Class Diagram](12-android-class.md).

@@ -1,118 +1,110 @@
-# 09 — Cấu trúc thư mục Android hoàn chỉnh
+# 09 — Cấu trúc dự án Kotlin Multiplatform
 
-Cây dưới đây là **đích triển khai cho MVP**, không phải bộ khung đã được tạo trong repo. Một app Android, tám Gradle module: `:app`, `:core`, `:feature:auth`, `:feature:booking`, `:feature:services`, `:feature:requests`, `:feature:staff`, `:feature:admin`. Dùng package gốc ví dụ `vn.edu.resortmanagement`; nhóm thay bằng application ID thật một lần ở tuần 1. Không tạo module domain/use-case/DI riêng chỉ để đủ tầng.
+Cây dưới đây là **đích triển khai cho MVP Android và iOS**. Dự án có tám Gradle module KMP và một Xcode wrapper. Package gốc minh họa là `vn.edu.resortmanagement`; nhóm chọn application ID/bundle ID thật một lần trong tuần 1. Tất cả feature dùng `commonMain`; source set nền tảng chỉ chứa adapter bắt buộc.
 
 ```text
-android/
-├── README.md                         # chạy emulator, API URL, build APK
-├── settings.gradle.kts                # include 8 module
-├── build.gradle.kts                   # plugin chung
+mobile/
+├── README.md
+├── settings.gradle.kts
+├── build.gradle.kts
 ├── gradle.properties
-├── gradle/libs.versions.toml          # khóa version tập trung
+├── gradle/libs.versions.toml
 ├── gradlew / gradlew.bat
-├── app/
+├── composeApp/                         # app shell và framework iOS
 │   ├── build.gradle.kts
 │   └── src/
-│       ├── main/
+│       ├── commonMain/kotlin/vn/edu/resortmanagement/
+│       │   ├── App.kt                  # theme + AppNavHost
+│       │   ├── AppContainer.kt         # constructor injection
+│       │   └── navigation/Routes.kt
+│       ├── androidMain/
 │       │   ├── AndroidManifest.xml
-│       │   └── java/vn/edu/resortmanagement/
-│       │       ├── ResortApplication.kt
-│       │       ├── MainActivity.kt
-│       │       ├── AppContainer.kt      # lắp API, Room, repository, factory
-│       │       ├── AppNavHost.kt        # graph GUEST/STAFF/ADMIN, guard theo role
-│       │       └── navigation/Routes.kt # tên route/argument ổn định
-│       └── androidTest/.../AppNavigationTest.kt
+│       │   └── kotlin/.../MainActivity.kt
+│       ├── iosMain/kotlin/.../MainViewController.kt
+│       └── commonTest/kotlin/.../AppNavigationTest.kt
+├── iosApp/                             # Xcode project rất mỏng
+│   ├── iosApp.xcodeproj/
+│   └── iosApp/
+│       ├── iOSApp.swift
+│       ├── ContentView.swift           # nhúng MainViewController
+│       └── Info.plist
 ├── core/
 │   ├── build.gradle.kts
-│   └── src/main/java/vn/edu/resortmanagement/core/
-│       ├── model/                     # UserRole, BookingStatus, RoomStatus,
-│       │   └── Enums.kt               # ServiceStatus, RequestStatus, ApiError
-│       ├── network/
-│       │   ├── ApiClientFactory.kt     # Retrofit/OkHttp/base URL
-│       │   ├── AuthInterceptor.kt      # bearer token
-│       │   ├── ApiErrorMapper.kt       # HTTP code -> lỗi UI
-│       │   └── dto/                   # DTO chung, tách file theo nghiệp vụ
-│       │       ├── AuthDtos.kt
-│       │       ├── BookingDtos.kt
-│       │       ├── ServiceDtos.kt
-│       │       ├── RequestDtos.kt
-│       │       ├── InvoiceDtos.kt
-│       │       └── AdminDtos.kt
-│       ├── session/
-│       │   ├── SessionStore.kt         # DataStore token/role/userId
-│       │   └── SessionManager.kt       # login/logout/401, xóa cache khi đổi user
-│       ├── database/
-│       │   ├── AppDatabase.kt          # danh sách Entity và DAO; owner nền sửa
-│       │   ├── CacheSyncDao.kt         # thời điểm tải theo resource
-│       │   ├── catalog/                # RoomTypeEntity, RoomEntity, CatalogDao
-│       │   ├── booking/                # BookingEntity, BookingDao, InvoiceEntity,
-│       │   │                           # InvoiceItemEntity, InvoiceDao
-│       │   ├── services/               # ServiceEntity, SlotEntity,
-│       │   │                           # ServiceBookingEntity, ServiceDao
-│       │   └── requests/               # SupportRequestEntity, RequestDao
-│       ├── ui/
-│       │   ├── ResortTheme.kt
-│       │   ├── LoadingView.kt
-│       │   ├── EmptyView.kt
-│       │   └── ErrorView.kt
-│       └── util/DateMoneyFormatter.kt
+│   ├── schemas/                        # Room schema export, commit vào Git
+│   └── src/
+│       ├── commonMain/kotlin/vn/edu/resortmanagement/core/
+│       │   ├── model/Enums.kt
+│       │   ├── network/
+│       │   │   ├── ApiClientFactory.kt
+│       │   │   ├── AuthPlugin.kt
+│       │   │   ├── ApiErrorMapper.kt
+│       │   │   └── dto/                # Auth, Booking, Service, Request, Invoice, Admin
+│       │   ├── session/
+│       │   │   ├── SecureSessionStore.kt
+│       │   │   └── SessionManager.kt
+│       │   ├── database/
+│       │   │   ├── AppDatabase.kt
+│       │   │   ├── DatabaseFactory.kt
+│       │   │   ├── CacheSyncDao.kt
+│       │   │   ├── catalog/
+│       │   │   ├── booking/
+│       │   │   ├── services/
+│       │   │   └── requests/
+│       │   ├── ui/                     # theme token, Loading, Empty, Error
+│       │   └── util/DateMoneyFormatter.kt
+│       ├── androidMain/kotlin/.../core/
+│       │   ├── network/HttpEngine.android.kt
+│       │   ├── database/DatabaseFactory.android.kt
+│       │   └── session/SecureSessionStore.android.kt
+│       ├── iosMain/kotlin/.../core/
+│       │   ├── network/HttpEngine.ios.kt
+│       │   ├── database/DatabaseFactory.ios.kt
+│       │   └── session/SecureSessionStore.ios.kt
+│       └── commonTest/kotlin/.../core/
 ├── feature/auth/
-│   ├── build.gradle.kts
-│   └── src/main/java/vn/edu/resortmanagement/auth/
-│       ├── data/AuthApi.kt
-│       ├── data/AuthRepository.kt
-│       ├── ui/LoginRoute.kt / LoginScreen.kt / LoginViewModel.kt
-│       └── ui/RegisterRoute.kt / RegisterScreen.kt / RegisterViewModel.kt
+│   └── src/commonMain/kotlin/.../auth/
+│       ├── data/AuthApi.kt / AuthRepository.kt
+│       └── ui/Login* / Register*
 ├── feature/booking/
-│   ├── build.gradle.kts
-│   └── src/main/java/vn/edu/resortmanagement/booking/
-│       ├── data/BookingApi.kt
-│       ├── data/BookingRepository.kt
-│       ├── data/BookingCacheMapper.kt
+│   └── src/commonMain/kotlin/.../booking/
+│       ├── data/BookingApi.kt / BookingRepository.kt / BookingCacheMapper.kt
 │       ├── model/BookingSummary.kt
-│       └── ui/SearchRooms*, BookingDetail*, MyBookings*
+│       └── ui/SearchRooms* / BookingDetail* / MyBookings* / Invoice*
 ├── feature/services/
-│   ├── build.gradle.kts
-│   └── src/main/java/vn/edu/resortmanagement/services/
+│   └── src/commonMain/kotlin/.../services/
 │       ├── data/ServiceApi.kt / ServiceRepository.kt / ServiceCacheMapper.kt
-│       ├── model/ServiceSummary.kt
-│       └── ui/ServiceCatalog*, ServiceBookingDetail*
+│       └── ui/ServiceCatalog* / ServiceBookingDetail*
 ├── feature/requests/
-│   ├── build.gradle.kts
-│   └── src/main/java/vn/edu/resortmanagement/requests/
+│   └── src/commonMain/kotlin/.../requests/
 │       ├── data/RequestApi.kt / RequestRepository.kt / RequestCacheMapper.kt
-│       ├── model/RequestSummary.kt
-│       └── ui/CreateRequest*, MyRequests*, RequestDetail*
+│       └── ui/CreateRequest* / MyRequests* / RequestDetail*
 ├── feature/staff/
-│   ├── build.gradle.kts
-│   └── src/main/java/vn/edu/resortmanagement/staff/
+│   └── src/commonMain/kotlin/.../staff/
 │       ├── data/StaffApi.kt / StaffRepository.kt
-│       ├── ui/StaffBookings* / CheckIn*
-│       ├── ui/Invoice* / CheckOut*
-│       ├── ui/StaffServices*
-│       └── ui/StaffRequests* / RoomStatus*
+│       └── ui/StaffBookings* / CheckIn* / Invoice* / CheckOut*
+│                 / StaffServices* / StaffRequests* / RoomStatus*
 └── feature/admin/
-    ├── build.gradle.kts
-    └── src/main/java/vn/edu/resortmanagement/admin/
+    └── src/commonMain/kotlin/.../admin/
         ├── data/AdminApi.kt / AdminRepository.kt
-        ├── ui/AdminHome* / RoomTypes* / Rooms*
-        ├── ui/Services* / ServiceSlots*
-        └── ui/StaffAccounts*
+        └── ui/AdminHome* / RoomTypes* / Rooms* / Services*
+                  / ServiceSlots* / StaffAccounts*
 ```
 
-Dấu `*` nghĩa là nhóm file cùng tiền tố: `Route.kt`, `Screen.kt`, `ViewModel.kt`, `UiState.kt` khi màn hình có state riêng. Không đặt nhiều class không liên quan vào một file chỉ để khớp cây. Test unit nằm trong `src/test/` của module sở hữu ViewModel/repository; Android UI test nằm trong `app/src/androidTest/`.
+Dấu `*` là nhóm file cùng tiền tố: `Route.kt`, `Screen.kt`, `ViewModel.kt`, `UiState.kt` khi màn hình có state riêng. `Screen` và ViewModel nằm trong `commonMain`; không tạo `LoginScreen.android.kt` và `LoginScreen.ios.kt`. Test unit của logic chung nằm trong `commonTest`; test tích hợp nền tảng chỉ đặt ở source set tương ứng.
 
 ## Chiều phụ thuộc
 
 ```mermaid
 flowchart TB
-  APP[app: điều hướng và lắp ghép] --> AUTH[feature:auth]
+  IOS[iosApp: Swift/Xcode wrapper] --> APP[composeApp: App, navigation, wiring]
+  AND[Android Activity] --> APP
+  APP --> AUTH[feature:auth]
   APP --> BOOK[feature:booking]
   APP --> SERV[feature:services]
   APP --> REQ[feature:requests]
   APP --> STAFF[feature:staff]
   APP --> ADMIN[feature:admin]
-  APP --> CORE[core: network, SQLite, session, UI chung]
+  APP --> CORE[core: Ktor, Room KMP, session, UI chung]
   AUTH --> CORE
   BOOK --> CORE
   SERV --> CORE
@@ -121,20 +113,37 @@ flowchart TB
   ADMIN --> CORE
 ```
 
-Feature **không** phụ thuộc feature khác. `AppContainer` tạo Retrofit API, Room DAO và repository rồi truyền repository/factory vào `Route` của feature. `Screen` chỉ nhận `UiState` và callback, không biết Retrofit/Room. Admin mobile gọi cùng `/admin/*` API với Waku; các form ghi dữ liệu chỉ cập nhật sau response server. `NavHost`/`AppDatabase` là hai file tích hợp tập trung; owner nền nhận PR nhỏ để thêm route/entity, tránh nhiều người sửa cùng lúc.
+Feature không phụ thuộc feature khác. `AppContainer` tạo Ktor client, Room database, session store và repository bằng constructor injection. `Screen` chỉ nhận `UiState` và callback. `iosApp` chỉ nhúng framework do `composeApp` tạo; mọi yêu cầu thêm logic Swift phải có lý do nền tảng cụ thể.
 
-## Luồng dữ liệu và ownership
+## Quy tắc `expect/actual`
 
-| Thư mục | Owner chính | Hợp đồng xuất ra |
+Chỉ dùng `expect/actual` cho ba boundary trong MVP:
+
+1. `createHttpClientEngine()` hoặc cấu hình engine riêng theo nền tảng.
+2. `createDatabaseBuilder()` để lấy đường dẫn SQLite đúng trên Android/iOS.
+3. `SecureSessionStore` dùng Keystore/Keychain.
+
+Không dùng `expect/actual` để tách DTO, repository, ViewModel, formatter nghiệp vụ hoặc screen. Nếu cần trình chọn ngày native, bọc qua interface UI nhỏ và vẫn trả về kiểu ngày chung.
+
+## Ownership
+
+| Vùng code | Owner chính | Hợp đồng xuất ra |
 |---|---|---|
-| `app/`, `feature/auth`, `core/network`, `core/session`, `AppDatabase.kt`, Gradle | TV1 — Android integrator/auth | factory, route, phiên |
-| `feature/booking`, `core/database/booking`, `core/database/catalog` | TV2 — Booking | repository, entity/DAO, screen |
-| `feature/services`, `core/database/services` | TV3 — Services | repository, entity/DAO, screen |
-| `feature/requests`, `core/database/requests` | TV5 — Requests | repository, entity/DAO, screen |
-| `feature/staff` | TV4 — Staff | thao tác vận hành, màn nhân viên |
-| `feature/admin` | TV5 — Admin Android | loại phòng, phòng, dịch vụ, slot và tài khoản nhân viên |
-| `core/network/dto` | TV1, đối chiếu contract TV6 | DTO đã chốt tại [contract](06-api-contract.md) |
+| `composeApp`, `iosApp`, `feature/auth`, `core/network`, `core/session`, Gradle | TV1 — KMP integrator/auth | build hai nền tảng, factory, route và phiên |
+| `feature/booking`, `core/database/booking`, `core/database/catalog` | TV2 — Booking | repository, entity/DAO, screen dùng chung |
+| `feature/services`, `core/database/services` | TV3 — Services | repository, entity/DAO, screen dùng chung |
+| `feature/requests`, `core/database/requests` | TV5 — Requests | repository, entity/DAO, screen dùng chung |
+| `feature/staff` | TV4 — Staff | thao tác vận hành và màn nhân viên |
+| `feature/admin` | TV5 — Admin mobile | loại phòng, phòng, dịch vụ, slot và nhân viên |
+| `core/network/dto` | TV1, đối chiếu contract TV6 | DTO đã chốt theo [API contract](06-api-contract.md) |
 
-Một PR feature chỉ sửa thư mục của mình và các file database theo ownership. Khi cần DTO/route mới, mở PR contract nhỏ trước; integrator cập nhật `core`/`app`, sau đó feature branch rebase. Đây là quy tắc giảm conflict, không phải rào cản để một người không được hỗ trợ người khác.
+`App.kt`, route registry, version catalog và `AppDatabase.kt` là file tích hợp tập trung; TV1 ghép thay đổi bằng PR nhỏ. Owner feature cung cấp route factory, repository factory và danh sách entity/DAO cần đăng ký, không tự sửa mọi file chung trong PR lớn.
 
-Xem [SQLite](10-android-sqlite.md) cho entity/DAO, [Class Diagram](12-android-class.md) cho interface và [Sequence Diagram](11-android-sequence.md) cho các luồng thực thi.
+## Cổng build tối thiểu
+
+- Mọi PR common code phải chạy compile/test common và build Android debug.
+- PR chạm `iosMain`, Room schema, Ktor hoặc dependency phải build framework iOS và chạy app trên simulator.
+- Cuối mỗi tuần phải có APK cài được và một bản iOS chạy từ Xcode trên simulator; không chờ tuần cuối mới kiểm tra iOS.
+- CI không có macOS runner vẫn phải chạy common/Android; một thành viên dùng máy macOS chịu trách nhiệm ghi kết quả iOS smoke test vào PR.
+
+Xem [Room KMP](10-android-sqlite.md) cho entity/DAO, [Class Diagram](12-android-class.md) cho interface và [Sequence Diagram](11-android-sequence.md) cho các luồng thực thi.

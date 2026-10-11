@@ -1,6 +1,6 @@
 # 02 — Nghiệp vụ và tiêu chí chấp nhận
 
-Các kịch bản ở đây rút từ nhóm phòng, dịch vụ và yêu cầu trong `staled-docs/Business-Analyst/`. Tên trạng thái và quy tắc ở đây là chuẩn cho bản đồ án.
+Các kịch bản ở đây là đặc tả nghiệp vụ hiện hành cho nhóm phòng, dịch vụ và yêu cầu. Tên trạng thái và quy tắc trong tài liệu này là chuẩn cho bản đồ án.
 
 ## B1. Tìm và đặt phòng
 
@@ -31,4 +31,4 @@ Khách đang lưu trú gửi một trong `HOUSEKEEPING`, `AMENITY`, `MAINTENANCE
 
 ## Kịch bản demo cuối kỳ
 
-Admin trên Android tạo loại phòng, hai phòng, một dịch vụ và tài khoản nhân viên; Waku WebUI tải lại và thấy cùng dữ liệu. Khách A đăng ký, tìm và đặt phòng. Khách B thử cùng phòng/ngày và thấy thông báo hết phòng. Nhân viên check-in A. A đặt dịch vụ và gửi yêu cầu. Nhân viên hoàn thành dịch vụ và yêu cầu, ghi nhận thanh toán, check-out. Việc dọn phòng tự xuất hiện; nhân viên hoàn thành và phòng lại có thể được đặt. Khách A xem lịch sử đặt phòng. Trong toàn bộ demo cuối kỳ, dữ liệu còn nguyên sau khi tắt/mở lại Android và server.
+Admin trên ứng dụng Android hoặc iOS tạo loại phòng, hai phòng, một dịch vụ và tài khoản nhân viên; Waku WebUI tải lại và thấy cùng dữ liệu. Khách A đăng ký, tìm và đặt phòng. Khách B thử cùng phòng/ngày và thấy thông báo hết phòng. Nhân viên check-in A. A đặt dịch vụ và gửi yêu cầu. Nhân viên hoàn thành dịch vụ và yêu cầu, ghi nhận thanh toán, check-out. Việc dọn phòng tự xuất hiện; nhân viên hoàn thành và phòng lại có thể được đặt. Khách A xem lịch sử đặt phòng. Trong toàn bộ demo cuối kỳ, dữ liệu còn nguyên sau khi tắt/mở lại ứng dụng và server; kịch bản cốt lõi được smoke test trên cả Android và iOS.

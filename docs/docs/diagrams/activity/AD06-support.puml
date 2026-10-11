@@ -5,7 +5,7 @@ title AD06 — Yêu cầu hỗ trợ và nhận việc
 start
 :Chọn booking đang lưu trú,
 loại yêu cầu và mô tả;
-|Android|
+|Ứng dụng KMP|
 :POST /bookings/{id}/requests
 với Idempotency-Key;
 |NestJS|
@@ -13,13 +13,13 @@ với Idempotency-Key;
 mô tả tối đa 500 ký tự;
 if (Hợp lệ?) then (Không)
   :Trả 400/403/409;
-  |Android|
+  |Ứng dụng KMP|
   :Giữ form, báo lỗi;
   stop
 endif
 |PostgreSQL|
 :Tạo request NEW và history;
-|Android|
+|Ứng dụng KMP|
 :Hiển thị trạng thái NEW;
 if (Khách hủy trước khi nhận?) then (Có)
   |NestJS|
@@ -27,12 +27,12 @@ if (Khách hủy trước khi nhận?) then (Có)
   if (Còn NEW?) then (Có)
     |PostgreSQL|
     :Đổi CANCELLED, ghi history;
-    |Android|
+    |Ứng dụng KMP|
     :Tải lại tiến độ;
     stop
   else (Không)
     :Trả 409 INVALID_STATE;
-    |Android|
+    |Ứng dụng KMP|
     :Tải lại tiến độ;
     stop
   endif
@@ -46,7 +46,7 @@ endif
 if (Nhận được việc?) then (Không)
   |NestJS|
   :Trả 409 REQUEST_ALREADY_CLAIMED;
-  |Android|
+  |Ứng dụng KMP|
   :Tải lại danh sách;
   stop
 endif
@@ -64,7 +64,7 @@ endif
 :Đổi DONE, ghi history;
 |Khách|
 :Mở lại hoặc bấm tải lại;
-|Android|
+|Ứng dụng KMP|
 :GET request và history từ server;
 :Hiển thị DONE;
 stop

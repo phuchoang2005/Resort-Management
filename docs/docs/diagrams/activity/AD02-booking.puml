@@ -4,7 +4,7 @@ title AD02 — Tìm và đặt phòng
 |Khách|
 start
 :Chọn ngày đến/đi, số khách;
-|Android|
+|Ứng dụng KMP|
 if (Ngày đi > ngày đến và khách > 0?) then (Không)
   :Báo lỗi nhập liệu;
   stop
@@ -13,7 +13,7 @@ endif
 |NestJS|
 :Lọc phòng đang kinh doanh, đủ sức chứa,
 không bảo trì, không có booking giao nhau;
-|Android|
+|Ứng dụng KMP|
 :Hiển thị phòng và giá tạm tính;
 if (Còn phòng để chọn?) then (Không)
   :Hiển thị trạng thái rỗng;
@@ -21,7 +21,7 @@ if (Còn phòng để chọn?) then (Không)
 endif
 |Khách|
 :Chọn phòng và xác nhận;
-|Android|
+|Ứng dụng KMP|
 :POST /bookings với Idempotency-Key;
 |NestJS|
 :Kiểm tra token GUEST;
@@ -32,7 +32,7 @@ if (Phòng còn trống?) then (Không)
   :Rollback;
   |NestJS|
   :Trả 409 ROOM_UNAVAILABLE;
-  |Android|
+  |Ứng dụng KMP|
   :Giữ form, tải lại danh sách;
   stop
 endif
@@ -41,7 +41,7 @@ giá đêm và tổng tiền chốt;
 :Commit;
 |NestJS|
 :Trả booking mới;
-|Android|
+|Ứng dụng KMP|
 :Ghi response vào Room cache;
 :Mở chi tiết đặt phòng;
 stop
