@@ -4,16 +4,26 @@ Nhóm có **5 thành viên KMP/CMP (TV1–TV5)** và **1 thành viên NestJS + A
 
 ## 1. Vai trò và ownership
 
-| Người | Tuần 1–2: demo UI | Từ tuần 3: chức năng thật | Vùng code chính |
-|---|---|---|---|
-| TV1 — KMP integrator/auth | App shell, Android Activity, iOS wrapper, ba graph và fake repository | Auth/session, Ktor/Room boundary, navigation, build hai nền tảng | `composeApp`, `iosApp`, `feature/auth`, `core/network`, `core/session`, Gradle |
-| TV2 — KMP booking | UI dùng chung tìm/đặt/xem/hủy phòng, hóa đơn khách | Booking, catalog đọc và hóa đơn khách | `feature/booking`, cache booking/catalog |
-| TV3 — KMP services | UI dùng chung xem slot, đặt/hủy dịch vụ của khách | Service phía khách, giá và trạng thái lượt dịch vụ | `feature/services`, cache services |
-| TV4 — KMP staff | UI dùng chung check-in/out, thanh toán, bảo trì, dịch vụ và việc nhân viên | Toàn bộ luồng vận hành staff | `feature/staff` |
-| TV5 — KMP requests/admin | UI yêu cầu khách và Admin mobile | Request và toàn bộ màn quản trị Admin mobile | `feature/requests`, `feature/admin`, cache requests |
-| TV6 — Backend + Admin WebUI | Waku/Ant Design mẫu, fixture và chốt API contract cùng nhóm | Toàn bộ NestJS, Prisma/migration/seed, test server và Waku nối API | `server/`, `admin-web/` |
+| Người                       | Tuần 1–2: demo UI                                                          | Từ tuần 3: chức năng thật                                          | Vùng code chính                                                                |
+| --------------------------- | -------------------------------------------------------------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------------------ |
+| TV1 — KMP integrator/auth   | App shell, Android Activity, iOS wrapper, ba graph và fake repository      | Auth/session, Ktor/Room boundary, navigation, build hai nền tảng   | `composeApp`, `iosApp`, `feature/auth`, `core/network`, `core/session`, Gradle |
+| TV2 — KMP booking           | UI dùng chung tìm/đặt/xem/hủy phòng, hóa đơn khách                         | Booking, catalog đọc và hóa đơn khách                              | `feature/booking`, cache booking/catalog                                       |
+| TV3 — KMP services          | UI dùng chung xem slot, đặt/hủy dịch vụ của khách                          | Service phía khách, giá và trạng thái lượt dịch vụ                 | `feature/services`, cache services                                             |
+| TV4 — KMP staff             | UI dùng chung check-in/out, thanh toán, bảo trì, dịch vụ và việc nhân viên | Toàn bộ luồng vận hành staff                                       | `feature/staff`                                                                |
+| TV5 — KMP requests/admin    | UI yêu cầu khách và Admin mobile                                           | Request và toàn bộ màn quản trị Admin mobile                       | `feature/requests`, `feature/admin`, cache requests                            |
+| TV6 — Backend + Admin WebUI | Waku/Ant Design mẫu, fixture và chốt API contract cùng nhóm                | Toàn bộ NestJS, Prisma/migration/seed, test server và Waku nối API | `server/`, `admin-web/`                                                        |
 
 Tên TV1–TV6 là vai trò, thay bằng tên thật trên GitHub Project. TV6 là owner duy nhất của schema/migration và server; TV1 là owner các file tích hợp KMP cùng adapter Android/iOS. TV2–TV5 không sửa server để tránh hai người chạm cùng backend nhỏ. Khi TV6 bị chặn, cả nhóm ưu tiên rà contract, fixture và test case. Admin mobile và Waku dùng **cùng** `/admin/*` API.
+
+TV1: Sơn
+
+TV2: Tuấn
+
+TV3: Khoa
+
+TV4: Trung
+
+TV5 - TV6: Phúc
 
 ## 2. Issue trước khi code
 
