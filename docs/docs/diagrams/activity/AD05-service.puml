@@ -1,0 +1,62 @@
+@startuml
+!include ../_theme.puml
+title AD05 — Đặt, hủy hoặc hoàn thành dịch vụ
+|Khách|
+start
+:Xem dịch vụ và slot, chọn kỳ đang ở;
+|Android|
+:GET /services và slots;
+:POST /bookings/{id}/services
+với Idempotency-Key;
+|NestJS|
+:Kiểm tra chủ booking CHECKED_IN,
+slot tương lai, service active,
+invoice chưa thanh toán;
+|PostgreSQL|
+:Transaction khóa SERVICE_SLOT;
+if (Còn sức chứa?) then (Không)
+  :Rollback;
+  |NestJS|
+  :Trả 409 SERVICE_FULL/INVALID_STATE;
+  |Android|
+  :Báo lỗi, tải lại slot;
+  stop
+endif
+:Tạo SERVICE_BOOKING BOOKED
+và INVOICE_ITEM theo giá chốt;
+:Commit;
+|Android|
+:Tải lại lượt và hóa đơn;
+if (Khách muốn hủy?) then (Có)
+  |Khách|
+  :Yêu cầu hủy;
+  |NestJS|
+  :Kiểm tra BOOKED, trước giờ bắt đầu,
+invoice chưa thanh toán;
+  if (Được hủy?) then (Không)
+    :Trả 409;
+    |Android|
+    :Giữ trạng thái, báo lý do;
+    stop
+  endif
+  |PostgreSQL|
+  :Đổi CANCELLED, vô hiệu item hóa đơn
+trong cùng transaction;
+  |Android|
+  :Tải lại lượt và hóa đơn;
+  stop
+endif
+|Nhân viên|
+:Chọn lượt BOOKED để hoàn thành;
+|NestJS|
+:Kiểm tra STAFF và status BOOKED;
+if (Còn BOOKED?) then (Không)
+  :Trả 409 INVALID_STATE;
+  stop
+endif
+|PostgreSQL|
+:Đổi thành DONE;
+|Android|
+:Tải lại danh sách;
+stop
+@enduml

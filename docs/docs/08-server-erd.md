@@ -1,0 +1,165 @@
+# 08 — Sơ đồ CSDL quan hệ của NestJS/PostgreSQL
+
+Sơ đồ là **mô hình logic cho toàn bộ MVP** trong [phạm vi](01-pham-vi.md). Prisma model và migration khi triển khai phải giữ các khóa, quan hệ và ràng buộc dưới đây. PostgreSQL là nguồn dữ liệu nghiệp vụ chính; [SQLite Android](10-android-sqlite.md) chỉ là bản sao đọc có thể xóa. Quan hệ 1–n/1–1 dùng khóa ngoại thật, không chỉ là field ID trong JSON; điều này phù hợp với cách [Prisma mô hình hóa quan hệ](https://www.prisma.io/docs/orm/data-modeling/relational-databases).
+
+## ERD
+
+```mermaid
+erDiagram
+  USER {
+    uuid id PK
+    string email UK
+    string password_hash
+    string full_name
+    string role
+    boolean active
+    datetime created_at
+  }
+  ROOM_TYPE {
+    uuid id PK
+    string name
+    string description
+    int capacity
+    bigint nightly_price_vnd
+    boolean active
+  }
+  ROOM {
+    uuid id PK
+    uuid room_type_id FK
+    string number UK
+    string status
+    boolean active
+  }
+  BOOKING {
+    uuid id PK
+    string code UK
+    uuid guest_id FK
+    uuid room_id FK
+    date check_in_date
+    date check_out_date
+    int guests
+    string status
+    bigint nightly_price_snapshot_vnd
+    bigint total_amount_vnd
+    datetime created_at
+  }
+  SERVICE {
+    uuid id PK
+    string name
+    string description
+    bigint price_vnd
+    boolean active
+  }
+  SERVICE_SLOT {
+    uuid id PK
+    uuid service_id FK
+    datetime starts_at
+    int capacity
+  }
+  SERVICE_BOOKING {
+    uuid id PK
+    uuid booking_id FK
+    uuid slot_id FK
+    string status
+    bigint price_snapshot_vnd
+    datetime created_at
+  }
+  INVOICE {
+    uuid id PK
+    uuid booking_id FK,UK
+    datetime created_at
+  }
+  INVOICE_ITEM {
+    uuid id PK
+    uuid invoice_id FK
+    uuid service_booking_id FK
+    string type
+    bigint amount_vnd
+    boolean active
+  }
+  PAYMENT_RECORD {
+    uuid id PK
+    uuid invoice_id FK,UK
+    uuid recorded_by_id FK
+    bigint amount_vnd
+    string method
+    datetime created_at
+  }
+  SUPPORT_REQUEST {
+    uuid id PK
+    uuid booking_id FK
+    uuid room_id FK
+    uuid created_by_id FK
+    uuid assigned_to_id FK
+    string type
+    string source
+    string description
+    string status
+    datetime created_at
+    datetime updated_at
+  }
+  REQUEST_HISTORY {
+    uuid id PK
+    uuid request_id FK
+    uuid actor_id FK
+    string from_status
+    string to_status
+    datetime changed_at
+  }
+  IDEMPOTENCY_RECORD {
+    uuid id PK
+    uuid user_id FK
+    string endpoint
+    string key
+    string body_hash
+    int response_status
+    string response_json
+    datetime created_at
+  }
+
+  USER ||--o{ BOOKING : guest
+  ROOM_TYPE ||--o{ ROOM : has
+  ROOM ||--o{ BOOKING : reserved_for
+  BOOKING ||--o| INVOICE : opens_at_check_in
+  SERVICE ||--o{ SERVICE_SLOT : offers
+  SERVICE_SLOT ||--o{ SERVICE_BOOKING : selected_by
+  BOOKING ||--o{ SERVICE_BOOKING : includes
+  INVOICE ||--|{ INVOICE_ITEM : contains
+  SERVICE_BOOKING o|--o| INVOICE_ITEM : billed_by
+  INVOICE ||--o| PAYMENT_RECORD : settled_by
+  USER ||--o{ PAYMENT_RECORD : recorded_by
+  BOOKING ||--o{ SUPPORT_REQUEST : has
+  ROOM ||--o{ SUPPORT_REQUEST : concerns
+  USER o|--o{ SUPPORT_REQUEST : created_by
+  USER o|--o{ SUPPORT_REQUEST : assigned_to
+  SUPPORT_REQUEST ||--|{ REQUEST_HISTORY : has
+  USER o|--o{ REQUEST_HISTORY : actor
+  USER ||--o{ IDEMPOTENCY_RECORD : owns
+```
+
+`FK,UK` nghĩa là cùng một cột vừa là khóa ngoại vừa duy nhất. Các cột `service_booking_id`, `created_by_id`, `assigned_to_id`, `actor_id` có thể `NULL`: mục hóa đơn tiền phòng không gắn dịch vụ; việc dọn do hệ thống tạo không có người tạo; yêu cầu mới chưa được nhận; lịch sử do hệ thống tạo không có nhân viên. Các quan hệ có ký hiệu tùy chọn trong ERD biểu diễn điều đó.
+
+## Ràng buộc cần hiện thực
+
+| Nhóm | Khóa/chỉ mục/quy tắc |
+|---|---|
+| Người dùng | `email` duy nhất sau chuẩn hóa chữ thường; `role ∈ {GUEST,STAFF,ADMIN}`; không trả `password_hash` qua API |
+| Phòng | `room.number` duy nhất; `room_type.capacity > 0`; `nightly_price_vnd ≥ 0`; phòng/loại phòng có lịch sử dùng `active=false` thay cho xóa |
+| Đặt phòng | `booking.code` duy nhất; `check_out_date > check_in_date`; `guests > 0`; index `(room_id, status, check_in_date, check_out_date)` và `(guest_id, created_at)` |
+| Chống đặt trùng | Không thể biểu diễn đầy đủ bằng unique key thông thường vì khoảng ngày; trong transaction khóa `ROOM`, kiểm tra giao nhau của booking `CONFIRMED/CHECKED_IN`, rồi insert. Hai khoảng `[a,b)` và `[b,c)` hợp lệ |
+| Dịch vụ | unique `(service_id, starts_at)` cho `SERVICE_SLOT`; `capacity > 0`; index `(slot_id, status)`; khóa slot khi kiểm tra sức chứa rồi tạo `SERVICE_BOOKING` và `INVOICE_ITEM` cùng transaction |
+| Hóa đơn | `invoice.booking_id` unique; tối đa một item `ROOM`/invoice; `invoice_item.service_booking_id` unique khi khác `NULL`; `payment_record.invoice_id` unique vì bản đầu chỉ ghi thanh toán đủ một lần |
+| Yêu cầu | Index `(status, created_at)` và `(assigned_to_id, status)`; unique có điều kiện trên `support_request.booking_id` **chỉ khi** `source='CHECKOUT'`, để vẫn cho phép nhiều yêu cầu khách trên cùng booking |
+| Retry | unique `(user_id, endpoint, key)` trong `IDEMPOTENCY_RECORD`; cùng key và body hash trả lại response cũ, khác body trả `409 IDEMPOTENCY_KEY_REUSED` |
+
+Các unique có điều kiện của PostgreSQL có thể đặt trong migration SQL nếu Prisma model không biểu diễn được trực tiếp. Migration là nguồn thực thi; sơ đồ chỉ là hợp đồng thiết kế. Không dựa vào khóa ngoại để thay thế kiểm tra quyền hay trạng thái nghiệp vụ.
+
+## Quy tắc toàn vẹn theo transaction
+
+1. **Check-in:** booking `CONFIRMED`, đúng ngày hợp lệ và room `AVAILABLE`; đổi booking/room và tạo `INVOICE` + item `ROOM` trong một transaction.
+2. **Đặt/hủy dịch vụ:** chỉ khi booking `CHECKED_IN` và invoice chưa thanh toán; cập nhật lượt dịch vụ và item hóa đơn cùng transaction, giữ `price_snapshot_vnd`.
+3. **Ghi nhận tiền:** server tính `balanceVnd`; chỉ ghi `PAYMENT_RECORD` khi không còn dịch vụ `BOOKED`, số dư dương và chưa có payment; số tiền bằng số dư.
+4. **Check-out:** cần hóa đơn đã trả đủ; đổi booking thành `CHECKED_OUT`, room thành `DIRTY`, tạo `SUPPORT_REQUEST` `source=CHECKOUT` và lịch sử `NEW` trong một transaction.
+5. **Dọn xong:** chỉ người đã nhận hoàn tất request dọn; đổi request thành `DONE` và room `DIRTY → AVAILABLE` cùng transaction.
+
+Đối chiếu endpoint và mã lỗi tại [hợp đồng API](06-api-contract.md). Sơ đồ không bao gồm ảnh, chat, ca làm, điểm thưởng và các bảng ngoài phạm vi đồ án.

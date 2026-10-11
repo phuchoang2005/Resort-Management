@@ -6,7 +6,10 @@ import { buildFolderTree, capitalizeFirstCharacter, countDocuments, getDocuments
 const documents = await getDocuments();
 const libraryDocuments = getLibraryDocuments(documents);
 const tree = buildFolderTree(libraryDocuments);
-const highlighted = getFieldReadmes(documents);
+const fieldReadmes = getFieldReadmes(documents);
+const highlighted = fieldReadmes.length
+  ? fieldReadmes
+  : documents.filter(({ path }) => path !== 'README.md' && /^[^/]+\.md$/i.test(path));
 const rootReadme = getRootReadme(documents);
 const siteTitle = rootReadme?.title ?? 'Documentation';
 const siteInitial = siteTitle.trim().charAt(0).toUpperCase() || 'D';

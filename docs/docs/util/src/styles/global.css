@@ -25,6 +25,8 @@
     --diagram-node: #e0eadf;
     --diagram-line: #365946;
     --diagram-muted: #667369;
+    --diagram-er-row-odd: #f3f7f1;
+    --diagram-er-row-even: #e3ebe0;
     --error-border: #b45309;
     --error-canvas: #fffbeb;
     --error-ink: #78350f;
@@ -43,6 +45,8 @@
       --diagram-node: #294937;
       --diagram-line: #a6d5b6;
       --diagram-muted: #c0cbbf;
+      --diagram-er-row-odd: #20352a;
+      --diagram-er-row-even: #294334;
       --error-border: #fbbf24;
       --error-canvas: #33280d;
       --error-ink: #fef3c7;

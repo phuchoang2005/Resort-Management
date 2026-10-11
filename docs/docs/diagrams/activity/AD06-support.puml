@@ -1,0 +1,71 @@
+@startuml
+!include ../_theme.puml
+title AD06 — Yêu cầu hỗ trợ và nhận việc
+|Khách|
+start
+:Chọn booking đang lưu trú,
+loại yêu cầu và mô tả;
+|Android|
+:POST /bookings/{id}/requests
+với Idempotency-Key;
+|NestJS|
+:Kiểm tra chủ booking CHECKED_IN,
+mô tả tối đa 500 ký tự;
+if (Hợp lệ?) then (Không)
+  :Trả 400/403/409;
+  |Android|
+  :Giữ form, báo lỗi;
+  stop
+endif
+|PostgreSQL|
+:Tạo request NEW và history;
+|Android|
+:Hiển thị trạng thái NEW;
+if (Khách hủy trước khi nhận?) then (Có)
+  |NestJS|
+  :Kiểm tra chủ request và status NEW;
+  if (Còn NEW?) then (Có)
+    |PostgreSQL|
+    :Đổi CANCELLED, ghi history;
+    |Android|
+    :Tải lại tiến độ;
+    stop
+  else (Không)
+    :Trả 409 INVALID_STATE;
+    |Android|
+    :Tải lại tiến độ;
+    stop
+  endif
+endif
+|Nhân viên|
+:Mở danh sách NEW, chọn nhận việc;
+|NestJS|
+:Kiểm tra STAFF;
+|PostgreSQL|
+:Update có điều kiện status=NEW;
+if (Nhận được việc?) then (Không)
+  |NestJS|
+  :Trả 409 REQUEST_ALREADY_CLAIMED;
+  |Android|
+  :Tải lại danh sách;
+  stop
+endif
+:Gán assigned_to, đổi IN_PROGRESS,
+ghi history;
+|Nhân viên|
+:Hoàn thành việc;
+|NestJS|
+:Kiểm tra đúng assigned_to;
+if (Đúng người nhận?) then (Không)
+  :Trả 403/409;
+  stop
+endif
+|PostgreSQL|
+:Đổi DONE, ghi history;
+|Khách|
+:Mở lại hoặc bấm tải lại;
+|Android|
+:GET request và history từ server;
+:Hiển thị DONE;
+stop
+@enduml

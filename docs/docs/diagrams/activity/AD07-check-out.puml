@@ -1,0 +1,61 @@
+@startuml
+!include ../_theme.puml
+title AD07 — Thanh toán tại quầy, check-out, dọn phòng
+|Nhân viên|
+start
+:Mở hóa đơn của booking CHECKED_IN;
+|Android|
+:GET /bookings/{id}/invoice;
+|NestJS|
+:Tính tổng item còn hiệu lực,
+đã trả và số dư;
+|Nhân viên|
+:Chọn CASH hoặc TRANSFER,
+xác nhận đã thu đủ;
+|Android|
+:POST record-payment với Idempotency-Key;
+|NestJS|
+:Kiểm tra STAFF, chưa có payment,
+không còn dịch vụ BOOKED, số dư dương;
+if (Được ghi nhận?) then (Không)
+  :Trả 409;
+  |Android|
+  :Báo lý do, tải lại hóa đơn;
+  stop
+endif
+|PostgreSQL|
+:Lưu PAYMENT_RECORD bằng đúng số dư;
+|Nhân viên|
+:Xác nhận check-out;
+|Android|
+:POST /staff/bookings/{id}/check-out;
+|PostgreSQL|
+:Transaction khóa booking và room;
+:Kiểm tra CHECKED_IN,
+paid = total, không có dịch vụ BOOKED;
+if (Được check-out?) then (Không)
+  :Rollback;
+  |NestJS|
+  :Trả 409 PAYMENT_REQUIRED/INVALID_STATE;
+  |Android|
+  :Giữ màn hình, tải lại hóa đơn;
+  stop
+endif
+:Đổi booking CHECKED_OUT,
+room DIRTY;
+:Tạo đúng một request HOUSEKEEPING
+source CHECKOUT và history NEW;
+:Commit;
+|Android|
+:Hiển thị check-out thành công;
+|Nhân viên|
+:Nhận và hoàn thành việc dọn;
+|NestJS|
+:Kiểm tra assigned_to và status IN_PROGRESS;
+|PostgreSQL|
+:Transaction đổi request DONE,
+room DIRTY thành AVAILABLE;
+|Android|
+:Tải lại trạng thái phòng;
+stop
+@enduml

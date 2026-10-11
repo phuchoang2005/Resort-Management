@@ -1,12 +1,12 @@
 # Markdown documentation reader
 
-This Astro app turns the Markdown files in its parent directory into a static documentation site. It also renders a local OpenAPI source as a ReDoc SPA when `Solution-Architecture/03-backend-api/openapi.yaml` is present.
+This Astro app turns the Markdown files in its parent directory into a static documentation site. The current project API contract is `../06-api-contract.md`; NestJS will export the machine-readable OpenAPI spec when the server is implemented.
 
 ## Requirements
 
 - Node.js 20.19 or later (or 22.12 or later)
-- `npm` and `make`
-- Optional: PlantUML and Graphviz, only when using `make diagrams`
+- `npm` (`make` chỉ cần nếu muốn dùng Makefile)
+- PlantUML and Graphviz for rendering the versioned `.puml` sources during `dev` and `build`
 
 ### Install platform dependencies
 
@@ -14,7 +14,6 @@ On macOS, install the required tools with Homebrew:
 
 ```sh
 brew install node make
-# Only needed to render .puml files:
 brew install plantuml graphviz
 ```
 
@@ -23,7 +22,6 @@ On Debian or Ubuntu Linux, install Node.js 20 and Make, then add the optional di
 ```sh
 curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash -
 sudo apt-get install -y nodejs make
-# Only needed to render .puml files:
 sudo apt-get install -y default-jre-headless plantuml graphviz
 ```
 
@@ -31,19 +29,15 @@ For other Linux distributions, install a supported Node.js version, `npm`, and `
 
 ## Setup
 
-1. Place `util/` directly inside the documentation repository.
-2. Add a root `README.md`. Its first level-one heading becomes the site title, homepage heading, reader header, and browser title.
-3. Create one top-level directory for each documentation field. Give each field a `README.md`; its first level-one heading appears in **Start with the spine** on the homepage.
-4. Install dependencies and start the development server:
+Từ thư mục gốc của dự án, cài gói và build:
 
-   ```sh
-   cd util
-   make install
-   make build
-   make preview
-   ```
+```sh
+npm ci --prefix docs/util
+npm --prefix docs/util run build
+npm --prefix docs/util run preview
+```
 
-Open the local URL printed by Astro. The document library is at `/`; the ReDoc SPA is at `/api-reference/`. `make docs` (or `make build`) writes the static site to `util/dist/`. Run `make preview` to serve that output, `make test` to verify a production build, and `make diagrams` to render PlantUML files. `make run` remains an alias for `make preview`.
+Open the local URL printed by Astro. The document library is at `/`; `/api-reference/` points to the current API contract. `npm run build` compiles PlantUML sources, checks local links and Mermaid syntax, then writes the static site to `docs/util/dist/`. SVG files are generated locally and ignored by Git; only `.puml` sources are versioned. For live editing, run `npm --prefix docs/util run dev`.
 
 If you must run the commands from another working directory, set `DOCS_ROOT` to the absolute path of the documentation repository.
 
@@ -55,11 +49,11 @@ If you must run the commands from another working directory, set `DOCS_ROOT` to 
 - The homepage automatically lists each direct child `README.md` at `<field>/README.md`, in path order.
 - Non-Markdown files under a field directory, plus non-Markdown files at repository root, are copied to `public/docs/` before the build. Any `dist/` directory is excluded as generated output.
 - Relative Markdown links and images resolve to their corresponding generated document and copied asset paths.
-- `Solution-Architecture/03-backend-api/openapi.yaml` is the only API source. It is copied to the site and loaded by the pinned, locally bundled ReDoc dependency; the built SPA does not require a ReDoc CDN.
+- The current API contract is `../06-api-contract.md`. Once NestJS is built, its generated OpenAPI output is the machine-readable contract.
 
-## Optional diagrams
+## Diagram sources
 
-`make diagrams` finds every `.puml` file outside hidden directories and `node_modules/`, then writes a sibling SVG. Install PlantUML, Graphviz, and Java first using the platform instructions above.
+`make diagrams` finds every `.puml` file outside hidden directories and `node_modules/`, then writes a sibling SVG. `make build` and `npm run dev` call that step automatically. Install PlantUML, Graphviz, and Java first using the platform instructions above. Commit source `.puml` files; do not commit generated `.svg` files.
 
 ## Customizing the interface
 

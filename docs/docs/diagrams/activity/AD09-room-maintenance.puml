@@ -1,0 +1,35 @@
+@startuml
+!include ../_theme.puml
+title AD09 — Nhân viên bật hoặc tắt bảo trì phòng
+|Nhân viên|
+start
+:Mở danh sách phòng, chọn phòng;
+|Android|
+:GET /staff/rooms;
+:Hiển thị trạng thái server trả;
+|Nhân viên|
+:Chọn bật/tắt bảo trì;
+|Android|
+:PATCH /rooms/{id}/status;
+|NestJS|
+:Kiểm tra quyền STAFF/ADMIN;
+|PostgreSQL|
+:Khóa room và đọc trạng thái hiện tại;
+if (AVAILABLE → MAINTENANCE
+hoặc MAINTENANCE → AVAILABLE?) then (Không)
+  |NestJS|
+  :Trả 409 INVALID_STATE;
+  |Android|
+  :Giữ trạng thái cũ, tải lại phòng;
+  stop
+endif
+|PostgreSQL|
+:Lưu trạng thái mới;
+|NestJS|
+:Trả room mới;
+|Android|
+:Upsert cache từ response;
+|Nhân viên|
+:Xem trạng thái mới;
+stop
+@enduml

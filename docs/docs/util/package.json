@@ -6,13 +6,12 @@
     "doc": "docs"
   },
   "scripts": {
-    "dev": "npm run copy:assets && astro dev",
+    "dev": "npm run diagrams:build && npm run copy:assets && astro dev",
     "copy:assets": "node copy-assets.mjs",
-    "check:links": "node check-links.mjs",
-    "build": "npm run check:links && npm run copy:assets && astro build",
+    "check:diagrams": "node check-diagrams.mjs",
+    "build": "npm run diagrams:build && npm run check:diagrams && npm run copy:assets && astro build",
     "preview": "astro preview",
-    "diagrams:build": "node toSvg.js",
-    "markdown": "npm run copy:assets && astro build"
+    "diagrams:build": "node toSvg.js"
   },
   "keywords": [],
   "author": "",
@@ -26,5 +25,8 @@
     "mermaid": "^12.1.0",
     "redoc": "^2.5.4",
     "tailwindcss": "^4.3.3"
+  },
+  "devDependencies": {
+    "dompurify": "3.4.16"
   }
 }

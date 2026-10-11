@@ -1,0 +1,35 @@
+@startuml
+!include ../_theme.puml
+title AD03 — Xem và hủy đặt phòng trước check-in
+|Khách|
+start
+:Mở đặt phòng của tôi;
+|Android|
+:Hiển thị cache kèm thời điểm tải;
+:GET /bookings/mine;
+|NestJS|
+:Chỉ trả booking của user hiện tại;
+|Android|
+:Cập nhật cache và danh sách;
+|Khách|
+:Chọn hủy một booking;
+|Android|
+:POST /bookings/{id}/cancel;
+|NestJS|
+:Kiểm tra chủ sở hữu,
+CONFIRMED, chưa đến ngày check-in;
+if (Được hủy?) then (Không)
+  :Trả 403/409;
+  |Android|
+  :Giữ cache, báo lý do và tải lại;
+  stop
+endif
+|PostgreSQL|
+:Đổi booking thành CANCELLED;
+|NestJS|
+:Trả booking đã hủy;
+|Android|
+:Ghi response vào cache;
+:Hiển thị CANCELLED;
+stop
+@enduml

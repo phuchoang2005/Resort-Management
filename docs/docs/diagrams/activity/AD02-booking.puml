@@ -1,0 +1,48 @@
+@startuml
+!include ../_theme.puml
+title AD02 — Tìm và đặt phòng
+|Khách|
+start
+:Chọn ngày đến/đi, số khách;
+|Android|
+if (Ngày đi > ngày đến và khách > 0?) then (Không)
+  :Báo lỗi nhập liệu;
+  stop
+endif
+:GET /rooms/available;
+|NestJS|
+:Lọc phòng đang kinh doanh, đủ sức chứa,
+không bảo trì, không có booking giao nhau;
+|Android|
+:Hiển thị phòng và giá tạm tính;
+if (Còn phòng để chọn?) then (Không)
+  :Hiển thị trạng thái rỗng;
+  stop
+endif
+|Khách|
+:Chọn phòng và xác nhận;
+|Android|
+:POST /bookings với Idempotency-Key;
+|NestJS|
+:Kiểm tra token GUEST;
+|PostgreSQL|
+:Transaction khóa ROOM;
+:Kiểm tra lại khoảng ngày [check-in, check-out);
+if (Phòng còn trống?) then (Không)
+  :Rollback;
+  |NestJS|
+  :Trả 409 ROOM_UNAVAILABLE;
+  |Android|
+  :Giữ form, tải lại danh sách;
+  stop
+endif
+:Lưu CONFIRMED, mã đặt phòng,
+giá đêm và tổng tiền chốt;
+:Commit;
+|NestJS|
+:Trả booking mới;
+|Android|
+:Ghi response vào Room cache;
+:Mở chi tiết đặt phòng;
+stop
+@enduml

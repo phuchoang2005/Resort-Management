@@ -12,9 +12,6 @@ build:
 preview: 
 	npm run preview
 
-markdown:
-	npm run mardown
-
 diagrams:
 	npm run diagrams:build
 

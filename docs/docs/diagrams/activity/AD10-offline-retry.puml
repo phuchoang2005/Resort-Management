@@ -1,0 +1,48 @@
+@startuml
+!include ../_theme.puml
+title AD10 — Mất mạng, retry an toàn và thoát phiên
+|Người dùng|
+start
+:Mở màn hình đã có cache;
+|Android|
+:Hiển thị dữ liệu cache và lần tải gần nhất;
+:Thử GET dữ liệu mới;
+if (Có mạng?) then (Có)
+  :Cập nhật cache từ response server;
+else (Không)
+  :Báo đang offline, giữ cache đọc;
+endif
+|Người dùng|
+:Gửi một thao tác thay đổi dữ liệu;
+|Android|
+:Tạo và giữ Idempotency-Key cho ý định này;
+if (Đang offline?) then (Có)
+  :Không gửi mutation, cho Retry;
+  stop
+endif
+:Gửi POST/PATCH tới NestJS;
+if (Có response xác nhận?) then (Không)
+  :Báo chưa xác nhận, giữ nguyên cache;
+  |Người dùng|
+  :Chọn Retry;
+  |Android|
+  :Gửi lại cùng key và body;
+  |NestJS|
+  :Trả kết quả cũ nếu lần trước đã commit;
+else (Có)
+  |NestJS|
+  :Trả kết quả mutation;
+endif
+|Android|
+if (API trả 401?) then (Có)
+  :Xóa Room cache và token DataStore;
+  :Về màn đăng nhập;
+  stop
+endif
+:Ghi cache chỉ từ response thành công;
+if (Người dùng logout?) then (Có)
+  :Xóa Room cache và token DataStore;
+  :Về màn đăng nhập;
+endif
+stop
+@enduml

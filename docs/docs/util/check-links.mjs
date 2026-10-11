@@ -28,6 +28,15 @@ for (const file of await markdownFiles(root)) {
     try {
       await access(target);
     } catch {
+      // SVG từ PlantUML không nằm trong Git; nguồn .puml tương ứng là link hợp lệ.
+      if (/\.svg$/i.test(target)) {
+        try {
+          await access(target.replace(/\.svg$/i, '.puml'));
+          continue;
+        } catch {
+          // Cả SVG lẫn nguồn đều thiếu: báo link hỏng như bình thường.
+        }
+      }
       missing.push(`${relative(root, file)} -> ${href}`);
     }
   }

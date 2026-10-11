@@ -86,6 +86,14 @@ function main() {
       console.error(`FAILED ${path.relative(ROOT, pumlPath)}`);
       continue;
     }
+    // PlantUML có thể ghi SVG chứa thông báo lỗi và vẫn trả exit code 0.
+    // Không coi file lỗi đó là sơ đồ đã biên dịch thành công.
+    const svg = fs.readFileSync(svgPath, 'utf8');
+    if (/\[From .*\(line \d+\)\s*\]/.test(svg)) {
+      failed += 1;
+      console.error(`FAILED ${path.relative(ROOT, pumlPath)} (PlantUML syntax error)`);
+      continue;
+    }
     console.log(`${path.relative(ROOT, pumlPath)} -> ${path.relative(ROOT, svgPath)}`);
   }
 
@@ -95,7 +103,7 @@ function main() {
   }
 
   console.log(`\n${targets.length - failed}/${targets.length} diagram(s) compiled.`);
-  if (failed > 0) process.exit(1);
+  if (failed > 0 || result.error || result.status !== 0 || /Some diagram description contains errors|Error line \d+/i.test(result.stderr || '')) process.exit(1);
 }
 
 main();

@@ -1,0 +1,50 @@
+@startuml
+!include ../_theme.puml
+title AD01 — Đăng ký, đăng nhập và phiên Android
+|Người dùng|
+start
+if (Đã có tài khoản?) then (Chưa)
+  :Nhập tên, email, mật khẩu;
+  |Android|
+  :POST /auth/register;
+  |NestJS|
+  :Chuẩn hóa email, tạo GUEST;
+  if (Email hợp lệ và chưa dùng?) then (Không)
+    :Trả 400/409;
+    |Android|
+    :Hiển thị lỗi, giữ form;
+    stop
+  else (Có)
+    :Trả kết quả đăng ký;
+  endif
+endif
+|Người dùng|
+:Nhập email, mật khẩu;
+|Android|
+:POST /auth/login;
+|NestJS|
+:Xác thực mật khẩu và active;
+if (Hợp lệ?) then (Không)
+  :Trả 401/403;
+  |Android|
+  :Hiển thị lỗi, cho thử lại;
+  stop
+else (Có)
+  :Trả token, userId, role;
+endif
+|Android|
+if (Khác tài khoản trước?) then (Có)
+  :Xóa Room cache của phiên cũ;
+endif
+:Lưu phiên vào DataStore;
+if (role = GUEST?) then (Có)
+  :Mở graph Khách;
+else (Không)
+  if (role = STAFF?) then (Có)
+    :Mở graph Nhân viên;
+  else (ADMIN)
+    :Mở graph Admin;
+  endif
+endif
+stop
+@enduml
