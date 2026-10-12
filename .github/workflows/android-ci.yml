@@ -4,13 +4,13 @@ on:
   push:
     branches: [main]
     paths:
-      - 'android/**'
-      - '.github/workflows/android-ci.yml'
+      - "android/**"
+      - ".github/workflows/android-ci.yml"
   pull_request:
     branches: [main]
     paths:
-      - 'android/**'
-      - '.github/workflows/android-ci.yml'
+      - "android/**"
+      - ".github/workflows/android-ci.yml"
   workflow_dispatch:
 
 # CI only reads repository contents. Release credentials are intentionally not
@@ -40,7 +40,7 @@ jobs:
         uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: "17"
           cache: gradle
           cache-dependency-path: |
             android/**/*.gradle.kts
@@ -51,8 +51,8 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
         with:
-          packages: 'platform-tools platforms;android-37 build-tools;37.0.0'
-          log-accepted-android-sdk-licenses: 'false'
+          packages: "platform-tools platforms;android-36 build-tools;36.0.0"
+          log-accepted-android-sdk-licenses: "false"
 
       - name: Validate Gradle wrapper
         uses: gradle/actions/wrapper-validation@v6
