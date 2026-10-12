@@ -3,8 +3,14 @@ name: Android CI
 on:
   push:
     branches: [main]
+    paths:
+      - 'android/**'
+      - '.github/workflows/android-ci.yml'
   pull_request:
     branches: [main]
+    paths:
+      - 'android/**'
+      - '.github/workflows/android-ci.yml'
   workflow_dispatch:
 
 # CI only reads repository contents. Release credentials are intentionally not
@@ -36,6 +42,10 @@ jobs:
           distribution: temurin
           java-version: '17'
           cache: gradle
+          cache-dependency-path: |
+            android/**/*.gradle.kts
+            android/gradle/**/*.toml
+            android/gradle/wrapper/gradle-wrapper.properties
           cache-read-only: ${{ github.event_name == 'pull_request' }}
 
       - name: Set up Android SDK
