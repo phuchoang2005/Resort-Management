@@ -6,7 +6,7 @@ plugins {
 android {
     namespace = "org.mobile.resort"
     compileSdk {
-        version = release(36)
+        version = release(37)
     }
 
     defaultConfig {
