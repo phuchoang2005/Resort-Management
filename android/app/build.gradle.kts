@@ -6,13 +6,13 @@ plugins {
 android {
     namespace = "org.mobile.resort"
     compileSdk {
-        version = release(37)
+        version = release(36)
     }
 
     defaultConfig {
         applicationId = "org.mobile.resort"
         minSdk = 26
-        targetSdk = 37
+        targetSdk = 36
         versionCode = 1
         versionName = "1.0"
 
