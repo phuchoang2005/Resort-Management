@@ -4,7 +4,7 @@ title AD07 — Thanh toán tại quầy, check-out, dọn phòng
 |Nhân viên|
 start
 :Mở hóa đơn của booking CHECKED_IN;
-|Ứng dụng KMP|
+|Ứng dụng Android|
 :GET /bookings/{id}/invoice;
 |NestJS|
 :Tính tổng item còn hiệu lực,
@@ -12,14 +12,14 @@ start
 |Nhân viên|
 :Chọn CASH hoặc TRANSFER,
 xác nhận đã thu đủ;
-|Ứng dụng KMP|
+|Ứng dụng Android|
 :POST record-payment với Idempotency-Key;
 |NestJS|
 :Kiểm tra STAFF, chưa có payment,
 không còn dịch vụ BOOKED, số dư dương;
 if (Được ghi nhận?) then (Không)
   :Trả 409;
-  |Ứng dụng KMP|
+  |Ứng dụng Android|
   :Báo lý do, tải lại hóa đơn;
   stop
 endif
@@ -27,7 +27,7 @@ endif
 :Lưu PAYMENT_RECORD bằng đúng số dư;
 |Nhân viên|
 :Xác nhận check-out;
-|Ứng dụng KMP|
+|Ứng dụng Android|
 :POST /staff/bookings/{id}/check-out;
 |PostgreSQL|
 :Transaction khóa booking và room;
@@ -37,7 +37,7 @@ if (Được check-out?) then (Không)
   :Rollback;
   |NestJS|
   :Trả 409 PAYMENT_REQUIRED/INVALID_STATE;
-  |Ứng dụng KMP|
+  |Ứng dụng Android|
   :Giữ màn hình, tải lại hóa đơn;
   stop
 endif
@@ -46,7 +46,7 @@ room DIRTY;
 :Tạo đúng một request HOUSEKEEPING
 source CHECKOUT và history NEW;
 :Commit;
-|Ứng dụng KMP|
+|Ứng dụng Android|
 :Hiển thị check-out thành công;
 |Nhân viên|
 :Nhận và hoàn thành việc dọn;
@@ -55,7 +55,7 @@ source CHECKOUT và history NEW;
 |PostgreSQL|
 :Transaction đổi request DONE,
 room DIRTY thành AVAILABLE;
-|Ứng dụng KMP|
+|Ứng dụng Android|
 :Tải lại trạng thái phòng;
 stop
 @enduml

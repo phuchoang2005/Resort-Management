@@ -5,13 +5,13 @@ title AD01 — Đăng ký, đăng nhập và phiên mobile
 start
 if (Đã có tài khoản?) then (Chưa)
   :Nhập tên, email, mật khẩu;
-  |Ứng dụng KMP|
+  |Ứng dụng Android|
   :POST /auth/register;
   |NestJS|
   :Chuẩn hóa email, tạo GUEST;
   if (Email hợp lệ và chưa dùng?) then (Không)
     :Trả 400/409;
-    |Ứng dụng KMP|
+    |Ứng dụng Android|
     :Hiển thị lỗi, giữ form;
     stop
   else (Có)
@@ -20,23 +20,23 @@ if (Đã có tài khoản?) then (Chưa)
 endif
 |Người dùng|
 :Nhập email, mật khẩu;
-|Ứng dụng KMP|
+|Ứng dụng Android|
 :POST /auth/login;
 |NestJS|
 :Xác thực mật khẩu và active;
 if (Hợp lệ?) then (Không)
   :Trả 401/403;
-  |Ứng dụng KMP|
+  |Ứng dụng Android|
   :Hiển thị lỗi, cho thử lại;
   stop
 else (Có)
   :Trả token, userId, role;
 endif
-|Ứng dụng KMP|
+|Ứng dụng Android|
 if (Khác tài khoản trước?) then (Có)
   :Xóa Room cache của phiên cũ;
 endif
-:Lưu phiên vào Keystore hoặc Keychain;
+:Lưu phiên bằng Android Keystore;
 if (role = GUEST?) then (Có)
   :Mở graph Khách;
 else (Không)

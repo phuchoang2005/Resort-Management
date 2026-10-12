@@ -1,6 +1,6 @@
 # 05 — Admin WebUI bằng Waku và Ant Design
 
-WebUI là **kênh quản trị bổ sung**; Admin cũng thực hiện các tác vụ dưới đây trên ứng dụng Android/iOS. Waku cung cấp routing theo file và ranh giới server/client component; màn hình nhập liệu Ant Design là client component (`'use client'`) gọi NestJS API. Cách này bám theo [Waku](https://waku.gg/) và [Ant Design](https://ant.design/docs/react/getting-started/). Cả WebUI và ứng dụng gọi cùng `/admin/*` API, không dùng Waku server action hay Room KMP để ghi trực tiếp DB: NestJS là nguồn ghi duy nhất.
+WebUI là **kênh quản trị bổ sung**; Admin cũng thực hiện các tác vụ dưới đây trên ứng dụng Android. Waku cung cấp routing theo file và ranh giới server/client component; màn hình nhập liệu Ant Design là client component (`'use client'`) gọi NestJS API. Cách này bám theo [Waku](https://waku.gg/) và [Ant Design](https://ant.design/docs/react/getting-started/). Cả WebUI và ứng dụng gọi cùng `/admin/*` API, không dùng Waku server action hay Room để ghi trực tiếp DB: NestJS là nguồn ghi duy nhất.
 
 ## Màn hình cần có
 

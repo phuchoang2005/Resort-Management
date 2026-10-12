@@ -4,23 +4,23 @@ title AD03 — Xem và hủy đặt phòng trước check-in
 |Khách|
 start
 :Mở đặt phòng của tôi;
-|Ứng dụng KMP|
+|Ứng dụng Android|
 :Hiển thị cache kèm thời điểm tải;
 :GET /bookings/mine;
 |NestJS|
 :Chỉ trả booking của user hiện tại;
-|Ứng dụng KMP|
+|Ứng dụng Android|
 :Cập nhật cache và danh sách;
 |Khách|
 :Chọn hủy một booking;
-|Ứng dụng KMP|
+|Ứng dụng Android|
 :POST /bookings/{id}/cancel;
 |NestJS|
 :Kiểm tra chủ sở hữu,
 CONFIRMED, chưa đến ngày check-in;
 if (Được hủy?) then (Không)
   :Trả 403/409;
-  |Ứng dụng KMP|
+  |Ứng dụng Android|
   :Giữ cache, báo lý do và tải lại;
   stop
 endif
@@ -28,7 +28,7 @@ endif
 :Đổi booking thành CANCELLED;
 |NestJS|
 :Trả booking đã hủy;
-|Ứng dụng KMP|
+|Ứng dụng Android|
 :Ghi response vào cache;
 :Hiển thị CANCELLED;
 stop

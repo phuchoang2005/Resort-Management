@@ -1,9 +1,9 @@
 @startuml
 !include ../_theme.puml
-title UC01 — Chức năng của khách trên Android và iOS
+title UC01 — Chức năng của khách trên Android
 left to right direction
 actor "Khách" as Guest
-rectangle "Ứng dụng KMP + NestJS API" {
+rectangle "Ứng dụng Android + NestJS API" {
   usecase "Đăng ký tài khoản" as Register
   usecase "Đăng nhập" as Login
   usecase "Xem loại phòng" as Catalog

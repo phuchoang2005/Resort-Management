@@ -4,7 +4,7 @@ title AD05 — Đặt, hủy hoặc hoàn thành dịch vụ
 |Khách|
 start
 :Xem dịch vụ và slot, chọn kỳ đang ở;
-|Ứng dụng KMP|
+|Ứng dụng Android|
 :GET /services và slots;
 :POST /bookings/{id}/services
 với Idempotency-Key;
@@ -18,14 +18,14 @@ if (Còn sức chứa?) then (Không)
   :Rollback;
   |NestJS|
   :Trả 409 SERVICE_FULL/INVALID_STATE;
-  |Ứng dụng KMP|
+  |Ứng dụng Android|
   :Báo lỗi, tải lại slot;
   stop
 endif
 :Tạo SERVICE_BOOKING BOOKED
 và INVOICE_ITEM theo giá chốt;
 :Commit;
-|Ứng dụng KMP|
+|Ứng dụng Android|
 :Tải lại lượt và hóa đơn;
 if (Khách muốn hủy?) then (Có)
   |Khách|
@@ -35,14 +35,14 @@ if (Khách muốn hủy?) then (Có)
 invoice chưa thanh toán;
   if (Được hủy?) then (Không)
     :Trả 409;
-    |Ứng dụng KMP|
+    |Ứng dụng Android|
     :Giữ trạng thái, báo lý do;
     stop
   endif
   |PostgreSQL|
   :Đổi CANCELLED, vô hiệu item hóa đơn
 trong cùng transaction;
-  |Ứng dụng KMP|
+  |Ứng dụng Android|
   :Tải lại lượt và hóa đơn;
   stop
 endif
@@ -56,7 +56,7 @@ if (Còn BOOKED?) then (Không)
 endif
 |PostgreSQL|
 :Đổi thành DONE;
-|Ứng dụng KMP|
+|Ứng dụng Android|
 :Tải lại danh sách;
 stop
 @enduml

@@ -3,7 +3,7 @@
 title UC03 — Chức năng Admin trên mobile và Waku WebUI
 left to right direction
 actor "Admin" as Admin
-rectangle "Android, iOS hoặc Waku → cùng NestJS Admin API" {
+rectangle "Android hoặc Waku → cùng NestJS Admin API" {
   usecase "Đăng nhập" as Login
   usecase "Quản lý loại phòng\nvà giá" as RoomType
   usecase "Quản lý phòng" as Room
