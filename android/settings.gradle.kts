@@ -24,3 +24,10 @@ dependencyResolutionManagement {
 
 rootProject.name = "Android"
 include(":app")
+include(":core")
+include(":feature:auth")
+include(":feature:booking")
+include(":feature:services")
+include(":feature:requests")
+include(":feature:staff")
+include(":feature:admin")

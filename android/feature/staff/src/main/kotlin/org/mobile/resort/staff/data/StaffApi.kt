@@ -1,0 +1,3 @@
+package org.mobile.resort.staff.data
+
+interface StaffApi

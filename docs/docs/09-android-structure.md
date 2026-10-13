@@ -1,6 +1,6 @@
 # 09 — Cấu trúc dự án Android
 
-Cây dưới đây là đích triển khai cho ứng dụng Android. Dự án dùng một Activity, nhiều Gradle module và package gốc minh họa `vn.edu.resortmanagement`. Nhóm chọn `applicationId` thật một lần trong tuần 1.
+Cây dưới đây là đích triển khai cho ứng dụng Android. Dự án dùng một Activity, nhiều Gradle module và package gốc minh họa `org.mobile.resort`. Nhóm chọn `applicationId` thật một lần trong tuần 1.
 
 ```text
 mobile/
@@ -15,7 +15,7 @@ mobile/
 │   └── src/
 │       ├── main/
 │       │   ├── AndroidManifest.xml
-│       │   └── kotlin/vn/edu/resortmanagement/
+│       │   └── kotlin/org/mobile/resort/
 │       │       ├── MainActivity.kt
 │       │       ├── ResortApplication.kt
 │       │       ├── AppContainer.kt
@@ -91,15 +91,15 @@ Feature không phụ thuộc feature khác. `AppContainer` tạo HTTP client, Ro
 
 ## Ownership
 
-| Vùng code | Owner chính | Hợp đồng xuất ra |
-|---|---|---|
-| `app`, `feature/auth`, `core/network`, `core/session`, Gradle | TV1 — Android integrator/auth | build, navigation, HTTP factory và phiên |
-| `feature/booking`, `core/database/booking`, `core/database/catalog` | TV2 — Booking | repository, entity/DAO và màn booking |
-| `feature/services`, `core/database/services` | TV3 — Services | repository, entity/DAO và màn dịch vụ |
-| `feature/requests`, `core/database/requests` | TV5 — Requests | repository, entity/DAO và màn yêu cầu |
-| `feature/staff` | TV4 — Staff | thao tác vận hành và màn nhân viên |
-| `feature/admin` | TV5 — Admin Android | loại phòng, phòng, dịch vụ, slot và nhân viên |
-| `core/network/dto` | TV1, đối chiếu contract TV6 | DTO theo [API contract](06-api-contract.md) |
+| Vùng code                                                           | Owner chính                   | Hợp đồng xuất ra                              |
+| ------------------------------------------------------------------- | ----------------------------- | --------------------------------------------- |
+| `app`, `feature/auth`, `core/network`, `core/session`, Gradle       | TV1 — Android integrator/auth | build, navigation, HTTP factory và phiên      |
+| `feature/booking`, `core/database/booking`, `core/database/catalog` | TV2 — Booking                 | repository, entity/DAO và màn booking         |
+| `feature/services`, `core/database/services`                        | TV3 — Services                | repository, entity/DAO và màn dịch vụ         |
+| `feature/requests`, `core/database/requests`                        | TV5 — Requests                | repository, entity/DAO và màn yêu cầu         |
+| `feature/staff`                                                     | TV4 — Staff                   | thao tác vận hành và màn nhân viên            |
+| `feature/admin`                                                     | TV5 — Admin Android           | loại phòng, phòng, dịch vụ, slot và nhân viên |
+| `core/network/dto`                                                  | TV1, đối chiếu contract TV6   | DTO theo [API contract](06-api-contract.md)   |
 
 `AppNavHost.kt`, version catalog và `AppDatabase.kt` là file tích hợp tập trung; TV1 ghép thay đổi bằng PR nhỏ. Owner feature cung cấp route, repository factory và danh sách entity/DAO cần đăng ký.
 

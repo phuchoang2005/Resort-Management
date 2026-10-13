@@ -37,6 +37,13 @@ android {
 }
 
 dependencies {
+    implementation(project(":core"))
+    implementation(project(":feature:auth"))
+    implementation(project(":feature:booking"))
+    implementation(project(":feature:services"))
+    implementation(project(":feature:requests"))
+    implementation(project(":feature:staff"))
+    implementation(project(":feature:admin"))
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.material3)
