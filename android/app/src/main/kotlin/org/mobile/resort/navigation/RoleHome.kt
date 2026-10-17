@@ -11,7 +11,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
-// Placeholder until each feature owner adds the real home.
+// Placeholder, change later.
 @Composable
 fun RoleHome(title: String, fullName: String, onLogout: () -> Unit) {
     Column(
