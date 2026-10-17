@@ -4,7 +4,7 @@ import kotlinx.coroutines.delay
 import org.mobile.resort.core.model.Role
 import org.mobile.resort.core.session.Session
 
-// Fake until S2-03 calls POST /auth/login.
+// Hardcode demo repo
 class AuthRepository {
     private val accounts = mapOf(
         "guest@resort.test" to Session("u-guest", "Khách demo", Role.GUEST),
