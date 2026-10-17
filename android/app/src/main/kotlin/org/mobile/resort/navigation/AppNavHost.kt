@@ -23,7 +23,6 @@ const val GUEST = "guest"
 const val STAFF = "staff"
 const val ADMIN = "admin"
 
-// The only place that maps a session to a graph, so a role can never land in another role's graph.
 fun graphFor(session: Session?): String = when (session?.role) {
     null -> LOGIN
     Role.GUEST -> GUEST
