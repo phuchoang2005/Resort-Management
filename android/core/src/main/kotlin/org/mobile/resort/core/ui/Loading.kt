@@ -1,3 +1,3 @@
 package org.mobile.resort.core.ui
 
-class Loading
+data object Loading : UiState<Nothing>

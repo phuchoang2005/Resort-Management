@@ -1,3 +1,3 @@
 package org.mobile.resort.core.ui
 
-class Empty
+data object Empty : UiState<Nothing>
