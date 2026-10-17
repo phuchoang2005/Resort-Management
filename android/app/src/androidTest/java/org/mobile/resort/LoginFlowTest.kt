@@ -1,0 +1,26 @@
+package org.mobile.resort
+
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
+import org.junit.Rule
+import org.junit.Test
+
+class LoginFlowTest {
+    @get:Rule
+    val rule = createAndroidComposeRule<MainActivity>()
+
+    @Test
+    fun guestLogsInThenLogsOut() {
+        rule.onNodeWithText("Email").performTextInput("guest@resort.test")
+        rule.onNodeWithText("Mật khẩu").performTextInput("123456")
+        rule.onNodeWithText("Đăng nhập").performClick()
+        rule.waitUntil(5_000) {
+            rule.onAllNodesWithText("Trang khách").fetchSemanticsNodes().isNotEmpty()
+        }
+        rule.onNodeWithText("Đăng xuất").performClick()
+        rule.onNodeWithText("Đăng nhập").assertExists()
+    }
+}
