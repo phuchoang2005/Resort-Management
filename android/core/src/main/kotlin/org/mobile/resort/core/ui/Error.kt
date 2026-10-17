@@ -1,3 +1,3 @@
 package org.mobile.resort.core.ui
 
-class Error
+data class Error(val message: String, val canRetry: Boolean = true) : UiState<Nothing>

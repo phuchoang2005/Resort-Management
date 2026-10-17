@@ -1,3 +1,3 @@
 package org.mobile.resort.core.ui
 
-class Content
+data class Content<T>(val data: T) : UiState<T>
