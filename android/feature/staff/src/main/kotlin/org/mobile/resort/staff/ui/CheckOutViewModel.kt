@@ -1,3 +1,53 @@
 package org.mobile.resort.staff.ui
 
-class CheckOutViewModel
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import org.mobile.resort.staff.data.StaffRepository
+
+class CheckOutViewModel(
+    private val bookingId: String,
+    private val repository: StaffRepository
+) : ViewModel() {
+
+    private val _uiState = MutableStateFlow(CheckOutUiState(isLoading = true))
+    val uiState: StateFlow<CheckOutUiState> = _uiState.asStateFlow()
+
+    init {
+        loadData()
+    }
+
+    fun loadData() {
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+            val bookings = repository.getBookings().firstOrNull() ?: emptyList()
+            val booking = bookings.find { it.id == bookingId }
+            val invoiceResult = repository.getInvoice(bookingId)
+
+            _uiState.update {
+                it.copy(
+                    isLoading = false,
+                    booking = booking,
+                    invoice = invoiceResult.getOrNull()
+                )
+            }
+        }
+    }
+
+    fun confirmCheckOut() {
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+            val result = repository.checkOut(bookingId)
+            result.onSuccess {
+                _uiState.update { it.copy(isLoading = false, isSuccess = true) }
+            }.onFailure { err ->
+                _uiState.update { it.copy(isLoading = false, errorMessage = err.message ?: "Check-out thất bại") }
+            }
+        }
+    }
+}
