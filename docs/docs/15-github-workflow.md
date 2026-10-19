@@ -4,16 +4,28 @@ Nhóm có 5 thành viên Android và 1 thành viên NestJS + Admin WebUI.
 
 ## 1. Vai trò và ownership
 
-| Vai trò | Khu vực chính |
-|---|---|
-| TV1 — Android nền/Auth | `app`, navigation, Gradle, Ktor, Room nền, session/Keystore, auth |
-| TV2 — Android booking | Tìm/đặt/xem/hủy phòng, hóa đơn khách và cache catalog/booking |
-| TV3 — Android services | Danh mục, slot và đặt/hủy dịch vụ của khách |
-| TV4 — Android staff | Check-in/out, thanh toán, bảo trì, dịch vụ/yêu cầu nhân viên |
-| TV5 — Android requests/admin | Yêu cầu khách và Admin Android |
-| TV6 — Backend/WebUI | NestJS, Prisma/PostgreSQL, migration/seed, API test và Waku |
+| Vai trò                      | Khu vực chính                                                     |
+| ---------------------------- | ----------------------------------------------------------------- |
+| TV1 — Android nền/Auth       | `app`, navigation, Gradle, Ktor, Room nền, session/Keystore, auth |
+| TV2 — Android booking        | Tìm/đặt/xem/hủy phòng, hóa đơn khách và cache catalog/booking     |
+| TV3 — Android services       | Danh mục, slot và đặt/hủy dịch vụ của khách                       |
+| TV4 — Android staff          | Check-in/out, thanh toán, bảo trì, dịch vụ/yêu cầu nhân viên      |
+| TV5 — Android requests/admin | Yêu cầu khách và Admin Android                                    |
+| TV6 — Backend/WebUI          | NestJS, Prisma/PostgreSQL, migration/seed, API test và Waku       |
 
 TV1 sở hữu file tích hợp Android; TV6 sở hữu Prisma schema và contract server. Thay đổi DTO/enum cần trao đổi và cập nhật [API contract](06-api-contract.md) trong cùng PR.
+
+Assignment:
+
+- TV1: Sơn
+
+- TV2: Tuấn
+
+- TV3: Khoa
+
+- TV4: Trung
+
+- TV5 - TV6: Phúc
 
 ## 2. Issue trước khi code
 
