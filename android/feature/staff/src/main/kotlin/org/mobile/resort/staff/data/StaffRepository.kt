@@ -20,4 +20,11 @@ interface StaffRepository {
     fun getRequests(): Flow<List<StaffRequestItem>>
     suspend fun claimRequest(requestId: String, staffName: String): Result<Unit>
     suspend fun completeRequest(requestId: String): Result<Unit>
+
+    // Tương thích với Class Diagram trong tài liệu 12-android-class.md
+    fun loadBookings(): Flow<List<StaffBookingItem>> = getBookings()
+    fun loadRooms(): Flow<List<StaffRoomItem>> = getRooms()
+    fun loadServiceBookings(): Flow<List<StaffServiceBookingItem>> = getServiceBookings()
+    fun loadRequests(): Flow<List<StaffRequestItem>> = getRequests()
+    suspend fun loadInvoice(bookingId: String): Result<StaffInvoiceItem> = getInvoice(bookingId)
 }

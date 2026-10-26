@@ -30,6 +30,8 @@ class StaffServicesViewModel(
         }
     }
 
+    fun loadServiceBookings() = loadServices()
+
     fun setFilter(status: ServiceBookingStatus?) {
         _uiState.update { it.copy(selectedFilter = status) }
     }

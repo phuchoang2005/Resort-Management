@@ -1,19 +1,22 @@
 package org.mobile.resort.staff.ui
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -30,22 +33,58 @@ fun StaffServicesScreen(
     onRefresh: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    LaunchedEffect(uiState.userMessage) {
+        uiState.userMessage?.let {
+            snackbarHostState.showSnackbar(it, duration = SnackbarDuration.Short)
+        }
+    }
+
+    LaunchedEffect(uiState.errorMessage) {
+        uiState.errorMessage?.let {
+            snackbarHostState.showSnackbar(it, duration = SnackbarDuration.Short)
+        }
+    }
+
     Scaffold(
         containerColor = ResortColors.Background,
+        snackbarHost = {
+            SnackbarHost(
+                hostState = snackbarHostState,
+                modifier = Modifier.padding(16.dp)
+            ) { data ->
+                Surface(
+                    shape = RoundedCornerShape(10.dp),
+                    color = ResortColors.TextPrimary,
+                    contentColor = ResortColors.Surface,
+                    shadowElevation = 2.dp,
+                    modifier = Modifier.padding(bottom = 8.dp)
+                ) {
+                    Text(
+                        text = data.visuals.message,
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
+                    )
+                }
+            }
+        },
         topBar = {
             TopAppBar(
                 title = {
                     Column {
                         Text(
-                            text = "Quản lý Dịch vụ Resort",
+                            text = "Quản lý Dịch vụ",
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold,
-                            color = ResortColors.PrimaryTeal
+                            color = ResortColors.TextPrimary,
+                            fontSize = 20.sp
                         )
                         Text(
-                            text = "Theo dõi & xác nhận phục vụ dịch vụ khách đặt",
+                            text = "Ca sáng • Thứ Hai, 26/10",
                             style = MaterialTheme.typography.bodySmall,
-                            color = ResortColors.TextSecondary
+                            color = ResortColors.TextSecondary,
+                            fontSize = 12.sp
                         )
                     }
                 },
@@ -54,12 +93,12 @@ fun StaffServicesScreen(
                         Icon(
                             imageVector = Icons.Default.Refresh,
                             contentDescription = "Làm mới",
-                            tint = ResortColors.PrimaryTeal
+                            tint = ResortColors.PrimaryMoss
                         )
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = ResortColors.Surface
+                    containerColor = ResortColors.Background
                 )
             )
         },
@@ -70,77 +109,31 @@ fun StaffServicesScreen(
                 .fillMaxSize()
                 .padding(innerPadding)
         ) {
-            // Filter row
+            // Thanh Filter dạng rustic chip
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .horizontalScroll(rememberScrollState())
-                    .padding(horizontal = 16.dp, vertical = 10.dp),
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                FilterChip(
+                RusticFilterChip(
+                    label = "Tất cả (${uiState.services.size})",
                     selected = uiState.selectedFilter == null,
-                    onClick = { onFilterSelected(null) },
-                    label = { Text("Tất cả (${uiState.services.size})") },
-                    colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = ResortColors.PrimaryContainer,
-                        selectedLabelColor = ResortColors.OnPrimaryContainer
-                    )
+                    onClick = { onFilterSelected(null) }
                 )
                 val bookedCount = uiState.services.count { it.status == ServiceBookingStatus.BOOKED }
-                FilterChip(
+                RusticFilterChip(
+                    label = "Chờ phục vụ ($bookedCount)",
                     selected = uiState.selectedFilter == ServiceBookingStatus.BOOKED,
-                    onClick = { onFilterSelected(ServiceBookingStatus.BOOKED) },
-                    label = { Text("Chờ phục vụ ($bookedCount)") },
-                    colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = ResortColors.GoldContainer,
-                        selectedLabelColor = ResortColors.OnGoldContainer
-                    )
+                    onClick = { onFilterSelected(ServiceBookingStatus.BOOKED) }
                 )
                 val doneCount = uiState.services.count { it.status == ServiceBookingStatus.DONE }
-                FilterChip(
+                RusticFilterChip(
+                    label = "Đã xong ($doneCount)",
                     selected = uiState.selectedFilter == ServiceBookingStatus.DONE,
-                    onClick = { onFilterSelected(ServiceBookingStatus.DONE) },
-                    label = { Text("Đã xong ($doneCount)") },
-                    colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = ResortColors.StatusDoneBg,
-                        selectedLabelColor = ResortColors.StatusDoneText
-                    )
+                    onClick = { onFilterSelected(ServiceBookingStatus.DONE) }
                 )
-            }
-
-            if (uiState.errorMessage != null) {
-                Surface(
-                    color = MaterialTheme.colorScheme.errorContainer,
-                    shape = RoundedCornerShape(12.dp),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 4.dp)
-                ) {
-                    Text(
-                        text = uiState.errorMessage,
-                        color = MaterialTheme.colorScheme.onErrorContainer,
-                        style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier.padding(12.dp)
-                    )
-                }
-            }
-            if (uiState.userMessage != null) {
-                Surface(
-                    color = ResortColors.StatusAvailableBg,
-                    shape = RoundedCornerShape(12.dp),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 4.dp)
-                ) {
-                    Text(
-                        text = uiState.userMessage,
-                        color = ResortColors.StatusAvailableText,
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.Medium,
-                        modifier = Modifier.padding(12.dp)
-                    )
-                }
             }
 
             val filteredList = if (uiState.selectedFilter == null) {
@@ -161,20 +154,20 @@ fun StaffServicesScreen(
                             imageVector = Icons.Default.RoomService,
                             contentDescription = null,
                             tint = ResortColors.TextMuted,
-                            modifier = Modifier.size(48.dp)
+                            modifier = Modifier.size(44.dp)
                         )
-                        Spacer(modifier = Modifier.height(12.dp))
+                        Spacer(modifier = Modifier.height(10.dp))
                         Text(
                             text = "Không có dịch vụ nào trong danh sách",
-                            style = MaterialTheme.typography.bodyLarge,
+                            style = MaterialTheme.typography.bodyMedium,
                             color = ResortColors.TextSecondary
                         )
                     }
                 }
             } else {
                 LazyColumn(
-                    contentPadding = PaddingValues(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(14.dp),
+                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
                     modifier = Modifier.fillMaxSize()
                 ) {
                     items(filteredList, key = { it.id }) { service ->
@@ -196,13 +189,14 @@ fun ServiceItemCard(
     modifier: Modifier = Modifier
 ) {
     Card(
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(12.dp),
         colors = CardDefaults.cardColors(containerColor = ResortColors.Surface),
         border = BorderStroke(1.dp, ResortColors.BorderSubtle),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         modifier = modifier.fillMaxWidth()
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
+            // Hàng đầu: Tên dịch vụ + Phòng + Chấm trạng thái
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -212,84 +206,47 @@ fun ServiceItemCard(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier.weight(1f)
                 ) {
-                    Surface(
-                        color = ResortColors.GoldContainer,
-                        shape = RoundedCornerShape(10.dp),
-                        modifier = Modifier.size(40.dp)
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(
-                                imageVector = Icons.Default.Spa,
-                                contentDescription = null,
-                                tint = ResortColors.GoldAccent,
-                                modifier = Modifier.size(22.dp)
-                            )
-                        }
-                    }
-                    Spacer(modifier = Modifier.width(12.dp))
-                    Column {
-                        Text(
-                            text = service.serviceName,
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = ResortColors.TextPrimary
-                        )
-                        Surface(
-                            color = ResortColors.PrimaryContainer,
-                            shape = RoundedCornerShape(4.dp)
-                        ) {
-                            Text(
-                                text = "Phòng ${service.roomNumber}",
-                                fontWeight = FontWeight.SemiBold,
-                                fontSize = 11.sp,
-                                color = ResortColors.OnPrimaryContainer,
-                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                            )
-                        }
-                    }
+                    Text(
+                        text = service.serviceName,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = ResortColors.TextPrimary,
+                        fontSize = 15.sp
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = "• P.${service.roomNumber}",
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 13.sp,
+                        color = ResortColors.PrimaryMoss
+                    )
                 }
 
-                ServiceStatusBadge(status = service.status)
+                ServiceStatusDot(status = service.status)
             }
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            // Khách & Thời gian
+            Text(
+                text = "Khách: ${service.guestName}",
+                style = MaterialTheme.typography.bodyMedium,
+                color = ResortColors.TextPrimary,
+                fontSize = 13.sp
+            )
+            Spacer(modifier = Modifier.height(2.dp))
+            Text(
+                text = "Thời gian: ${service.startsAt}",
+                style = MaterialTheme.typography.bodySmall,
+                color = ResortColors.TextSecondary,
+                fontSize = 12.sp
+            )
 
             Spacer(modifier = Modifier.height(12.dp))
+            HorizontalDivider(color = ResortColors.BorderSubtle, thickness = 0.8.dp)
+            Spacer(modifier = Modifier.height(10.dp))
 
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    imageVector = Icons.Default.Person,
-                    contentDescription = null,
-                    tint = ResortColors.TextSecondary,
-                    modifier = Modifier.size(16.dp)
-                )
-                Spacer(modifier = Modifier.width(6.dp))
-                Text(
-                    text = "Khách: ${service.guestName}",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = ResortColors.TextPrimary
-                )
-            }
-
-            Spacer(modifier = Modifier.height(4.dp))
-
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    imageVector = Icons.Default.AccessTime,
-                    contentDescription = null,
-                    tint = ResortColors.TextSecondary,
-                    modifier = Modifier.size(16.dp)
-                )
-                Spacer(modifier = Modifier.width(6.dp))
-                Text(
-                    text = "Thời gian: ${service.startsAt}",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = ResortColors.TextSecondary
-                )
-            }
-
-            Spacer(modifier = Modifier.height(14.dp))
-            HorizontalDivider(color = ResortColors.BorderSubtle)
-            Spacer(modifier = Modifier.height(12.dp))
-
+            // Chân thẻ: Giá tiền bên trái, nút hành động bên phải
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -299,13 +256,15 @@ fun ServiceItemCard(
                     Text(
                         text = "Giá dịch vụ",
                         style = MaterialTheme.typography.labelSmall,
-                        color = ResortColors.TextMuted
+                        color = ResortColors.TextMuted,
+                        fontSize = 11.sp
                     )
                     Text(
                         text = formatVndAmount(service.priceVnd),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
-                        color = ResortColors.PrimaryTeal
+                        color = ResortColors.TextPrimary,
+                        fontSize = 15.sp
                     )
                 }
 
@@ -313,39 +272,31 @@ fun ServiceItemCard(
                     Button(
                         onClick = onComplete,
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = ResortColors.PrimaryTeal,
-                            contentColor = Color.White
+                            containerColor = ResortColors.PrimaryMoss,
+                            contentColor = ResortColors.Surface
                         ),
-                        shape = RoundedCornerShape(10.dp),
-                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)
+                        shape = RoundedCornerShape(8.dp),
+                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)
                     ) {
-                        Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(15.dp))
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("Xác nhận hoàn thành", fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                        Text("Xác nhận phục vụ", fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
                     }
                 } else {
-                    Surface(
-                        color = ResortColors.StatusDoneBg,
-                        shape = RoundedCornerShape(8.dp)
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.CheckCircle,
-                                contentDescription = null,
-                                tint = ResortColors.StatusDoneText,
-                                modifier = Modifier.size(14.dp)
-                            )
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Text(
-                                text = "Đã phục vụ",
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                color = ResortColors.StatusDoneText
-                            )
-                        }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            imageVector = Icons.Default.Check,
+                            contentDescription = null,
+                            tint = ResortColors.SageGreen,
+                            modifier = Modifier.size(14.dp)
+                        )
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text(
+                            text = "Đã phục vụ",
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = ResortColors.SageGreen
+                        )
                     }
                 }
             }
@@ -354,23 +305,25 @@ fun ServiceItemCard(
 }
 
 @Composable
-fun ServiceStatusBadge(status: ServiceBookingStatus) {
-    val (bgColor, textColor, label) = when (status) {
-        ServiceBookingStatus.BOOKED -> Triple(ResortColors.GoldContainer, ResortColors.OnGoldContainer, "Chờ phục vụ")
-        ServiceBookingStatus.DONE -> Triple(ResortColors.StatusDoneBg, ResortColors.StatusDoneText, "Đã xong")
-        ServiceBookingStatus.CANCELLED -> Triple(ResortColors.StatusMaintenanceBg, ResortColors.StatusMaintenanceText, "Đã hủy")
+fun ServiceStatusDot(status: ServiceBookingStatus) {
+    val (dotColor, label) = when (status) {
+        ServiceBookingStatus.BOOKED -> Pair(ResortColors.WarmAmber, "Chờ phục vụ")
+        ServiceBookingStatus.DONE -> Pair(ResortColors.SageGreen, "Đã xong")
+        ServiceBookingStatus.CANCELLED -> Pair(ResortColors.BrickRed, "Đã hủy")
     }
 
-    Surface(
-        color = bgColor,
-        shape = RoundedCornerShape(8.dp)
-    ) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(
+            modifier = Modifier
+                .size(6.dp)
+                .background(dotColor, CircleShape)
+        )
+        Spacer(modifier = Modifier.width(4.dp))
         Text(
             text = label,
-            color = textColor,
+            color = dotColor,
             fontSize = 11.sp,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+            fontWeight = FontWeight.Medium
         )
     }
 }

@@ -5,19 +5,21 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CleaningServices
-import androidx.compose.material.icons.filled.ConfirmationNumber
-import androidx.compose.material.icons.filled.MeetingRoom
-import androidx.compose.material.icons.filled.RoomService
+import androidx.compose.material.icons.outlined.CleaningServices
+import androidx.compose.material.icons.outlined.ConfirmationNumber
+import androidx.compose.material.icons.outlined.MeetingRoom
+import androidx.compose.material.icons.outlined.RoomService
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import org.mobile.resort.staff.data.DefaultStaffRepository
 import org.mobile.resort.staff.data.StaffRepository
 
@@ -38,62 +40,73 @@ fun StaffHomeScreen(
     Scaffold(
         containerColor = ResortColors.Background,
         bottomBar = {
-            NavigationBar(
-                containerColor = ResortColors.Surface,
-                tonalElevation = 8.dp
-            ) {
-                NavigationBarItem(
-                    selected = selectedTab == 0,
-                    onClick = { selectedTab = 0 },
-                    icon = { Icon(Icons.Default.ConfirmationNumber, contentDescription = "Đặt phòng") },
-                    label = { Text("Đặt phòng", fontWeight = if (selectedTab == 0) FontWeight.Bold else FontWeight.Normal) },
-                    colors = NavigationBarItemDefaults.colors(
-                        selectedIconColor = ResortColors.PrimaryTeal,
-                        selectedTextColor = ResortColors.PrimaryTeal,
-                        indicatorColor = ResortColors.PrimaryContainer,
-                        unselectedIconColor = ResortColors.TextSecondary,
-                        unselectedTextColor = ResortColors.TextSecondary
+            Column {
+                HorizontalDivider(thickness = 1.dp, color = ResortColors.BorderSubtle)
+                NavigationBar(
+                    containerColor = ResortColors.SurfaceVariant,
+                    tonalElevation = 0.dp
+                ) {
+                    val navColors = NavigationBarItemDefaults.colors(
+                        selectedIconColor = ResortColors.PrimaryMoss,
+                        selectedTextColor = ResortColors.PrimaryMoss,
+                        indicatorColor = ResortColors.PrimaryMossBg,
+                        unselectedIconColor = ResortColors.TextMuted,
+                        unselectedTextColor = ResortColors.TextMuted
                     )
-                )
-                NavigationBarItem(
-                    selected = selectedTab == 1,
-                    onClick = { selectedTab = 1 },
-                    icon = { Icon(Icons.Default.MeetingRoom, contentDescription = "Buồng phòng") },
-                    label = { Text("Buồng phòng", fontWeight = if (selectedTab == 1) FontWeight.Bold else FontWeight.Normal) },
-                    colors = NavigationBarItemDefaults.colors(
-                        selectedIconColor = ResortColors.PrimaryTeal,
-                        selectedTextColor = ResortColors.PrimaryTeal,
-                        indicatorColor = ResortColors.PrimaryContainer,
-                        unselectedIconColor = ResortColors.TextSecondary,
-                        unselectedTextColor = ResortColors.TextSecondary
+
+                    NavigationBarItem(
+                        selected = selectedTab == 0,
+                        onClick = { selectedTab = 0 },
+                        icon = { Icon(Icons.Outlined.ConfirmationNumber, contentDescription = "Đặt phòng") },
+                        label = {
+                            Text(
+                                "Đặt phòng",
+                                fontSize = 12.sp,
+                                fontWeight = if (selectedTab == 0) FontWeight.SemiBold else FontWeight.Normal
+                            )
+                        },
+                        colors = navColors
                     )
-                )
-                NavigationBarItem(
-                    selected = selectedTab == 2,
-                    onClick = { selectedTab = 2 },
-                    icon = { Icon(Icons.Default.RoomService, contentDescription = "Dịch vụ") },
-                    label = { Text("Dịch vụ", fontWeight = if (selectedTab == 2) FontWeight.Bold else FontWeight.Normal) },
-                    colors = NavigationBarItemDefaults.colors(
-                        selectedIconColor = ResortColors.PrimaryTeal,
-                        selectedTextColor = ResortColors.PrimaryTeal,
-                        indicatorColor = ResortColors.PrimaryContainer,
-                        unselectedIconColor = ResortColors.TextSecondary,
-                        unselectedTextColor = ResortColors.TextSecondary
+                    NavigationBarItem(
+                        selected = selectedTab == 1,
+                        onClick = { selectedTab = 1 },
+                        icon = { Icon(Icons.Outlined.MeetingRoom, contentDescription = "Buồng phòng") },
+                        label = {
+                            Text(
+                                "Buồng phòng",
+                                fontSize = 12.sp,
+                                fontWeight = if (selectedTab == 1) FontWeight.SemiBold else FontWeight.Normal
+                            )
+                        },
+                        colors = navColors
                     )
-                )
-                NavigationBarItem(
-                    selected = selectedTab == 3,
-                    onClick = { selectedTab = 3 },
-                    icon = { Icon(Icons.Default.CleaningServices, contentDescription = "Yêu cầu") },
-                    label = { Text("Yêu cầu", fontWeight = if (selectedTab == 3) FontWeight.Bold else FontWeight.Normal) },
-                    colors = NavigationBarItemDefaults.colors(
-                        selectedIconColor = ResortColors.PrimaryTeal,
-                        selectedTextColor = ResortColors.PrimaryTeal,
-                        indicatorColor = ResortColors.PrimaryContainer,
-                        unselectedIconColor = ResortColors.TextSecondary,
-                        unselectedTextColor = ResortColors.TextSecondary
+                    NavigationBarItem(
+                        selected = selectedTab == 2,
+                        onClick = { selectedTab = 2 },
+                        icon = { Icon(Icons.Outlined.RoomService, contentDescription = "Dịch vụ") },
+                        label = {
+                            Text(
+                                "Dịch vụ",
+                                fontSize = 12.sp,
+                                fontWeight = if (selectedTab == 2) FontWeight.SemiBold else FontWeight.Normal
+                            )
+                        },
+                        colors = navColors
                     )
-                )
+                    NavigationBarItem(
+                        selected = selectedTab == 3,
+                        onClick = { selectedTab = 3 },
+                        icon = { Icon(Icons.Outlined.CleaningServices, contentDescription = "Yêu cầu") },
+                        label = {
+                            Text(
+                                "Yêu cầu",
+                                fontSize = 12.sp,
+                                fontWeight = if (selectedTab == 3) FontWeight.SemiBold else FontWeight.Normal
+                            )
+                        },
+                        colors = navColors
+                    )
+                }
             }
         },
         modifier = modifier

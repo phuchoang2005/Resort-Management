@@ -34,21 +34,24 @@ class RoomStatusViewModel(
         _uiState.update { it.copy(selectedStatusFilter = status) }
     }
 
-    fun toggleMaintenance(roomId: String, currentStatus: RoomStatus) {
-        val targetStatus = if (currentStatus == RoomStatus.MAINTENANCE) {
-            RoomStatus.AVAILABLE
-        } else {
-            RoomStatus.MAINTENANCE
-        }
-
+    fun changeStatus(roomId: String, status: RoomStatus) {
         viewModelScope.launch {
-            val result = repository.changeRoomStatus(roomId, targetStatus)
+            val result = repository.changeRoomStatus(roomId, status)
             result.onSuccess {
                 _uiState.update { it.copy(userMessage = "Đã cập nhật trạng thái phòng thành công!") }
             }.onFailure { err ->
                 _uiState.update { it.copy(errorMessage = err.message ?: "Lỗi đổi trạng thái phòng") }
             }
         }
+    }
+
+    fun toggleMaintenance(roomId: String, currentStatus: RoomStatus) {
+        val targetStatus = if (currentStatus == RoomStatus.MAINTENANCE) {
+            RoomStatus.AVAILABLE
+        } else {
+            RoomStatus.MAINTENANCE
+        }
+        changeStatus(roomId, targetStatus)
     }
 
     fun clearMessages() {

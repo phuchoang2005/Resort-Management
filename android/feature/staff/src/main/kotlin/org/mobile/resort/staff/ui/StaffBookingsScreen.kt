@@ -1,12 +1,14 @@
 package org.mobile.resort.staff.ui
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Login
@@ -14,11 +16,12 @@ import androidx.compose.material.icons.automirrored.filled.ReceiptLong
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -36,8 +39,42 @@ fun StaffBookingsScreen(
     onRefresh: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    LaunchedEffect(uiState.userMessage) {
+        uiState.userMessage?.let {
+            snackbarHostState.showSnackbar(it, duration = SnackbarDuration.Short)
+        }
+    }
+
+    LaunchedEffect(uiState.errorMessage) {
+        uiState.errorMessage?.let {
+            snackbarHostState.showSnackbar(it, duration = SnackbarDuration.Short)
+        }
+    }
+
     Scaffold(
         containerColor = ResortColors.Background,
+        snackbarHost = {
+            SnackbarHost(
+                hostState = snackbarHostState,
+                modifier = Modifier.padding(16.dp)
+            ) { data ->
+                Surface(
+                    shape = RoundedCornerShape(10.dp),
+                    color = ResortColors.TextPrimary,
+                    contentColor = ResortColors.Surface,
+                    shadowElevation = 2.dp,
+                    modifier = Modifier.padding(bottom = 8.dp)
+                ) {
+                    Text(
+                        text = data.visuals.message,
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
+                    )
+                }
+            }
+        },
         topBar = {
             TopAppBar(
                 title = {
@@ -46,12 +83,14 @@ fun StaffBookingsScreen(
                             text = "Lễ tân — Đặt phòng",
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold,
-                            color = ResortColors.PrimaryTeal
+                            color = ResortColors.TextPrimary,
+                            fontSize = 20.sp
                         )
                         Text(
-                            text = "Hệ thống quản lý lưu trú & thủ tục tại quầy",
+                            text = "Ca sáng • Thứ Hai, 26/10",
                             style = MaterialTheme.typography.bodySmall,
-                            color = ResortColors.TextSecondary
+                            color = ResortColors.TextSecondary,
+                            fontSize = 12.sp
                         )
                     }
                 },
@@ -60,12 +99,12 @@ fun StaffBookingsScreen(
                         Icon(
                             imageVector = Icons.Default.Refresh,
                             contentDescription = "Làm mới",
-                            tint = ResortColors.PrimaryTeal
+                            tint = ResortColors.PrimaryMoss
                         )
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = ResortColors.Surface
+                    containerColor = ResortColors.Background
                 )
             )
         },
@@ -76,110 +115,37 @@ fun StaffBookingsScreen(
                 .fillMaxSize()
                 .padding(innerPadding)
         ) {
-            // Filter row
+            // Thanh Filter - Chip mềm mại không viền thô
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .horizontalScroll(rememberScrollState())
-                    .padding(horizontal = 16.dp, vertical = 10.dp),
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                FilterChip(
+                RusticFilterChip(
+                    label = "Tất cả (${uiState.bookings.size})",
                     selected = uiState.selectedFilter == null,
-                    onClick = { onFilterSelected(null) },
-                    label = { Text("Tất cả (${uiState.bookings.size})") },
-                    colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = ResortColors.PrimaryContainer,
-                        selectedLabelColor = ResortColors.OnPrimaryContainer
-                    )
+                    onClick = { onFilterSelected(null) }
                 )
                 val confirmedCount = uiState.bookings.count { it.status == BookingStatus.CONFIRMED }
-                FilterChip(
+                RusticFilterChip(
+                    label = "Chờ Check-in ($confirmedCount)",
                     selected = uiState.selectedFilter == BookingStatus.CONFIRMED,
-                    onClick = { onFilterSelected(BookingStatus.CONFIRMED) },
-                    label = { Text("Chờ Check-in ($confirmedCount)") },
-                    colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = ResortColors.StatusConfirmedBg,
-                        selectedLabelColor = ResortColors.StatusConfirmedText
-                    )
+                    onClick = { onFilterSelected(BookingStatus.CONFIRMED) }
                 )
                 val checkedInCount = uiState.bookings.count { it.status == BookingStatus.CHECKED_IN }
-                FilterChip(
+                RusticFilterChip(
+                    label = "Đang ở ($checkedInCount)",
                     selected = uiState.selectedFilter == BookingStatus.CHECKED_IN,
-                    onClick = { onFilterSelected(BookingStatus.CHECKED_IN) },
-                    label = { Text("Đang ở ($checkedInCount)") },
-                    colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = ResortColors.StatusOccupiedBg,
-                        selectedLabelColor = ResortColors.StatusOccupiedText
-                    )
+                    onClick = { onFilterSelected(BookingStatus.CHECKED_IN) }
                 )
                 val checkedOutCount = uiState.bookings.count { it.status == BookingStatus.CHECKED_OUT }
-                FilterChip(
+                RusticFilterChip(
+                    label = "Đã Check-out ($checkedOutCount)",
                     selected = uiState.selectedFilter == BookingStatus.CHECKED_OUT,
-                    onClick = { onFilterSelected(BookingStatus.CHECKED_OUT) },
-                    label = { Text("Đã Check-out ($checkedOutCount)") },
-                    colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = ResortColors.StatusCheckedOutBg,
-                        selectedLabelColor = ResortColors.StatusCheckedOutText
-                    )
+                    onClick = { onFilterSelected(BookingStatus.CHECKED_OUT) }
                 )
-            }
-
-            // Error or User Message Banners
-            if (uiState.errorMessage != null) {
-                Surface(
-                    color = MaterialTheme.colorScheme.errorContainer,
-                    shape = RoundedCornerShape(12.dp),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 4.dp)
-                ) {
-                    Row(
-                        modifier = Modifier.padding(12.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.ErrorOutline,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.error,
-                            modifier = Modifier.size(20.dp)
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            text = uiState.errorMessage,
-                            color = MaterialTheme.colorScheme.onErrorContainer,
-                            style = MaterialTheme.typography.bodyMedium
-                        )
-                    }
-                }
-            }
-            if (uiState.userMessage != null) {
-                Surface(
-                    color = ResortColors.StatusAvailableBg,
-                    shape = RoundedCornerShape(12.dp),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 4.dp)
-                ) {
-                    Row(
-                        modifier = Modifier.padding(12.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.CheckCircle,
-                            contentDescription = null,
-                            tint = ResortColors.StatusAvailableText,
-                            modifier = Modifier.size(20.dp)
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            text = uiState.userMessage,
-                            color = ResortColors.StatusAvailableText,
-                            style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = FontWeight.Medium
-                        )
-                    }
-                }
             }
 
             val filteredList = if (uiState.selectedFilter == null) {
@@ -200,20 +166,20 @@ fun StaffBookingsScreen(
                             imageVector = Icons.Default.Inbox,
                             contentDescription = null,
                             tint = ResortColors.TextMuted,
-                            modifier = Modifier.size(48.dp)
+                            modifier = Modifier.size(44.dp)
                         )
-                        Spacer(modifier = Modifier.height(12.dp))
+                        Spacer(modifier = Modifier.height(10.dp))
                         Text(
-                            text = "Không có đặt phòng nào phù hợp",
-                            style = MaterialTheme.typography.bodyLarge,
+                            text = "Không có đặt phòng nào",
+                            style = MaterialTheme.typography.bodyMedium,
                             color = ResortColors.TextSecondary
                         )
                     }
                 }
             } else {
                 LazyColumn(
-                    contentPadding = PaddingValues(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(14.dp),
+                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
                     modifier = Modifier.fillMaxSize()
                 ) {
                     items(filteredList, key = { it.id }) { booking ->
@@ -230,120 +196,101 @@ fun StaffBookingsScreen(
 }
 
 @Composable
+fun RusticFilterChip(
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        shape = RoundedCornerShape(20.dp),
+        color = if (selected) ResortColors.PrimaryMossBg else Color.Transparent,
+        border = BorderStroke(1.dp, if (selected) ResortColors.PrimaryMoss.copy(alpha = 0.2f) else ResortColors.BorderSubtle),
+        modifier = modifier.clickable { onClick() }
+    ) {
+        Text(
+            text = label,
+            fontSize = 13.sp,
+            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+            color = if (selected) ResortColors.PrimaryMoss else ResortColors.TextSecondary,
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp)
+        )
+    }
+}
+
+@Composable
 fun BookingItemCard(
     booking: StaffBookingItem,
     onCheckInClick: () -> Unit,
     onItemClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val isCheckedOut = booking.status == BookingStatus.CHECKED_OUT
+
     Card(
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(12.dp),
         colors = CardDefaults.cardColors(containerColor = ResortColors.Surface),
         border = BorderStroke(1.dp, ResortColors.BorderSubtle),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         modifier = modifier
             .fillMaxWidth()
+            .alpha(if (isCheckedOut) 0.75f else 1f)
             .clickable { onItemClick() }
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
-            // Header Row: Code + Room Number + Status
+            // Hàng 1: Góc trái là Số Phòng (Font to, đậm, xanh rêu) - Góc phải là chấm tròn kèm trạng thái nhẹ
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Surface(
-                        color = ResortColors.SurfaceVariant,
-                        shape = RoundedCornerShape(6.dp)
-                    ) {
-                        Text(
-                            text = booking.code,
-                            fontFamily = FontFamily.Monospace,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 13.sp,
-                            color = ResortColors.PrimaryTeal,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-                        )
-                    }
-                    Surface(
-                        color = ResortColors.PrimaryContainer,
-                        shape = RoundedCornerShape(6.dp)
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.MeetingRoom,
-                                contentDescription = null,
-                                tint = ResortColors.OnPrimaryContainer,
-                                modifier = Modifier.size(14.dp)
-                            )
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Text(
-                                text = "Phòng ${booking.roomNumber}",
-                                fontWeight = FontWeight.SemiBold,
-                                fontSize = 12.sp,
-                                color = ResortColors.OnPrimaryContainer
-                            )
-                        }
-                    }
-                }
-                BookingStatusBadge(status = booking.status)
+                Text(
+                    text = "Phòng ${booking.roomNumber}",
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 18.sp,
+                    color = ResortColors.PrimaryMoss
+                )
+
+                // Chấm tròn kèm chữ trạng thái
+                BookingStatusDot(status = booking.status)
             }
 
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(10.dp))
 
-            // Guest Name
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    imageVector = Icons.Default.Person,
-                    contentDescription = null,
-                    tint = ResortColors.PrimaryTeal,
-                    modifier = Modifier.size(18.dp)
-                )
-                Spacer(modifier = Modifier.width(6.dp))
+            // Thân thẻ: Tên khách lớn, rõ ràng
+            Text(
+                text = "${booking.guestName} • ${booking.guests} khách",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 15.sp,
+                color = ResortColors.TextPrimary
+            )
+
+            // Dưới tên khách: Thời gian lưu trú tự nhiên + Mã đặt phòng in mờ
+            Row(
+                modifier = Modifier.padding(top = 4.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
                 Text(
-                    text = booking.guestName,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = ResortColors.TextPrimary
+                    text = formatStayPeriod(booking.checkInDate, booking.checkOutDate),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = ResortColors.TextSecondary,
+                    fontSize = 13.sp
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = "(${booking.guests} khách)",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = ResortColors.TextSecondary
-                )
-            }
-
-            Spacer(modifier = Modifier.height(6.dp))
-
-            // Dates
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    imageVector = Icons.Default.DateRange,
-                    contentDescription = null,
-                    tint = ResortColors.TextSecondary,
-                    modifier = Modifier.size(16.dp)
-                )
-                Spacer(modifier = Modifier.width(6.dp))
-                Text(
-                    text = "${booking.checkInDate} ➔ ${booking.checkOutDate}",
+                    text = "#${booking.code}",
                     style = MaterialTheme.typography.bodySmall,
-                    color = ResortColors.TextSecondary
+                    color = ResortColors.TextMuted,
+                    fontSize = 12.sp
                 )
             }
 
-            Spacer(modifier = Modifier.height(14.dp))
-            HorizontalDivider(color = ResortColors.BorderSubtle, thickness = 1.dp)
             Spacer(modifier = Modifier.height(12.dp))
+            HorizontalDivider(color = ResortColors.BorderSubtle, thickness = 0.8.dp)
+            Spacer(modifier = Modifier.height(10.dp))
 
-            // Bottom Actions & Price
+            // Chân thẻ: Giá tiền bên trái, nút thao tác bên phải
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -351,15 +298,17 @@ fun BookingItemCard(
             ) {
                 Column {
                     Text(
-                        text = "Tổng tiền dự tính",
+                        text = "Tổng dự tính",
                         style = MaterialTheme.typography.labelSmall,
-                        color = ResortColors.TextMuted
+                        color = ResortColors.TextMuted,
+                        fontSize = 11.sp
                     )
                     Text(
                         text = formatVndAmount(booking.totalAmountVnd),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
-                        color = ResortColors.PrimaryTeal
+                        color = ResortColors.TextPrimary,
+                        fontSize = 15.sp
                     )
                 }
 
@@ -368,58 +317,53 @@ fun BookingItemCard(
                         Button(
                             onClick = onCheckInClick,
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = ResortColors.PrimaryTeal,
-                                contentColor = Color.White
+                                containerColor = ResortColors.PrimaryMoss,
+                                contentColor = ResortColors.Surface
                             ),
-                            shape = RoundedCornerShape(10.dp),
-                            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
+                            shape = RoundedCornerShape(8.dp),
+                            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)
                         ) {
                             Icon(
                                 imageVector = Icons.AutoMirrored.Filled.Login,
                                 contentDescription = null,
-                                modifier = Modifier.size(16.dp)
+                                modifier = Modifier.size(15.dp)
                             )
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("Check-in ngay", fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                            Text("Nhận phòng", fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
                         }
                     }
                     BookingStatus.CHECKED_IN -> {
-                        FilledTonalButton(
+                        OutlinedButton(
                             onClick = onItemClick,
-                            colors = ButtonDefaults.filledTonalButtonColors(
-                                containerColor = ResortColors.PrimaryContainer,
-                                contentColor = ResortColors.OnPrimaryContainer
+                            colors = ButtonDefaults.outlinedButtonColors(
+                                contentColor = ResortColors.PrimaryMoss
                             ),
-                            shape = RoundedCornerShape(10.dp),
-                            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)
+                            border = BorderStroke(1.dp, ResortColors.BorderSubtle),
+                            shape = RoundedCornerShape(8.dp),
+                            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)
                         ) {
                             Icon(
                                 imageVector = Icons.AutoMirrored.Filled.ReceiptLong,
                                 contentDescription = null,
-                                modifier = Modifier.size(16.dp)
+                                modifier = Modifier.size(15.dp)
                             )
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("Xem hóa đơn", fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                            Text("Xem hóa đơn", fontWeight = FontWeight.Medium, fontSize = 13.sp)
                         }
                     }
                     BookingStatus.CHECKED_OUT -> {
-                        Surface(
-                            color = ResortColors.SurfaceVariant,
-                            shape = RoundedCornerShape(8.dp)
-                        ) {
-                            Text(
-                                text = "Đã hoàn tất lưu trú",
-                                fontSize = 12.sp,
-                                color = ResortColors.TextSecondary,
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
-                            )
-                        }
+                        // Thẻ đã Check-out không hiển thị nút giả gây nhầm lẫn, toàn bộ thẻ đã làm dịu opacity
+                        Text(
+                            text = "Đã trả phòng",
+                            fontSize = 12.sp,
+                            color = ResortColors.TextMuted
+                        )
                     }
                     BookingStatus.CANCELLED -> {
                         Text(
                             text = "Đã hủy",
                             fontSize = 12.sp,
-                            color = MaterialTheme.colorScheme.error
+                            color = ResortColors.BrickRed
                         )
                     }
                 }
@@ -429,24 +373,26 @@ fun BookingItemCard(
 }
 
 @Composable
-fun BookingStatusBadge(status: BookingStatus) {
-    val (bgColor, textColor, label) = when (status) {
-        BookingStatus.CONFIRMED -> Triple(ResortColors.StatusConfirmedBg, ResortColors.StatusConfirmedText, "Chờ Check-in")
-        BookingStatus.CHECKED_IN -> Triple(ResortColors.StatusOccupiedBg, ResortColors.StatusOccupiedText, "Đang ở")
-        BookingStatus.CHECKED_OUT -> Triple(ResortColors.StatusCheckedOutBg, ResortColors.StatusCheckedOutText, "Đã Check-out")
-        BookingStatus.CANCELLED -> Triple(ResortColors.StatusMaintenanceBg, ResortColors.StatusMaintenanceText, "Đã Hủy")
+fun BookingStatusDot(status: BookingStatus) {
+    val (dotColor, label) = when (status) {
+        BookingStatus.CONFIRMED -> Pair(ResortColors.PrimaryMoss, "Chờ nhận phòng")
+        BookingStatus.CHECKED_IN -> Pair(ResortColors.Terracotta, "Đang ở")
+        BookingStatus.CHECKED_OUT -> Pair(ResortColors.MutedStone, "Đã trả phòng")
+        BookingStatus.CANCELLED -> Pair(ResortColors.BrickRed, "Đã hủy")
     }
 
-    Surface(
-        color = bgColor,
-        shape = RoundedCornerShape(12.dp)
-    ) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(
+            modifier = Modifier
+                .size(7.dp)
+                .background(dotColor, CircleShape)
+        )
+        Spacer(modifier = Modifier.width(6.dp))
         Text(
             text = label,
-            color = textColor,
-            fontSize = 11.sp,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+            color = dotColor,
+            fontSize = 12.sp,
+            fontWeight = FontWeight.Medium
         )
     }
 }

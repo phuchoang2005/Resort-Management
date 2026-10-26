@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -38,24 +39,33 @@ fun InvoiceScreen(
         topBar = {
             TopAppBar(
                 title = {
-                    Text(
-                        text = "Hóa đơn & Quyết toán",
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = ResortColors.PrimaryTeal
-                    )
+                    Column {
+                        Text(
+                            text = "Hóa đơn & Quyết toán",
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = ResortColors.TextPrimary,
+                            fontSize = 20.sp
+                        )
+                        Text(
+                            text = "Kiểm tra chi phí & thu ngân tại quầy",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = ResortColors.TextSecondary,
+                            fontSize = 12.sp
+                        )
+                    }
                 },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = "Quay lại",
-                            tint = ResortColors.PrimaryTeal
+                            tint = ResortColors.PrimaryMoss
                         )
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = ResortColors.Surface
+                    containerColor = ResortColors.Background
                 )
             )
         },
@@ -68,50 +78,49 @@ fun InvoiceScreen(
         ) {
             if (uiState.isLoading) {
                 CircularProgressIndicator(
-                    color = ResortColors.PrimaryTeal,
+                    color = ResortColors.PrimaryMoss,
                     modifier = Modifier.align(Alignment.Center)
                 )
             } else if (uiState.isCheckOutSuccess) {
-                // Success Checkout View
+                // Màn hình hoàn tất Check-out mộc mạc
                 Card(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(24.dp)
                         .align(Alignment.Center),
-                    shape = RoundedCornerShape(20.dp),
+                    shape = RoundedCornerShape(12.dp),
                     colors = CardDefaults.cardColors(containerColor = ResortColors.Surface),
                     border = BorderStroke(1.dp, ResortColors.BorderSubtle),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 6.dp)
+                    elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                 ) {
                     Column(
-                        modifier = Modifier.padding(28.dp),
+                        modifier = Modifier.padding(24.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        Surface(
-                            shape = RoundedCornerShape(50),
-                            color = ResortColors.StatusAvailableBg,
-                            modifier = Modifier.size(64.dp)
+                        Box(
+                            modifier = Modifier
+                                .size(56.dp)
+                                .background(ResortColors.SageGreenBg, CircleShape),
+                            contentAlignment = Alignment.Center
                         ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Icon(
-                                    imageVector = Icons.Default.CheckCircle,
-                                    contentDescription = null,
-                                    tint = ResortColors.StatusAvailableText,
-                                    modifier = Modifier.size(36.dp)
-                                )
-                            }
+                            Icon(
+                                imageVector = Icons.Default.CheckCircle,
+                                contentDescription = null,
+                                tint = ResortColors.SageGreen,
+                                modifier = Modifier.size(32.dp)
+                            )
                         }
 
-                        Spacer(modifier = Modifier.height(16.dp))
+                        Spacer(modifier = Modifier.height(14.dp))
 
                         Text(
-                            text = "Check-out Hoàn Tất!",
-                            style = MaterialTheme.typography.headlineSmall,
+                            text = "Check-out hoàn tất!",
+                            style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold,
-                            color = ResortColors.PrimaryTeal
+                            color = ResortColors.TextPrimary
                         )
 
-                        Spacer(modifier = Modifier.height(8.dp))
+                        Spacer(modifier = Modifier.height(6.dp))
 
                         Text(
                             text = "Khách đã trả phòng thành công và thanh toán đủ hóa đơn.",
@@ -119,43 +128,45 @@ fun InvoiceScreen(
                             color = ResortColors.TextSecondary
                         )
 
-                        Spacer(modifier = Modifier.height(16.dp))
+                        Spacer(modifier = Modifier.height(14.dp))
 
                         Surface(
-                            color = ResortColors.StatusDirtyBg,
-                            shape = RoundedCornerShape(10.dp),
+                            color = ResortColors.WarmAmberBg,
+                            shape = RoundedCornerShape(8.dp),
+                            border = BorderStroke(1.dp, ResortColors.WarmAmber.copy(alpha = 0.2f)),
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Column(modifier = Modifier.padding(12.dp)) {
                                 Text(
-                                    text = "⚡ Tự động cập nhật hệ thống:",
-                                    fontWeight = FontWeight.Bold,
+                                    text = "↻ Cập nhật hệ thống:",
+                                    fontWeight = FontWeight.SemiBold,
                                     fontSize = 12.sp,
-                                    color = ResortColors.StatusDirtyText
+                                    color = ResortColors.WarmAmber
                                 )
-                                Spacer(modifier = Modifier.height(4.dp))
+                                Spacer(modifier = Modifier.height(2.dp))
                                 Text(
-                                    text = "• Phòng đã chuyển sang trạng thái Cần dọn (DIRTY)\n• Đã tạo 1 yêu cầu HOUSEKEEPING trong hàng đợi nhân viên",
+                                    text = "• Phòng đã chuyển sang trạng thái Cần dọn (DIRTY)\n• Đã tạo 1 việc dọn phòng trong hàng đợi",
                                     fontSize = 12.sp,
-                                    color = ResortColors.StatusDirtyText
+                                    color = ResortColors.TextPrimary,
+                                    lineHeight = 18.sp
                                 )
                             }
                         }
 
-                        Spacer(modifier = Modifier.height(24.dp))
+                        Spacer(modifier = Modifier.height(20.dp))
 
                         Button(
                             onClick = onBack,
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = ResortColors.PrimaryTeal,
-                                contentColor = Color.White
+                                containerColor = ResortColors.PrimaryMoss,
+                                contentColor = ResortColors.Surface
                             ),
-                            shape = RoundedCornerShape(12.dp),
+                            shape = RoundedCornerShape(8.dp),
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(48.dp)
+                                .height(46.dp)
                         ) {
-                            Text("Quay lại danh sách", fontWeight = FontWeight.Bold)
+                            Text("Về danh sách đặt phòng", fontWeight = FontWeight.SemiBold)
                         }
                     }
                 }
@@ -171,14 +182,15 @@ fun InvoiceScreen(
                 ) {
                     LazyColumn(
                         modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(14.dp)
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        // Header Folio Card
+                        // Thẻ thông tin phiếu thanh toán
                         item {
                             Card(
-                                shape = RoundedCornerShape(16.dp),
+                                shape = RoundedCornerShape(12.dp),
                                 colors = CardDefaults.cardColors(containerColor = ResortColors.Surface),
-                                border = BorderStroke(1.dp, ResortColors.BorderSubtle)
+                                border = BorderStroke(1.dp, ResortColors.BorderSubtle),
+                                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                             ) {
                                 Column(modifier = Modifier.padding(16.dp)) {
                                     Row(
@@ -188,58 +200,56 @@ fun InvoiceScreen(
                                     ) {
                                         Column {
                                             Text(
-                                                text = "PHIẾU THANH TOÁN LƯU TRÚ",
+                                                text = "Khách hàng",
                                                 style = MaterialTheme.typography.labelSmall,
-                                                fontWeight = FontWeight.Bold,
-                                                color = ResortColors.TextMuted
+                                                color = ResortColors.TextMuted,
+                                                fontSize = 11.sp
                                             )
                                             Text(
                                                 text = invoice.guestName,
                                                 style = MaterialTheme.typography.titleLarge,
                                                 fontWeight = FontWeight.Bold,
-                                                color = ResortColors.TextPrimary
+                                                color = ResortColors.TextPrimary,
+                                                fontSize = 18.sp
                                             )
                                         }
 
-                                        Surface(
-                                            color = ResortColors.PrimaryContainer,
-                                            shape = RoundedCornerShape(8.dp)
-                                        ) {
-                                            Text(
-                                                text = "Phòng ${invoice.roomNumber}",
-                                                fontWeight = FontWeight.Bold,
-                                                color = ResortColors.OnPrimaryContainer,
-                                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
-                                            )
-                                        }
+                                        Text(
+                                            text = "Phòng ${invoice.roomNumber}",
+                                            fontWeight = FontWeight.Bold,
+                                            fontSize = 16.sp,
+                                            color = ResortColors.PrimaryMoss
+                                        )
                                     }
 
-                                    Spacer(modifier = Modifier.height(6.dp))
+                                    Spacer(modifier = Modifier.height(4.dp))
                                     Text(
-                                        text = "Mã đặt phòng: ${invoice.bookingCode}",
-                                        fontFamily = FontFamily.Monospace,
+                                        text = "Mã đặt: #${invoice.bookingCode}",
                                         style = MaterialTheme.typography.bodySmall,
-                                        color = ResortColors.TextSecondary
+                                        color = ResortColors.TextMuted,
+                                        fontSize = 12.sp
                                     )
                                 }
                             }
                         }
 
-                        // Danh sách dịch vụ & phòng
+                        // Danh sách chi tiết
                         item {
                             Text(
-                                text = "CHI TIẾT DỊCH VỤ & TIỀN PHÒNG",
+                                text = "CHI TIẾT TIỀN PHÒNG & DỊCH VỤ",
                                 style = MaterialTheme.typography.labelMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = ResortColors.TextSecondary
+                                fontWeight = FontWeight.SemiBold,
+                                color = ResortColors.TextSecondary,
+                                fontSize = 12.sp
                             )
                         }
 
                         items(invoice.items, key = { it.id }) { item ->
                             Card(
-                                shape = RoundedCornerShape(12.dp),
+                                shape = RoundedCornerShape(10.dp),
                                 colors = CardDefaults.cardColors(containerColor = ResortColors.Surface),
-                                border = BorderStroke(1.dp, ResortColors.BorderSubtle)
+                                border = BorderStroke(1.dp, ResortColors.BorderSubtle),
+                                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                             ) {
                                 Row(
                                     modifier = Modifier
@@ -248,45 +258,28 @@ fun InvoiceScreen(
                                     horizontalArrangement = Arrangement.SpaceBetween,
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Row(
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        modifier = Modifier.weight(1f)
-                                    ) {
-                                        Surface(
-                                            color = if (item.type == "ROOM") ResortColors.PrimaryContainer else ResortColors.GoldContainer,
-                                            shape = RoundedCornerShape(8.dp),
-                                            modifier = Modifier.size(36.dp)
-                                        ) {
-                                            Box(contentAlignment = Alignment.Center) {
-                                                Icon(
-                                                    imageVector = if (item.type == "ROOM") Icons.Default.Hotel else Icons.Default.RoomService,
-                                                    contentDescription = null,
-                                                    tint = if (item.type == "ROOM") ResortColors.PrimaryTeal else ResortColors.GoldAccent,
-                                                    modifier = Modifier.size(20.dp)
-                                                )
-                                            }
-                                        }
-                                        Spacer(modifier = Modifier.width(12.dp))
-                                        Column {
-                                            Text(
-                                                text = item.description,
-                                                style = MaterialTheme.typography.bodyMedium,
-                                                fontWeight = FontWeight.SemiBold,
-                                                color = ResortColors.TextPrimary
-                                            )
-                                            Text(
-                                                text = if (item.type == "ROOM") "Tiền phòng chính" else "Dịch vụ phụ trợ",
-                                                style = MaterialTheme.typography.labelSmall,
-                                                color = ResortColors.TextSecondary
-                                            )
-                                        }
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(
+                                            text = item.description,
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            fontWeight = FontWeight.Medium,
+                                            color = ResortColors.TextPrimary,
+                                            fontSize = 14.sp
+                                        )
+                                        Text(
+                                            text = if (item.type == "ROOM") "Tiền lưu trú chính" else "Dịch vụ phát sinh",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = ResortColors.TextMuted,
+                                            fontSize = 11.sp
+                                        )
                                     }
 
                                     Text(
                                         text = formatVndAmount(item.amountVnd),
-                                        style = MaterialTheme.typography.bodyLarge,
+                                        style = MaterialTheme.typography.bodyMedium,
                                         fontWeight = FontWeight.Bold,
-                                        color = ResortColors.TextPrimary
+                                        color = ResortColors.TextPrimary,
+                                        fontSize = 14.sp
                                     )
                                 }
                             }
@@ -295,33 +288,34 @@ fun InvoiceScreen(
                         // Tổng kết tài chính
                         item {
                             Card(
-                                shape = RoundedCornerShape(16.dp),
+                                shape = RoundedCornerShape(12.dp),
                                 colors = CardDefaults.cardColors(containerColor = ResortColors.SurfaceVariant),
-                                border = BorderStroke(1.dp, ResortColors.BorderSubtle)
+                                border = BorderStroke(1.dp, ResortColors.BorderSubtle),
+                                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                             ) {
                                 Column(
                                     modifier = Modifier.padding(16.dp),
-                                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                                    verticalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
                                     Row(
                                         modifier = Modifier.fillMaxWidth(),
                                         horizontalArrangement = Arrangement.SpaceBetween
                                     ) {
-                                        Text("Tổng hóa đơn:", color = ResortColors.TextSecondary)
-                                        Text(formatVndAmount(invoice.totalVnd), fontWeight = FontWeight.SemiBold)
+                                        Text("Tổng hóa đơn:", color = ResortColors.TextSecondary, fontSize = 13.sp)
+                                        Text(formatVndAmount(invoice.totalVnd), fontWeight = FontWeight.Medium, color = ResortColors.TextPrimary)
                                     }
                                     Row(
                                         modifier = Modifier.fillMaxWidth(),
                                         horizontalArrangement = Arrangement.SpaceBetween
                                     ) {
-                                        Text("Đã thanh toán:", color = ResortColors.TextSecondary)
+                                        Text("Đã thanh toán:", color = ResortColors.TextSecondary, fontSize = 13.sp)
                                         Text(
                                             formatVndAmount(invoice.paidVnd),
-                                            fontWeight = FontWeight.SemiBold,
-                                            color = ResortColors.StatusAvailableText
+                                            fontWeight = FontWeight.Medium,
+                                            color = ResortColors.SageGreen
                                         )
                                     }
-                                    HorizontalDivider(color = ResortColors.BorderSubtle)
+                                    HorizontalDivider(color = ResortColors.BorderSubtle, thickness = 0.8.dp)
                                     Row(
                                         modifier = Modifier.fillMaxWidth(),
                                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -330,13 +324,14 @@ fun InvoiceScreen(
                                         Text(
                                             text = "Còn phải thu:",
                                             style = MaterialTheme.typography.titleMedium,
-                                            fontWeight = FontWeight.Bold
+                                            fontWeight = FontWeight.Bold,
+                                            color = ResortColors.TextPrimary
                                         )
                                         Text(
                                             text = formatVndAmount(invoice.balanceVnd),
-                                            style = MaterialTheme.typography.headlineSmall,
+                                            style = MaterialTheme.typography.titleLarge,
                                             fontWeight = FontWeight.Bold,
-                                            color = if (isPaidInFull) ResortColors.StatusAvailableText else MaterialTheme.colorScheme.error
+                                            color = if (isPaidInFull) ResortColors.SageGreen else ResortColors.Terracotta
                                         )
                                     }
                                 }
@@ -346,13 +341,13 @@ fun InvoiceScreen(
                         if (uiState.errorMessage != null) {
                             item {
                                 Surface(
-                                    color = MaterialTheme.colorScheme.errorContainer,
+                                    color = ResortColors.BrickRedBg,
                                     shape = RoundedCornerShape(8.dp),
                                     modifier = Modifier.fillMaxWidth()
                                 ) {
                                     Text(
                                         text = uiState.errorMessage,
-                                        color = MaterialTheme.colorScheme.onErrorContainer,
+                                        color = ResortColors.BrickRed,
                                         style = MaterialTheme.typography.bodyMedium,
                                         modifier = Modifier.padding(12.dp)
                                     )
@@ -363,13 +358,13 @@ fun InvoiceScreen(
                         if (uiState.userMessage != null) {
                             item {
                                 Surface(
-                                    color = ResortColors.StatusAvailableBg,
+                                    color = ResortColors.SageGreenBg,
                                     shape = RoundedCornerShape(8.dp),
                                     modifier = Modifier.fillMaxWidth()
                                 ) {
                                     Text(
                                         text = uiState.userMessage,
-                                        color = ResortColors.StatusAvailableText,
+                                        color = ResortColors.SageGreen,
                                         style = MaterialTheme.typography.bodyMedium,
                                         fontWeight = FontWeight.Medium,
                                         modifier = Modifier.padding(12.dp)
@@ -379,11 +374,12 @@ fun InvoiceScreen(
                         }
                     }
 
-                    // Bottom Action Section
+                    // Phần đáy: Chọn phương thức và nút hành động
                     Card(
-                        shape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp),
+                        shape = RoundedCornerShape(12.dp),
                         colors = CardDefaults.cardColors(containerColor = ResortColors.Surface),
-                        elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
+                        border = BorderStroke(1.dp, ResortColors.BorderSubtle),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(top = 8.dp)
@@ -394,60 +390,59 @@ fun InvoiceScreen(
                         ) {
                             if (!isPaidInFull) {
                                 Text(
-                                    text = "Hình thức thanh toán tại quầy:",
+                                    text = "Phương thức thanh toán:",
                                     style = MaterialTheme.typography.labelMedium,
-                                    fontWeight = FontWeight.Bold,
-                                    color = ResortColors.TextPrimary
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = ResortColors.TextPrimary,
+                                    fontSize = 12.sp
                                 )
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
-                                    FilterChip(
+                                    RusticFilterChip(
+                                        label = "Tiền mặt (CASH)",
                                         selected = uiState.selectedPaymentMethod == "CASH",
                                         onClick = { onSelectPaymentMethod("CASH") },
-                                        leadingIcon = { Icon(Icons.Default.Payments, contentDescription = null, modifier = Modifier.size(16.dp)) },
-                                        label = { Text("Tiền mặt (CASH)") },
                                         modifier = Modifier.weight(1f)
                                     )
-                                    FilterChip(
+                                    RusticFilterChip(
+                                        label = "Chuyển khoản (QR)",
                                         selected = uiState.selectedPaymentMethod == "TRANSFER",
                                         onClick = { onSelectPaymentMethod("TRANSFER") },
-                                        leadingIcon = { Icon(Icons.Default.CreditCard, contentDescription = null, modifier = Modifier.size(16.dp)) },
-                                        label = { Text("Chuyển khoản (QR)") },
                                         modifier = Modifier.weight(1f)
                                     )
                                 }
                                 Button(
                                     onClick = onRecordPayment,
                                     colors = ButtonDefaults.buttonColors(
-                                        containerColor = ResortColors.PrimaryTeal,
-                                        contentColor = Color.White
+                                        containerColor = ResortColors.PrimaryMoss,
+                                        contentColor = ResortColors.Surface
                                     ),
-                                    shape = RoundedCornerShape(12.dp),
+                                    shape = RoundedCornerShape(8.dp),
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .height(50.dp)
+                                        .height(46.dp)
                                 ) {
-                                    Icon(Icons.Default.Receipt, contentDescription = null, modifier = Modifier.size(18.dp))
-                                    Spacer(modifier = Modifier.width(8.dp))
-                                    Text("Ghi nhận thanh toán (${formatVndAmount(invoice.balanceVnd)})", fontWeight = FontWeight.Bold)
+                                    Icon(Icons.Default.Receipt, contentDescription = null, modifier = Modifier.size(16.dp))
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Text("Ghi nhận thu (${formatVndAmount(invoice.balanceVnd)})", fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
                                 }
                             } else {
                                 Button(
                                     onClick = onCheckOut,
                                     colors = ButtonDefaults.buttonColors(
-                                        containerColor = ResortColors.GoldAccent,
-                                        contentColor = Color.White
+                                        containerColor = ResortColors.PrimaryMoss,
+                                        contentColor = ResortColors.Surface
                                     ),
-                                    shape = RoundedCornerShape(12.dp),
+                                    shape = RoundedCornerShape(8.dp),
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .height(50.dp)
+                                        .height(46.dp)
                                 ) {
-                                    Icon(Icons.AutoMirrored.Filled.ExitToApp, contentDescription = null, modifier = Modifier.size(18.dp))
-                                    Spacer(modifier = Modifier.width(8.dp))
-                                    Text("Tiến hành Check-out (Đã trả đủ tiền)", fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                                    Icon(Icons.AutoMirrored.Filled.ExitToApp, contentDescription = null, modifier = Modifier.size(16.dp))
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Text("Tiến hành trả phòng (Check-out)", fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
                                 }
                             }
                         }
