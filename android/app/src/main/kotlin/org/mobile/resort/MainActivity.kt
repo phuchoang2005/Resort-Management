@@ -4,7 +4,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.material3.Text
+import org.mobile.resort.staff.ui.StaffRootScreen
 import org.mobile.resort.ui.theme.AndroidTheme
 
 class MainActivity : ComponentActivity() {
@@ -13,8 +13,9 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             AndroidTheme {
-                Text(text = "Hello World!")
+                StaffRootScreen()
             }
         }
     }
 }
+

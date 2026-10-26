@@ -1,5 +1,6 @@
 package org.mobile.resort.staff.ui
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -7,10 +8,13 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
@@ -29,12 +33,35 @@ fun RoomStatusScreen(
     modifier: Modifier = Modifier
 ) {
     Scaffold(
+        containerColor = ResortColors.Background,
         topBar = {
             TopAppBar(
-                title = { Text("Quản lý Buồng phòng", fontWeight = FontWeight.Bold) },
+                title = {
+                    Column {
+                        Text(
+                            text = "Quản lý Buồng phòng",
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = ResortColors.PrimaryTeal
+                        )
+                        Text(
+                            text = "Kiểm soát tình trạng phòng & lịch bảo trì",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = ResortColors.TextSecondary
+                        )
+                    }
+                },
+                actions = {
+                    IconButton(onClick = onRefresh) {
+                        Icon(
+                            imageVector = Icons.Default.Refresh,
+                            contentDescription = "Làm mới",
+                            tint = ResortColors.PrimaryTeal
+                        )
+                    }
+                },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                    containerColor = ResortColors.Surface
                 )
             )
         },
@@ -50,40 +77,64 @@ fun RoomStatusScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .horizontalScroll(rememberScrollState())
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                    .padding(horizontal = 16.dp, vertical = 10.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 FilterChip(
                     selected = uiState.selectedStatusFilter == null,
                     onClick = { onFilterSelected(null) },
-                    label = { Text("Tất cả (${uiState.rooms.size})") }
+                    label = { Text("Tất cả (${uiState.rooms.size})") },
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = ResortColors.PrimaryContainer,
+                        selectedLabelColor = ResortColors.OnPrimaryContainer
+                    )
                 )
+                val availableCount = uiState.rooms.count { it.status == RoomStatus.AVAILABLE }
                 FilterChip(
                     selected = uiState.selectedStatusFilter == RoomStatus.AVAILABLE,
                     onClick = { onFilterSelected(RoomStatus.AVAILABLE) },
-                    label = { Text("Trống") }
+                    label = { Text("Trống ($availableCount)") },
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = ResortColors.StatusAvailableBg,
+                        selectedLabelColor = ResortColors.StatusAvailableText
+                    )
                 )
+                val occupiedCount = uiState.rooms.count { it.status == RoomStatus.OCCUPIED }
                 FilterChip(
                     selected = uiState.selectedStatusFilter == RoomStatus.OCCUPIED,
                     onClick = { onFilterSelected(RoomStatus.OCCUPIED) },
-                    label = { Text("Đang ở") }
+                    label = { Text("Đang ở ($occupiedCount)") },
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = ResortColors.StatusOccupiedBg,
+                        selectedLabelColor = ResortColors.StatusOccupiedText
+                    )
                 )
+                val dirtyCount = uiState.rooms.count { it.status == RoomStatus.DIRTY }
                 FilterChip(
                     selected = uiState.selectedStatusFilter == RoomStatus.DIRTY,
                     onClick = { onFilterSelected(RoomStatus.DIRTY) },
-                    label = { Text("Cần dọn") }
+                    label = { Text("Cần dọn ($dirtyCount)") },
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = ResortColors.StatusDirtyBg,
+                        selectedLabelColor = ResortColors.StatusDirtyText
+                    )
                 )
+                val maintenanceCount = uiState.rooms.count { it.status == RoomStatus.MAINTENANCE }
                 FilterChip(
                     selected = uiState.selectedStatusFilter == RoomStatus.MAINTENANCE,
                     onClick = { onFilterSelected(RoomStatus.MAINTENANCE) },
-                    label = { Text("Bảo trì") }
+                    label = { Text("Bảo trì ($maintenanceCount)") },
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = ResortColors.StatusMaintenanceBg,
+                        selectedLabelColor = ResortColors.StatusMaintenanceText
+                    )
                 )
             }
 
             if (uiState.errorMessage != null) {
                 Surface(
                     color = MaterialTheme.colorScheme.errorContainer,
-                    shape = RoundedCornerShape(8.dp),
+                    shape = RoundedCornerShape(12.dp),
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 16.dp, vertical = 4.dp)
@@ -91,44 +142,62 @@ fun RoomStatusScreen(
                     Text(
                         text = uiState.errorMessage,
                         color = MaterialTheme.colorScheme.onErrorContainer,
+                        style = MaterialTheme.typography.bodyMedium,
                         modifier = Modifier.padding(12.dp)
                     )
                 }
             }
             if (uiState.userMessage != null) {
                 Surface(
-                    color = Color(0xFFD4EDDA),
-                    shape = RoundedCornerShape(8.dp),
+                    color = ResortColors.StatusAvailableBg,
+                    shape = RoundedCornerShape(12.dp),
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 16.dp, vertical = 4.dp)
                 ) {
                     Text(
                         text = uiState.userMessage,
-                        color = Color(0xFF155724),
+                        color = ResortColors.StatusAvailableText,
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.Medium,
                         modifier = Modifier.padding(12.dp)
                     )
                 }
             }
 
-            val filteredRooms = if (uiState.selectedStatusFilter == null) {
+            val filteredList = if (uiState.selectedStatusFilter == null) {
                 uiState.rooms
             } else {
                 uiState.rooms.filter { it.status == uiState.selectedStatusFilter }
             }
 
-            LazyVerticalGrid(
-                columns = GridCells.Fixed(2),
-                contentPadding = PaddingValues(16.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-                modifier = Modifier.fillMaxSize()
-            ) {
-                items(filteredRooms, key = { it.id }) { room ->
-                    RoomItemCard(
-                        room = room,
-                        onToggleMaintenance = { onToggleMaintenance(room.id, room.status) }
+            if (filteredList.isEmpty()) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(32.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = "Không có phòng nào trong danh mục này",
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = ResortColors.TextSecondary
                     )
+                }
+            } else {
+                LazyVerticalGrid(
+                    columns = GridCells.Fixed(2),
+                    contentPadding = PaddingValues(16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    modifier = Modifier.fillMaxSize()
+                ) {
+                    items(filteredList, key = { it.id }) { room ->
+                        RoomItemCard(
+                            room = room,
+                            onToggleMaintenance = { onToggleMaintenance(room.id, room.status) }
+                        )
+                    }
                 }
             }
         }
@@ -142,74 +211,123 @@ fun RoomItemCard(
     modifier: Modifier = Modifier
 ) {
     Card(
-        shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = ResortColors.Surface),
+        border = BorderStroke(1.dp, ResortColors.BorderSubtle),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
         modifier = modifier.fillMaxWidth()
     ) {
-        Column(modifier = Modifier.padding(12.dp)) {
+        Column(modifier = Modifier.padding(14.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Phòng ${room.number}",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold
+                    text = "P.${room.number}",
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = ResortColors.PrimaryTeal
                 )
                 RoomStatusBadge(status = room.status)
             }
 
-            Spacer(modifier = Modifier.height(4.dp))
+            Spacer(modifier = Modifier.height(6.dp))
+
             Text(
                 text = room.roomTypeName,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = ResortColors.TextPrimary,
+                maxLines = 1
             )
             Text(
-                text = "Tối đa: ${room.capacity} khách",
+                text = "Tối đa ${room.capacity} người",
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = ResortColors.TextSecondary
             )
 
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(12.dp))
 
             when (room.status) {
                 RoomStatus.AVAILABLE -> {
                     OutlinedButton(
                         onClick = onToggleMaintenance,
-                        modifier = Modifier.fillMaxWidth(),
-                        contentPadding = PaddingValues(4.dp)
+                        shape = RoundedCornerShape(8.dp),
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+                        modifier = Modifier.fillMaxWidth()
                     ) {
+                        Icon(Icons.Default.Build, contentDescription = null, modifier = Modifier.size(14.dp))
+                        Spacer(modifier = Modifier.width(4.dp))
                         Text("Bảo trì", fontSize = 12.sp)
                     }
                 }
                 RoomStatus.MAINTENANCE -> {
                     Button(
                         onClick = onToggleMaintenance,
-                        modifier = Modifier.fillMaxWidth(),
-                        contentPadding = PaddingValues(4.dp)
+                        colors = ButtonDefaults.buttonColors(containerColor = ResortColors.StatusAvailableText),
+                        shape = RoundedCornerShape(8.dp),
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+                        modifier = Modifier.fillMaxWidth()
                     ) {
+                        Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(14.dp))
+                        Spacer(modifier = Modifier.width(4.dp))
                         Text("Mở lại phòng", fontSize = 12.sp)
                     }
                 }
                 RoomStatus.DIRTY -> {
-                    Text(
-                        text = "⏳ Chờ dọn phòng",
-                        fontSize = 12.sp,
-                        color = Color(0xFFE65100),
-                        fontWeight = FontWeight.Medium,
-                        modifier = Modifier.padding(vertical = 6.dp)
-                    )
+                    Surface(
+                        color = ResortColors.StatusDirtyBg,
+                        shape = RoundedCornerShape(8.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(vertical = 6.dp, horizontal = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.CleaningServices,
+                                contentDescription = null,
+                                tint = ResortColors.StatusDirtyText,
+                                modifier = Modifier.size(14.dp)
+                            )
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text(
+                                text = "Chờ dọn phòng",
+                                fontSize = 12.sp,
+                                color = ResortColors.StatusDirtyText,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                    }
                 }
                 RoomStatus.OCCUPIED -> {
-                    Text(
-                        text = "👤 Khách đang ở",
-                        fontSize = 12.sp,
-                        color = Color(0xFF1565C0),
-                        fontWeight = FontWeight.Medium,
-                        modifier = Modifier.padding(vertical = 6.dp)
-                    )
+                    Surface(
+                        color = ResortColors.StatusOccupiedBg,
+                        shape = RoundedCornerShape(8.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(vertical = 6.dp, horizontal = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Person,
+                                contentDescription = null,
+                                tint = ResortColors.StatusOccupiedText,
+                                modifier = Modifier.size(14.dp)
+                            )
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text(
+                                text = "Khách đang ở",
+                                fontSize = 12.sp,
+                                color = ResortColors.StatusOccupiedText,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -219,22 +337,22 @@ fun RoomItemCard(
 @Composable
 fun RoomStatusBadge(status: RoomStatus) {
     val (bgColor, textColor, label) = when (status) {
-        RoomStatus.AVAILABLE -> Triple(Color(0xFFE8F5E9), Color(0xFF1B5E20), "Trống")
-        RoomStatus.OCCUPIED -> Triple(Color(0xFFE3F2FD), Color(0xFF0D47A1), "Đang ở")
-        RoomStatus.DIRTY -> Triple(Color(0xFFFFF3E0), Color(0xFFE65100), "Cần dọn")
-        RoomStatus.MAINTENANCE -> Triple(Color(0xFFEEEEEE), Color(0xFF616161), "Bảo trì")
+        RoomStatus.AVAILABLE -> Triple(ResortColors.StatusAvailableBg, ResortColors.StatusAvailableText, "Trống")
+        RoomStatus.OCCUPIED -> Triple(ResortColors.StatusOccupiedBg, ResortColors.StatusOccupiedText, "Đang ở")
+        RoomStatus.DIRTY -> Triple(ResortColors.StatusDirtyBg, ResortColors.StatusDirtyText, "Cần dọn")
+        RoomStatus.MAINTENANCE -> Triple(ResortColors.StatusMaintenanceBg, ResortColors.StatusMaintenanceText, "Bảo trì")
     }
 
     Surface(
         color = bgColor,
-        shape = RoundedCornerShape(16.dp)
+        shape = RoundedCornerShape(8.dp)
     ) {
         Text(
             text = label,
             color = textColor,
             fontSize = 11.sp,
             fontWeight = FontWeight.Bold,
-            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
         )
     }
 }
