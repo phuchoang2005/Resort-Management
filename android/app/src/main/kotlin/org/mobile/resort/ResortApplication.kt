@@ -1,3 +1,7 @@
 package org.mobile.resort
 
-class ResortApplication
+import android.app.Application
+
+class ResortApplication : Application() {
+    val container = AppContainer()
+}
