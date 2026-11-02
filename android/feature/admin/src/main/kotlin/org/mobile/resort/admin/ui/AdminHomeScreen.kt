@@ -20,6 +20,7 @@ fun AdminHomeScreen(
     onServices: () -> Unit,
     onServiceSlots: () -> Unit,
     onStaff: () -> Unit,
+    onLogout: () -> Unit,
 ) {
     Column(
         modifier = Modifier.fillMaxSize().padding(16.dp),
@@ -36,5 +37,6 @@ fun AdminHomeScreen(
         ).forEach { (label, action) ->
             Button(onClick = action, modifier = Modifier.fillMaxWidth()) { Text(label) }
         }
+        Button(onClick = onLogout, modifier = Modifier.fillMaxWidth()) { Text("Đăng xuất") }
     }
 }

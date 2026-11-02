@@ -10,4 +10,5 @@ fun AdminHomeRoute(
     onServices: () -> Unit,
     onServiceSlots: () -> Unit,
     onStaff: () -> Unit,
-) = AdminHomeScreen(viewModel.uiState, onRoomTypes, onRooms, onServices, onServiceSlots, onStaff)
+    onLogout: () -> Unit,
+) = AdminHomeScreen(viewModel.uiState, onRoomTypes, onRooms, onServices, onServiceSlots, onStaff, onLogout)
