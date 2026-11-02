@@ -1,3 +1,3 @@
 package org.mobile.resort.admin.ui
 
-class AdminHomeUiState
+data class AdminHomeUiState(val title: String = "Quản lý resort")
