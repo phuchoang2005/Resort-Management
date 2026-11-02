@@ -20,7 +20,36 @@ body { margin: 0; min-width: 320px; }
 
 .spike-catalog { display: grid; gap: 16px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
+.admin-shell { min-height: 100svh; }
+
+.admin-side { border-inline-end: 1px solid #e4e8f0; display: flex; flex-direction: column; }
+
+.admin-brand { padding: 24px 20px; }
+
+.admin-side-footer { margin-top: auto; padding: 16px; }
+
+.admin-content { max-width: 1200px; width: 100%; margin: 0 auto; padding: 28px 24px 48px; }
+
+.catalog-page { margin-top: 28px; }
+
+.catalog-heading { margin-bottom: 20px; }
+
+.catalog-heading .ant-typography { margin-bottom: 0; }
+
+.catalog-actions { margin-bottom: 4px; }
+
+.loading-state { min-height: 240px; display: grid; place-items: center; }
+
+.number-input { width: 100%; }
+
+.login-page { min-height: 100svh; display: grid; place-items: center; padding: 24px; }
+
+.login-card { width: min(100%, 430px); }
+
+.demo-credential { margin: 16px 0 0 !important; }
+
 @media (max-width: 680px) {
   .spike-content { padding: 24px 16px 32px; }
   .spike-catalog { grid-template-columns: 1fr; }
+  .admin-content { padding: 20px 16px 32px; }
 }
