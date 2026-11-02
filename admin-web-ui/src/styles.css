@@ -1,1 +1,26 @@
 @import 'tailwindcss';
+
+:root {
+  color: #172b4d;
+  background: #f5f7fb;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+body { margin: 0; min-width: 320px; }
+
+.spike-shell { min-height: 100svh; }
+
+.spike-side { border-inline-end: 1px solid #e4e8f0; }
+
+.spike-brand { padding: 24px 20px 16px; }
+
+.spike-content { max-width: 960px; margin: 0 auto; padding: 32px 24px 48px; }
+
+.spike-catalog { display: grid; gap: 16px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+@media (max-width: 680px) {
+  .spike-content { padding: 24px 16px 32px; }
+  .spike-catalog { grid-template-columns: 1fr; }
+}

@@ -5,11 +5,14 @@
   "private": true,
   "scripts": {
     "dev": "waku dev",
-    "build": "waku build",
+    "build": "npm run check:fixtures && npm run typecheck && waku build",
+    "check:fixtures": "node scripts/check-fixtures.mjs",
     "start": "waku start",
-    "typegen": "waku router typegen"
+    "typegen": "waku router typegen",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "antd": "^6.6.8",
     "hono": "^4.12.14",
     "react": "~19.3.0",
     "react-dom": "~19.3.0",
