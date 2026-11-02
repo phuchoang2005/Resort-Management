@@ -1,0 +1,36 @@
+package org.mobile.resort.services.ui
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Card
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import java.text.NumberFormat
+import java.util.Locale
+import org.mobile.resort.services.data.ServiceDemoModel
+
+@Composable
+fun ServiceDemoCard(service: ServiceDemoModel) {
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(service.name, style = MaterialTheme.typography.titleLarge)
+            Text(service.description, style = MaterialTheme.typography.bodyMedium)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically) {
+                Text(formatVnd(service.priceVnd), style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.primary)
+                Text("Đang phục vụ", style = MaterialTheme.typography.labelMedium)
+            }
+        }
+    }
+}
+
+private fun formatVnd(value: Long): String =
+    "${NumberFormat.getNumberInstance(Locale("vi", "VN")).format(value)} ₫"
