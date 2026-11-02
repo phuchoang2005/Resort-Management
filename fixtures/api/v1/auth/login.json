@@ -1,0 +1,79 @@
+{
+  "endpoint": "/api/v1/auth/login",
+  "cases": [
+    {
+      "name": "guest login",
+      "request": {
+        "method": "POST",
+        "body": { "email": "an.guest@resort.demo", "password": "DemoPass123!" }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "accessToken": "fixture-guest-token",
+          "user": {
+            "id": "11111111-1111-4111-8111-111111111111",
+            "role": "GUEST",
+            "fullName": "Nguyễn An"
+          }
+        }
+      }
+    },
+    {
+      "name": "staff login",
+      "request": {
+        "method": "POST",
+        "body": {
+          "email": "binh.staff@resort.demo",
+          "password": "DemoPass123!"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "accessToken": "fixture-staff-token",
+          "user": {
+            "id": "22222222-2222-4222-8222-222222222222",
+            "role": "STAFF",
+            "fullName": "Trần Bình"
+          }
+        }
+      }
+    },
+    {
+      "name": "admin login",
+      "request": {
+        "method": "POST",
+        "body": { "email": "chi.admin@resort.demo", "password": "DemoPass123!" }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "accessToken": "fixture-admin-token",
+          "user": {
+            "id": "33333333-3333-4333-8333-333333333333",
+            "role": "ADMIN",
+            "fullName": "Lê Chi"
+          }
+        }
+      }
+    },
+    {
+      "name": "invalid credentials",
+      "request": {
+        "method": "POST",
+        "body": { "email": "an.guest@resort.demo", "password": "wrong" }
+      },
+      "response": {
+        "status": 401,
+        "body": {
+          "error": {
+            "code": "UNAUTHENTICATED",
+            "message": "Email hoặc mật khẩu không đúng",
+            "details": {}
+          }
+        }
+      }
+    }
+  ]
+}

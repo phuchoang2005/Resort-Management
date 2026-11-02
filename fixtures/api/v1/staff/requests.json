@@ -1,0 +1,43 @@
+{
+  "endpoint": "/api/v1/staff/requests",
+  "cases": [
+    {
+      "name": "new support requests",
+      "request": { "method": "GET", "authRole": "STAFF" },
+      "response": {
+        "status": 200,
+        "body": {
+          "items": [
+            {
+              "id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+              "bookingId": "88888888-8888-4888-8888-888888888888",
+              "roomId": "55555555-5555-4555-8555-555555555555",
+              "type": "AMENITY",
+              "source": "GUEST",
+              "description": "Vui lòng mang thêm khăn tắm.",
+              "status": "NEW",
+              "assignedTo": null,
+              "createdAt": "2026-10-28T08:30:00+07:00",
+              "updatedAt": "2026-10-28T08:30:00+07:00",
+              "history": []
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "request was claimed",
+      "request": { "method": "POST", "authRole": "STAFF" },
+      "response": {
+        "status": 409,
+        "body": {
+          "error": {
+            "code": "REQUEST_ALREADY_CLAIMED",
+            "message": "Yêu cầu đã được nhân viên khác nhận",
+            "details": {}
+          }
+        }
+      }
+    }
+  ]
+}
