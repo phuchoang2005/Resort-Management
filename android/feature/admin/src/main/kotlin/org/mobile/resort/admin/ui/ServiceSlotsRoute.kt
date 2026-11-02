@@ -1,3 +1,6 @@
 package org.mobile.resort.admin.ui
 
-class ServiceSlotsRoute
+import androidx.compose.runtime.Composable
+
+@Composable
+fun ServiceSlotsRoute(viewModel: ServiceSlotsViewModel) = ServiceSlotsScreen(viewModel.uiState, viewModel::load, viewModel::save)

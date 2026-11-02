@@ -1,0 +1,67 @@
+{
+  "endpoint": "/api/v1/admin/staff",
+  "cases": [
+    {
+      "name": "list staff",
+      "request": { "method": "GET", "authRole": "ADMIN" },
+      "response": {
+        "status": 200,
+        "body": {
+          "items": [
+            {
+              "id": "22222222-2222-4222-8222-222222222222",
+              "fullName": "Trần Bình",
+              "email": "binh.staff@resort.demo",
+              "active": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "create staff",
+      "request": {
+        "method": "POST",
+        "authRole": "ADMIN",
+        "body": {
+          "fullName": "Phạm Dung",
+          "email": "dung.staff@resort.demo",
+          "initialPassword": "DemoPass123!",
+          "active": true
+        }
+      },
+      "response": {
+        "status": 201,
+        "body": {
+          "id": "12121212-1212-4121-8121-121212121212",
+          "fullName": "Phạm Dung",
+          "email": "dung.staff@resort.demo",
+          "active": true
+        }
+      }
+    },
+    {
+      "name": "duplicate staff email",
+      "request": {
+        "method": "POST",
+        "authRole": "ADMIN",
+        "body": {
+          "fullName": "Trùng",
+          "email": "binh.staff@resort.demo",
+          "initialPassword": "DemoPass123!",
+          "active": true
+        }
+      },
+      "response": {
+        "status": 400,
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "message": "Email nhân viên đã tồn tại",
+            "details": { "field": "email" }
+          }
+        }
+      }
+    }
+  ]
+}

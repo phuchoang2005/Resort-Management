@@ -13,7 +13,13 @@ import androidx.compose.ui.unit.dp
 
 // Placeholder, change later.
 @Composable
-fun RoleHome(title: String, fullName: String, onLogout: () -> Unit) {
+fun RoleHome(
+    title: String,
+    fullName: String,
+    onLogout: () -> Unit,
+    primaryActionLabel: String? = null,
+    onPrimaryAction: (() -> Unit)? = null,
+) {
     Column(
         Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
@@ -21,6 +27,9 @@ fun RoleHome(title: String, fullName: String, onLogout: () -> Unit) {
     ) {
         Text(title, style = MaterialTheme.typography.headlineMedium)
         Text(fullName)
+        if (primaryActionLabel != null && onPrimaryAction != null) {
+            Button(onClick = onPrimaryAction) { Text(primaryActionLabel) }
+        }
         Button(onClick = onLogout) { Text("Đăng xuất") }
     }
 }

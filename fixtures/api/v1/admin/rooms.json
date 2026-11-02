@@ -1,0 +1,64 @@
+{
+  "endpoint": "/api/v1/admin/rooms",
+  "cases": [
+    {
+      "name": "list rooms",
+      "request": { "method": "GET", "authRole": "ADMIN" },
+      "response": {
+        "status": 200,
+        "body": {
+          "items": [
+            {
+              "id": "55555555-5555-4555-8555-555555555555",
+              "number": "A101",
+              "roomTypeId": "44444444-4444-4444-8444-444444444444",
+              "status": "OCCUPIED",
+              "active": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "create room",
+      "request": {
+        "method": "POST",
+        "authRole": "ADMIN",
+        "body": {
+          "number": "A102",
+          "roomTypeId": "44444444-4444-4444-8444-444444444444",
+          "status": "AVAILABLE",
+          "active": true
+        }
+      },
+      "response": {
+        "status": 201,
+        "body": {
+          "id": "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
+          "number": "A102",
+          "roomTypeId": "44444444-4444-4444-8444-444444444444",
+          "status": "AVAILABLE",
+          "active": true
+        }
+      }
+    },
+    {
+      "name": "occupied room cannot enter maintenance",
+      "request": {
+        "method": "PATCH",
+        "authRole": "ADMIN",
+        "body": { "status": "MAINTENANCE" }
+      },
+      "response": {
+        "status": 409,
+        "body": {
+          "error": {
+            "code": "INVALID_STATE",
+            "message": "Không thể bảo trì phòng đang có khách",
+            "details": { "currentStatus": "OCCUPIED" }
+          }
+        }
+      }
+    }
+  ]
+}

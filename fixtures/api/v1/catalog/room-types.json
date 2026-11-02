@@ -1,0 +1,24 @@
+{
+  "endpoint": "/api/v1/room-types",
+  "cases": [
+    {
+      "name": "active room types",
+      "request": { "method": "GET" },
+      "response": {
+        "status": 200,
+        "body": {
+          "items": [
+            {
+              "id": "44444444-4444-4444-8444-444444444444",
+              "name": "Deluxe Garden",
+              "description": "Phòng hướng vườn",
+              "capacity": 2,
+              "nightlyPriceVnd": 900000,
+              "active": true
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "endpoint": "/api/v1/services",
+  "cases": [
+    {
+      "name": "active services",
+      "request": { "method": "GET" },
+      "response": {
+        "status": 200,
+        "body": {
+          "items": [
+            {
+              "id": "66666666-6666-4666-8666-666666666666",
+              "name": "Massage thư giãn",
+              "description": "Liệu trình 60 phút",
+              "priceVnd": 500000,
+              "active": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "full slot",
+      "request": {
+        "method": "POST",
+        "body": { "slotId": "77777777-7777-4777-8777-777777777777" }
+      },
+      "response": {
+        "status": 409,
+        "body": {
+          "error": {
+            "code": "SERVICE_FULL",
+            "message": "Khung dịch vụ đã hết chỗ",
+            "details": {}
+          }
+        }
+      }
+    }
+  ]
+}

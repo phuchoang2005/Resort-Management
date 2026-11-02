@@ -48,6 +48,20 @@ Trả object trực tiếp hoặc danh sách `{ items: [...] }`. Không bọc nh
 
 Admin CRUD dùng `/admin/room-types`, `/admin/rooms`, `/admin/services`, `/admin/service-slots`, `/admin/staff`: `GET` danh sách, `POST` tạo, `PATCH /{id}` cập nhật. **Admin trên Android và Waku WebUI dùng đúng các endpoint/DTO này**, không có API riêng cho từng giao diện. `active=false` thay cho `DELETE` với bản ghi đã dùng. Dữ liệu nhân viên trả ra không bao giờ gồm `passwordHash`. Các endpoint Admin chỉ nhận vai trò `ADMIN`, bất kể request đến từ mobile hay WebUI.
 
+### Contract Admin CRUD (chốt Sprint 1)
+
+`GET` luôn trả `{ "items": [...] }`, kể cả khi rỗng. `POST` nhận body tạo và trả object mới với `201`; `PATCH /{id}` nhận một hoặc nhiều field **có thể sửa** bên dưới và trả object sau cập nhật với `200`. Chuỗi ngày giờ `startsAt`, `createdAt`, `updatedAt`, `changedAt` là ISO 8601 có offset (ví dụ `2026-10-28T09:00:00+07:00`); các field tiền `*Vnd` là số nguyên VND, không phải chuỗi hoặc số thực. Mọi `id` và khóa quan hệ là UUID.
+
+| Resource | Response bắt buộc | POST bắt buộc | Field PATCH có thể sửa | Null/enum và quy tắc |
+|---|---|---|---|---|
+| `room-types` | `id`, `name`, `description`, `capacity`, `nightlyPriceVnd`, `active` | `name`, `description`, `capacity`, `nightlyPriceVnd`, `active` | cùng field POST | `description` có thể `null`; `capacity > 0`, `nightlyPriceVnd > 0` |
+| `rooms` | `id`, `number`, `roomTypeId`, `status`, `active` | `number`, `roomTypeId`, `status`, `active` | cùng field POST | `status`: `AVAILABLE`, `OCCUPIED`, `DIRTY`, `MAINTENANCE`; không dùng PATCH để bỏ qua quy trình dọn phòng |
+| `services` | `id`, `name`, `description`, `priceVnd`, `active` | `name`, `description`, `priceVnd`, `active` | cùng field POST | `description` có thể `null`; `priceVnd > 0` |
+| `service-slots` | `id`, `serviceId`, `startsAt`, `capacity`, `remaining`, `active` | `serviceId`, `startsAt`, `capacity`, `active` | cùng field POST trừ `remaining` | `capacity > 0`, `0 ≤ remaining ≤ capacity`; server tự tính `remaining` |
+| `staff` | `id`, `fullName`, `email`, `active` | `fullName`, `email`, `initialPassword`, `active` | `fullName`, `active` | Không trả `passwordHash` hay `initialPassword`; email không đổi bằng PATCH trong Sprint 1 |
+
+Input chứa field không thuộc bảng trên bị từ chối bằng `400 VALIDATION_ERROR`. Phòng đang `OCCUPIED` hoặc `DIRTY` chuyển `MAINTENANCE` trả `409 INVALID_STATE`; giảm `capacity` của slot thấp hơn lượt đã xác nhận cũng trả `409 INVALID_STATE`. Các enum chốt thêm: request `type` là `HOUSEKEEPING`, `AMENITY`, `MAINTENANCE`, `OTHER`; request `source` là `GUEST` hoặc `CHECKOUT`.
+
 ## Shape dữ liệu hai phía dùng chung
 
 | Object | Field bắt buộc trong response |

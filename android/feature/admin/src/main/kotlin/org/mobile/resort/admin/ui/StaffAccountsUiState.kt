@@ -1,3 +1,5 @@
 package org.mobile.resort.admin.ui
 
-class StaffAccountsUiState
+import org.mobile.resort.core.network.dto.StaffAccountDto
+
+typealias StaffAccountsUiState = AdminListUiState<StaffAccountDto>

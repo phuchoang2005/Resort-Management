@@ -1,0 +1,73 @@
+{
+  "endpoint": "/api/v1/admin/room-types",
+  "cases": [
+    {
+      "name": "list room types",
+      "request": { "method": "GET", "authRole": "ADMIN" },
+      "response": {
+        "status": 200,
+        "body": {
+          "items": [
+            {
+              "id": "44444444-4444-4444-8444-444444444444",
+              "name": "Deluxe Garden",
+              "description": "Phòng hướng vườn",
+              "capacity": 2,
+              "nightlyPriceVnd": 900000,
+              "active": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "create room type",
+      "request": {
+        "method": "POST",
+        "authRole": "ADMIN",
+        "body": {
+          "name": "Villa biển",
+          "description": null,
+          "capacity": 4,
+          "nightlyPriceVnd": 2500000,
+          "active": true
+        }
+      },
+      "response": {
+        "status": 201,
+        "body": {
+          "id": "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
+          "name": "Villa biển",
+          "description": null,
+          "capacity": 4,
+          "nightlyPriceVnd": 2500000,
+          "active": true
+        }
+      }
+    },
+    {
+      "name": "invalid capacity",
+      "request": {
+        "method": "POST",
+        "authRole": "ADMIN",
+        "body": {
+          "name": "Sai",
+          "description": null,
+          "capacity": 0,
+          "nightlyPriceVnd": 1,
+          "active": true
+        }
+      },
+      "response": {
+        "status": 400,
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "message": "Sức chứa phải lớn hơn 0",
+            "details": { "field": "capacity" }
+          }
+        }
+      }
+    }
+  ]
+}
