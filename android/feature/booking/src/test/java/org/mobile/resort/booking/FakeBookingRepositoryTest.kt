@@ -5,7 +5,9 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.mobile.resort.booking.data.RoomUnavailableException
 import org.mobile.resort.booking.data.fake.FakeBookingRepository
+import org.mobile.resort.core.model.BookingStatus
 
 class FakeBookingRepositoryTest {
     private val repository = FakeBookingRepository()
@@ -30,5 +32,20 @@ class FakeBookingRepositoryTest {
     fun noRoomFitsTooManyGuests() = runTest {
         val rooms = repository.searchAvailable(checkIn, checkOut, 10).getOrThrow()
         assertTrue(rooms.isEmpty())
+    }
+
+    @Test
+    fun bookingKeepsPriceSnapshotAndStartsConfirmed() = runTest {
+        val booking = repository.createBooking("r-201", checkIn, checkOut, 2).getOrThrow()
+        assertEquals(BookingStatus.CONFIRMED, booking.status)
+        assertEquals("BK-0002", booking.code)
+        assertEquals(900_000L, booking.nightlyPriceSnapshotVnd)
+        assertEquals(1_800_000L, booking.totalAmountVnd)
+    }
+
+    @Test
+    fun takenRoomFailsAsUnavailable() = runTest {
+        val result = repository.createBooking("r-202", checkIn, checkOut, 2)
+        assertTrue(result.exceptionOrNull() is RoomUnavailableException)
     }
 }

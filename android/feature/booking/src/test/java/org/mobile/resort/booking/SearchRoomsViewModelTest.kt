@@ -16,6 +16,7 @@ import org.junit.Test
 import org.mobile.resort.booking.data.BookingRepository
 import org.mobile.resort.booking.data.fake.FakeBookingRepository
 import org.mobile.resort.booking.model.AvailableRoom
+import org.mobile.resort.booking.model.BookingSummary
 import org.mobile.resort.booking.ui.MAX_GUESTS
 import org.mobile.resort.booking.ui.MIN_GUESTS
 import org.mobile.resort.booking.ui.SearchRoomsViewModel
@@ -64,6 +65,9 @@ class SearchRoomsViewModelTest {
         val failing = object : BookingRepository {
             override suspend fun searchAvailable(checkIn: LocalDate, checkOut: LocalDate, guests: Int) =
                 Result.failure<List<AvailableRoom>>(IllegalStateException("Mất kết nối"))
+
+            override suspend fun createBooking(roomId: String, checkIn: LocalDate, checkOut: LocalDate, guests: Int) =
+                Result.failure<BookingSummary>(IllegalStateException("Mất kết nối"))
         }
         val viewModel = SearchRoomsViewModel(failing)
         viewModel.searchTwoNights(guests = 2)
