@@ -14,6 +14,10 @@ fun SearchRoomsRoute(viewModel: SearchRoomsViewModel, modifier: Modifier = Modif
         onCheckOutChange = viewModel::onCheckOutChange,
         onGuestsChange = viewModel::onGuestsChange,
         onSearch = viewModel::search,
+        onRoomSelected = viewModel::onRoomSelected,
+        onBook = viewModel::book,
+        onBookingDismissed = viewModel::onBookingDismissed,
+        onBookingShown = viewModel::onBookingShown,
         modifier = modifier,
     )
 }

@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
+import org.mobile.resort.booking.model.AvailableRoom
 import org.mobile.resort.core.ui.Content
 import org.mobile.resort.core.ui.Empty
 import org.mobile.resort.core.ui.EmptyView
@@ -50,6 +51,10 @@ fun SearchRoomsScreen(
     onCheckOutChange: (LocalDate) -> Unit,
     onGuestsChange: (Int) -> Unit,
     onSearch: () -> Unit,
+    onRoomSelected: (AvailableRoom) -> Unit,
+    onBook: () -> Unit,
+    onBookingDismissed: () -> Unit,
+    onBookingShown: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -72,11 +77,24 @@ fun SearchRoomsScreen(
                 Empty -> EmptyView("Không còn phòng phù hợp trong khoảng ngày này")
                 is Error -> ErrorView(results, onRetry = onSearch)
                 is Content -> LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    items(results.data, key = { it.id }) { AvailableRoomCard(it) }
+                    items(results.data, key = { it.id }) { room ->
+                        AvailableRoomCard(room, Modifier.clickable(onClickLabel = "Đặt phòng") { onRoomSelected(room) })
+                    }
                 }
             }
         }
     }
+    state.selectedRoom?.let { room ->
+        BookingConfirmDialog(
+            room = room,
+            guests = state.guests,
+            isSubmitting = state.isSubmitting,
+            error = state.bookingError,
+            onConfirm = onBook,
+            onDismiss = onBookingDismissed,
+        )
+    }
+    state.createdBooking?.let { BookingSuccessDialog(it, onDismiss = onBookingShown) }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
