@@ -10,7 +10,9 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.mobile.resort.booking.data.BookingRepository
@@ -42,6 +44,11 @@ class SearchRoomsViewModelTest {
         onCheckOutChange(day.plusDays(2))
         onGuestsChange(guests)
         search()
+    }
+
+    private fun SearchRoomsViewModel.selectRoom(number: String) {
+        val rooms = (state.value.results as Content).data
+        onRoomSelected(rooms.first { it.number == number })
     }
 
     @Test
@@ -109,5 +116,44 @@ class SearchRoomsViewModelTest {
         assertEquals(MIN_GUESTS, viewModel.state.value.guests)
         viewModel.onGuestsChange(99)
         assertEquals(MAX_GUESTS, viewModel.state.value.guests)
+    }
+
+    @Test
+    fun bookingSelectedRoomReturnsConfirmedBooking() = runTest(dispatcher) {
+        viewModel.searchTwoNights(guests = 2)
+        advanceUntilIdle()
+        viewModel.selectRoom("201")
+        viewModel.book()
+        assertTrue(viewModel.state.value.isSubmitting)
+        advanceUntilIdle()
+        val state = viewModel.state.value
+        assertFalse(state.isSubmitting)
+        assertNull(state.selectedRoom)
+        assertEquals("BK-0002", state.createdBooking?.code)
+        assertEquals(1_800_000L, state.createdBooking?.totalAmountVnd)
+    }
+
+    @Test
+    fun takenRoomShowsErrorAndLeavesResults() = runTest(dispatcher) {
+        viewModel.searchTwoNights(guests = 2)
+        advanceUntilIdle()
+        viewModel.selectRoom("202")
+        viewModel.book()
+        advanceUntilIdle()
+        val state = viewModel.state.value
+        assertEquals("Phòng vừa có người đặt, vui lòng chọn phòng khác", state.bookingError)
+        assertNull(state.createdBooking)
+        assertFalse((state.results as Content).data.any { it.number == "202" })
+    }
+
+    @Test
+    fun secondTapWhileBookingIsIgnored() = runTest(dispatcher) {
+        viewModel.searchTwoNights(guests = 2)
+        advanceUntilIdle()
+        viewModel.selectRoom("201")
+        viewModel.book()
+        viewModel.book()
+        advanceUntilIdle()
+        assertEquals("BK-0002", viewModel.state.value.createdBooking?.code)
     }
 }
