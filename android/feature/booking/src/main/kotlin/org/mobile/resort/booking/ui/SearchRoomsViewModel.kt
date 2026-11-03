@@ -8,10 +8,13 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.mobile.resort.booking.data.BookingRepository
+import org.mobile.resort.booking.data.RoomUnavailableException
+import org.mobile.resort.booking.model.AvailableRoom
 import org.mobile.resort.core.ui.Content
 import org.mobile.resort.core.ui.Empty
 import org.mobile.resort.core.ui.Error
 import org.mobile.resort.core.ui.Loading
+import org.mobile.resort.core.ui.UiState
 
 const val MIN_GUESTS = 1
 const val MAX_GUESTS = 10
@@ -53,4 +56,46 @@ class SearchRoomsViewModel(private val repository: BookingRepository) : ViewMode
                 }
         }
     }
+
+    fun onRoomSelected(room: AvailableRoom) =
+        _state.update { it.copy(selectedRoom = room, bookingError = null) }
+
+    fun onBookingDismissed() {
+        if (_state.value.isSubmitting) return
+        _state.update { it.copy(selectedRoom = null, bookingError = null) }
+    }
+
+    fun onBookingShown() = _state.update { it.copy(createdBooking = null) }
+
+    fun book() {
+        val s = _state.value
+        val room = s.selectedRoom ?: return
+        if (s.isSubmitting) return
+        _state.update { it.copy(isSubmitting = true, bookingError = null) }
+        viewModelScope.launch {
+            repository.createBooking(room.id, room.checkIn, room.checkOut, s.guests)
+                .onSuccess { booking ->
+                    _state.update { it.copy(isSubmitting = false, selectedRoom = null, createdBooking = booking) }
+                }
+                .onFailure { e ->
+                    if (e is RoomUnavailableException) {
+                        _state.update {
+                            it.copy(
+                                isSubmitting = false,
+                                bookingError = "Phòng vừa có người đặt, vui lòng chọn phòng khác",
+                                results = it.results.without(room),
+                            )
+                        }
+                    } else {
+                        _state.update { it.copy(isSubmitting = false, bookingError = e.message ?: "Không đặt được phòng") }
+                    }
+                }
+        }
+    }
+}
+
+private fun UiState<List<AvailableRoom>>?.without(room: AvailableRoom): UiState<List<AvailableRoom>>? {
+    if (this !is Content) return this
+    val remaining = data.filterNot { it.id == room.id }
+    return if (remaining.isEmpty()) Empty else Content(remaining)
 }
