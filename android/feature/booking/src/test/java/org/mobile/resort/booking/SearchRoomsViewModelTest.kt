@@ -77,6 +77,10 @@ class SearchRoomsViewModelTest {
                 Result.failure<BookingSummary>(IllegalStateException("Mất kết nối"))
 
             override suspend fun getMyBookings() = Result.failure<List<BookingSummary>>(IllegalStateException("Mất kết nối"))
+
+            override suspend fun getBooking(id: String) = Result.failure<BookingSummary>(IllegalStateException("Mất kết nối"))
+
+            override suspend fun cancelBooking(id: String) = Result.failure<BookingSummary>(IllegalStateException("Mất kết nối"))
         }
         val viewModel = SearchRoomsViewModel(failing)
         viewModel.searchTwoNights(guests = 2)

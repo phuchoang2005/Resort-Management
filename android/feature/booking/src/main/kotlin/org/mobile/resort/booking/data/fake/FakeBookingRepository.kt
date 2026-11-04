@@ -5,6 +5,7 @@ import java.time.temporal.ChronoUnit
 import java.util.UUID
 import kotlinx.coroutines.delay
 import org.mobile.resort.booking.data.BookingRepository
+import org.mobile.resort.booking.data.InvalidBookingStateException
 import org.mobile.resort.booking.data.RoomUnavailableException
 import org.mobile.resort.booking.model.AvailableRoom
 import org.mobile.resort.booking.model.BookingSummary
@@ -82,6 +83,23 @@ class FakeBookingRepository(private val latencyMs: Long = 500) : BookingReposito
     override suspend fun getMyBookings(): Result<List<BookingSummary>> {
         delay(latencyMs)
         return Result.success(bookings.toList())
+    }
+
+    override suspend fun getBooking(id: String): Result<BookingSummary> {
+        delay(latencyMs)
+        val booking = bookings.firstOrNull { it.id == id }
+            ?: return Result.failure(NoSuchElementException("Không tìm thấy đặt phòng"))
+        return Result.success(booking)
+    }
+
+    override suspend fun cancelBooking(id: String): Result<BookingSummary> {
+        delay(latencyMs)
+        val index = bookings.indexOfFirst { it.id == id }
+        if (index < 0) return Result.failure(NoSuchElementException("Không tìm thấy đặt phòng"))
+        if (bookings[index].status != BookingStatus.CONFIRMED) return Result.failure(InvalidBookingStateException())
+        val cancelled = bookings[index].copy(status = BookingStatus.CANCELLED)
+        bookings[index] = cancelled
+        return Result.success(cancelled)
     }
 
     private companion object {

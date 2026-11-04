@@ -5,6 +5,7 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.mobile.resort.booking.data.InvalidBookingStateException
 import org.mobile.resort.booking.data.RoomUnavailableException
 import org.mobile.resort.booking.data.fake.FakeBookingRepository
 import org.mobile.resort.core.model.BookingStatus
@@ -61,5 +62,30 @@ class FakeBookingRepositoryTest {
         repository.createBooking("r-101", checkIn, checkOut, 1).getOrThrow()
         val bookings = repository.getMyBookings().getOrThrow()
         assertEquals(listOf("BK-0002", "BK-0001"), bookings.map { it.code })
+    }
+
+    @Test
+    fun bookingIsFoundById() = runTest {
+        val booking = repository.getBooking("88888888-8888-4888-8888-888888888888").getOrThrow()
+        assertEquals("BK-0001", booking.code)
+    }
+
+    @Test
+    fun unknownBookingFails() = runTest {
+        assertTrue(repository.getBooking("missing").isFailure)
+    }
+
+    @Test
+    fun confirmedBookingCanBeCancelled() = runTest {
+        val created = repository.createBooking("r-101", checkIn, checkOut, 1).getOrThrow()
+        val cancelled = repository.cancelBooking(created.id).getOrThrow()
+        assertEquals(BookingStatus.CANCELLED, cancelled.status)
+        assertEquals(BookingStatus.CANCELLED, repository.getBooking(created.id).getOrThrow().status)
+    }
+
+    @Test
+    fun checkedInBookingCannotBeCancelled() = runTest {
+        val result = repository.cancelBooking("88888888-8888-4888-8888-888888888888")
+        assertTrue(result.exceptionOrNull() is InvalidBookingStateException)
     }
 }

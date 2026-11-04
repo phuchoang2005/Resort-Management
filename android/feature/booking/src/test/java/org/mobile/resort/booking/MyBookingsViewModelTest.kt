@@ -69,5 +69,9 @@ class MyBookingsViewModelTest {
             Result.failure<BookingSummary>(UnsupportedOperationException())
 
         override suspend fun getMyBookings() = result
+
+        override suspend fun getBooking(id: String) = Result.failure<BookingSummary>(UnsupportedOperationException())
+
+        override suspend fun cancelBooking(id: String) = Result.failure<BookingSummary>(UnsupportedOperationException())
     }
 }
