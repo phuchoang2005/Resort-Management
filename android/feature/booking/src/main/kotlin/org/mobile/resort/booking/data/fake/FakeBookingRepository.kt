@@ -25,6 +25,20 @@ class FakeBookingRepository(private val latencyMs: Long = 500) : BookingReposito
     )
     private val takenRoomIds = setOf("r-202")
     private var nextCode = 2
+    private val bookings = mutableListOf(
+        BookingSummary(
+            id = "88888888-8888-4888-8888-888888888888",
+            code = "BK-0001",
+            guestId = GUEST_ID,
+            roomId = "55555555-5555-4555-8555-555555555555",
+            checkIn = LocalDate.of(2026, 10, 27),
+            checkOut = LocalDate.of(2026, 10, 30),
+            guests = 2,
+            status = BookingStatus.CHECKED_IN,
+            nightlyPriceSnapshotVnd = 900_000,
+            totalAmountVnd = 2_700_000,
+        ),
+    )
 
     override suspend fun searchAvailable(
         checkIn: LocalDate,
@@ -61,7 +75,13 @@ class FakeBookingRepository(private val latencyMs: Long = 500) : BookingReposito
             nightlyPriceSnapshotVnd = room.price,
             totalAmountVnd = room.price * nights,
         )
+        bookings.add(0, booking)
         return Result.success(booking)
+    }
+
+    override suspend fun getMyBookings(): Result<List<BookingSummary>> {
+        delay(latencyMs)
+        return Result.success(bookings.toList())
     }
 
     private companion object {
