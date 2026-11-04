@@ -6,9 +6,13 @@ import java.util.UUID
 import kotlinx.coroutines.delay
 import org.mobile.resort.booking.data.BookingRepository
 import org.mobile.resort.booking.data.InvalidBookingStateException
+import org.mobile.resort.booking.data.InvoiceNotReadyException
 import org.mobile.resort.booking.data.RoomUnavailableException
 import org.mobile.resort.booking.model.AvailableRoom
 import org.mobile.resort.booking.model.BookingSummary
+import org.mobile.resort.booking.model.Invoice
+import org.mobile.resort.booking.model.InvoiceItem
+import org.mobile.resort.booking.model.InvoiceItemType
 import org.mobile.resort.booking.model.RoomType
 import org.mobile.resort.core.model.BookingStatus
 
@@ -38,6 +42,12 @@ class FakeBookingRepository(private val latencyMs: Long = 500) : BookingReposito
             status = BookingStatus.CHECKED_IN,
             nightlyPriceSnapshotVnd = 900_000,
             totalAmountVnd = 2_700_000,
+        ),
+    )
+    private val serviceItems = mapOf(
+        "88888888-8888-4888-8888-888888888888" to listOf(
+            InvoiceItem("ii-spa", InvoiceItemType.SERVICE, "sb-spa", 500_000, active = true),
+            InvoiceItem("ii-kayak", InvoiceItemType.SERVICE, "sb-kayak", 300_000, active = false),
         ),
     )
 
@@ -100,6 +110,22 @@ class FakeBookingRepository(private val latencyMs: Long = 500) : BookingReposito
         val cancelled = bookings[index].copy(status = BookingStatus.CANCELLED)
         bookings[index] = cancelled
         return Result.success(cancelled)
+    }
+
+    override suspend fun getInvoice(bookingId: String): Result<Invoice> {
+        delay(latencyMs)
+        val booking = bookings.firstOrNull { it.id == bookingId }
+            ?: return Result.failure(NoSuchElementException("Không tìm thấy đặt phòng"))
+        if (booking.status == BookingStatus.CONFIRMED || booking.status == BookingStatus.CANCELLED) {
+            return Result.failure(InvoiceNotReadyException())
+        }
+        val roomItem = InvoiceItem(
+            "ii-room-${booking.code}", InvoiceItemType.ROOM, booking.id, booking.totalAmountVnd, active = true,
+        )
+        val items = listOf(roomItem) + serviceItems[booking.id].orEmpty()
+        val total = items.filter { it.active }.sumOf { it.amountVnd }
+        val paid = if (booking.status == BookingStatus.CHECKED_OUT) total else 0L
+        return Result.success(Invoice(booking.id, items, total, paid, total - paid))
     }
 
     private companion object {

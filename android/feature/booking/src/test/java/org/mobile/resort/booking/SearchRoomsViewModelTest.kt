@@ -19,6 +19,7 @@ import org.mobile.resort.booking.data.BookingRepository
 import org.mobile.resort.booking.data.fake.FakeBookingRepository
 import org.mobile.resort.booking.model.AvailableRoom
 import org.mobile.resort.booking.model.BookingSummary
+import org.mobile.resort.booking.model.Invoice
 import org.mobile.resort.booking.ui.MAX_GUESTS
 import org.mobile.resort.booking.ui.MIN_GUESTS
 import org.mobile.resort.booking.ui.SearchRoomsViewModel
@@ -81,6 +82,8 @@ class SearchRoomsViewModelTest {
             override suspend fun getBooking(id: String) = Result.failure<BookingSummary>(IllegalStateException("Mất kết nối"))
 
             override suspend fun cancelBooking(id: String) = Result.failure<BookingSummary>(IllegalStateException("Mất kết nối"))
+
+            override suspend fun getInvoice(bookingId: String) = Result.failure<Invoice>(IllegalStateException("Mất kết nối"))
         }
         val viewModel = SearchRoomsViewModel(failing)
         viewModel.searchTwoNights(guests = 2)
