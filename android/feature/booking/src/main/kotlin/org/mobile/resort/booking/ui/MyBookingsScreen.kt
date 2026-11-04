@@ -73,7 +73,7 @@ private fun BookingCard(booking: BookingSummary, modifier: Modifier = Modifier) 
 }
 
 @Composable
-private fun StatusLabel(status: BookingStatus) {
+internal fun StatusLabel(status: BookingStatus) {
     val (text, color) = when (status) {
         BookingStatus.CONFIRMED -> "Đã xác nhận" to MaterialTheme.colorScheme.primary
         BookingStatus.CHECKED_IN -> "Đang lưu trú" to MaterialTheme.colorScheme.tertiary
