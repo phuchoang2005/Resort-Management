@@ -1,3 +1,19 @@
 package org.mobile.resort.booking.ui
 
-class SearchRoomsRoute
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+
+@Composable
+fun SearchRoomsRoute(viewModel: SearchRoomsViewModel, modifier: Modifier = Modifier) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    SearchRoomsScreen(
+        state = state,
+        onCheckInChange = viewModel::onCheckInChange,
+        onCheckOutChange = viewModel::onCheckOutChange,
+        onGuestsChange = viewModel::onGuestsChange,
+        onSearch = viewModel::search,
+        modifier = modifier,
+    )
+}
