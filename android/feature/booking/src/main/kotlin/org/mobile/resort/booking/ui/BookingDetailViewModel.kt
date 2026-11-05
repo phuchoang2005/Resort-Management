@@ -30,7 +30,7 @@ class BookingDetailViewModel(
             repository.getBooking(bookingId)
                 .onSuccess { booking -> _state.update { it.copy(booking = Content(booking)) } }
                 .onFailure { e ->
-                    _state.update { it.copy(booking = Error(e.message ?: "Không tải được đặt phòng")) }
+                    _state.update { it.copy(booking = Error(e.message ?: "Không tải được đơn đặt phòng")) }
                 }
         }
     }
@@ -58,9 +58,9 @@ class BookingDetailViewModel(
                 }
                 .onFailure { e ->
                     val message = if (e is InvalidBookingStateException) {
-                        "Đặt phòng này không còn hủy được"
+                        "Đơn này không còn hủy được"
                     } else {
-                        e.message ?: "Không hủy được đặt phòng"
+                        e.message ?: "Không hủy được đơn đặt phòng"
                     }
                     _state.update { it.copy(isCancelling = false, cancelError = message) }
                 }

@@ -80,7 +80,7 @@ class BookingDetailViewModelTest {
         advanceUntilIdle()
         viewModel.cancel()
         advanceUntilIdle()
-        assertEquals("Đặt phòng này không còn hủy được", viewModel.state.value.cancelError)
+        assertEquals("Đơn này không còn hủy được", viewModel.state.value.cancelError)
         assertEquals(BookingStatus.CHECKED_IN, (viewModel.state.value.booking as Content).data.status)
     }
 

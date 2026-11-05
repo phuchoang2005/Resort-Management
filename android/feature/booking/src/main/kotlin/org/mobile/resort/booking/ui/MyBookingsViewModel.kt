@@ -31,7 +31,7 @@ class MyBookingsViewModel(private val repository: BookingRepository) : ViewModel
                     _state.update { it.copy(bookings = if (list.isEmpty()) Empty else Content(list)) }
                 }
                 .onFailure { e ->
-                    _state.update { it.copy(bookings = Error(e.message ?: "Không tải được danh sách đặt phòng")) }
+                    _state.update { it.copy(bookings = Error(e.message ?: "Không tải được danh sách phòng đã đặt")) }
                 }
         }
     }

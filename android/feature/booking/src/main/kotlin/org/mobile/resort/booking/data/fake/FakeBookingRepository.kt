@@ -98,14 +98,14 @@ class FakeBookingRepository(private val latencyMs: Long = 500) : BookingReposito
     override suspend fun getBooking(id: String): Result<BookingSummary> {
         delay(latencyMs)
         val booking = bookings.firstOrNull { it.id == id }
-            ?: return Result.failure(NoSuchElementException("Không tìm thấy đặt phòng"))
+            ?: return Result.failure(NoSuchElementException("Không tìm thấy đơn đặt phòng"))
         return Result.success(booking)
     }
 
     override suspend fun cancelBooking(id: String): Result<BookingSummary> {
         delay(latencyMs)
         val index = bookings.indexOfFirst { it.id == id }
-        if (index < 0) return Result.failure(NoSuchElementException("Không tìm thấy đặt phòng"))
+        if (index < 0) return Result.failure(NoSuchElementException("Không tìm thấy đơn đặt phòng"))
         if (bookings[index].status != BookingStatus.CONFIRMED) return Result.failure(InvalidBookingStateException())
         val cancelled = bookings[index].copy(status = BookingStatus.CANCELLED)
         bookings[index] = cancelled

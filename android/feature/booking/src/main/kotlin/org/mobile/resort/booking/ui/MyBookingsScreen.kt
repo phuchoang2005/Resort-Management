@@ -46,11 +46,11 @@ fun MyBookingsScreen(
         modifier.fillMaxSize().safeDrawingPadding().padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text("Đặt phòng của tôi", style = MaterialTheme.typography.headlineSmall)
+        Text("Phòng đã đặt", style = MaterialTheme.typography.headlineSmall)
         Box(Modifier.weight(1f).fillMaxWidth()) {
             when (val bookings = state.bookings) {
                 Loading -> LoadingView()
-                Empty -> EmptyView("Bạn chưa có đặt phòng nào")
+                Empty -> EmptyView("Bạn chưa đặt phòng nào")
                 is Error -> ErrorView(bookings, onRetry = onRetry)
                 is Content -> LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(bookings.data, key = { it.id }) { BookingCard(it, onClick = { onOpenBooking(it.id) }) }
