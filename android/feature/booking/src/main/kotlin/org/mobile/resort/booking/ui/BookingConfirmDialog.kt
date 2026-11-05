@@ -44,7 +44,7 @@ internal fun BookingConfirmDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss, enabled = !isSubmitting) { Text("Hủy") }
+            TextButton(onClick = onDismiss, enabled = !isSubmitting) { Text("Quay lại") }
         },
     )
 }
