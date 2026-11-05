@@ -115,7 +115,7 @@ class FakeBookingRepository(private val latencyMs: Long = 500) : BookingReposito
     override suspend fun getInvoice(bookingId: String): Result<Invoice> {
         delay(latencyMs)
         val booking = bookings.firstOrNull { it.id == bookingId }
-            ?: return Result.failure(NoSuchElementException("Không tìm thấy đặt phòng"))
+            ?: return Result.failure(NoSuchElementException("Không tìm thấy đơn đặt phòng"))
         if (booking.status == BookingStatus.CONFIRMED || booking.status == BookingStatus.CANCELLED) {
             return Result.failure(InvoiceNotReadyException())
         }
