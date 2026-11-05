@@ -2,10 +2,14 @@ package org.mobile.resort.booking.data.fake
 
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
+import java.util.UUID
 import kotlinx.coroutines.delay
 import org.mobile.resort.booking.data.BookingRepository
+import org.mobile.resort.booking.data.RoomUnavailableException
 import org.mobile.resort.booking.model.AvailableRoom
+import org.mobile.resort.booking.model.BookingSummary
 import org.mobile.resort.booking.model.RoomType
+import org.mobile.resort.core.model.BookingStatus
 
 class FakeBookingRepository(private val latencyMs: Long = 500) : BookingRepository {
     private val standard = RoomType("rt-standard", "Standard", 2)
@@ -19,6 +23,8 @@ class FakeBookingRepository(private val latencyMs: Long = 500) : BookingReposito
         FakeRoom("r-202", "202", deluxe, 900_000),
         FakeRoom("r-301", "301", family, 1_500_000),
     )
+    private val takenRoomIds = setOf("r-202")
+    private var nextCode = 2
 
     override suspend fun searchAvailable(
         checkIn: LocalDate,
@@ -31,6 +37,35 @@ class FakeBookingRepository(private val latencyMs: Long = 500) : BookingReposito
             .filter { it.type.capacity >= guests }
             .map { AvailableRoom(it.id, it.number, it.type, it.price, it.price * nights, checkIn, checkOut) }
         return Result.success(available)
+    }
+
+    override suspend fun createBooking(
+        roomId: String,
+        checkIn: LocalDate,
+        checkOut: LocalDate,
+        guests: Int,
+    ): Result<BookingSummary> {
+        delay(latencyMs)
+        val room = rooms.firstOrNull { it.id == roomId }
+        if (room == null || roomId in takenRoomIds) return Result.failure(RoomUnavailableException())
+        val nights = ChronoUnit.DAYS.between(checkIn, checkOut)
+        val booking = BookingSummary(
+            id = UUID.randomUUID().toString(),
+            code = "BK-%04d".format(nextCode++),
+            guestId = GUEST_ID,
+            roomId = room.id,
+            checkIn = checkIn,
+            checkOut = checkOut,
+            guests = guests,
+            status = BookingStatus.CONFIRMED,
+            nightlyPriceSnapshotVnd = room.price,
+            totalAmountVnd = room.price * nights,
+        )
+        return Result.success(booking)
+    }
+
+    private companion object {
+        const val GUEST_ID = "11111111-1111-4111-8111-111111111111"
     }
 
     private class FakeRoom(val id: String, val number: String, val type: RoomType, val price: Long)

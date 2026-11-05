@@ -28,6 +28,10 @@ private fun SearchRoomsDateErrorPreview() {
             onCheckOutChange = {},
             onGuestsChange = {},
             onSearch = {},
+            onRoomSelected = {},
+            onBook = {},
+            onBookingDismissed = {},
+            onBookingShown = {},
         )
     }
 }
@@ -47,6 +51,10 @@ private fun SearchRoomsEmptyPreview() {
             onCheckOutChange = {},
             onGuestsChange = {},
             onSearch = {},
+            onRoomSelected = {},
+            onBook = {},
+            onBookingDismissed = {},
+            onBookingShown = {},
         )
     }
 }
