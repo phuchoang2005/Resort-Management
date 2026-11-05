@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -40,6 +41,7 @@ fun BookingDetailScreen(
     onCancelClick: () -> Unit,
     onCancelConfirm: () -> Unit,
     onCancelDismissed: () -> Unit,
+    onOpenInvoice: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -52,7 +54,7 @@ fun BookingDetailScreen(
                 Loading -> LoadingView()
                 Empty -> EmptyView("Không tìm thấy đặt phòng")
                 is Error -> ErrorView(booking, onRetry = onRetry)
-                is Content -> BookingDetailContent(booking.data, onCancelClick)
+                is Content -> BookingDetailContent(booking.data, onCancelClick, onOpenInvoice)
             }
         }
     }
@@ -63,7 +65,11 @@ fun BookingDetailScreen(
 }
 
 @Composable
-private fun BookingDetailContent(booking: BookingSummary, onCancelClick: () -> Unit) {
+private fun BookingDetailContent(
+    booking: BookingSummary,
+    onCancelClick: () -> Unit,
+    onOpenInvoice: (String) -> Unit,
+) {
     val nights = ChronoUnit.DAYS.between(booking.checkIn, booking.checkOut)
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -82,6 +88,9 @@ private fun BookingDetailContent(booking: BookingSummary, onCancelClick: () -> U
                 colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
                 modifier = Modifier.fillMaxWidth(),
             ) { Text("Hủy đặt phòng") }
+        }
+        if (booking.status == BookingStatus.CHECKED_IN || booking.status == BookingStatus.CHECKED_OUT) {
+            Button(onClick = { onOpenInvoice(booking.id) }, modifier = Modifier.fillMaxWidth()) { Text("Xem hóa đơn") }
         }
     }
 }
@@ -138,7 +147,16 @@ private val previewBooking = BookingSummary(
 @Composable
 private fun PreviewDetail(state: BookingDetailUiState) {
     MaterialTheme {
-        Surface { BookingDetailScreen(state, onRetry = {}, onCancelClick = {}, onCancelConfirm = {}, onCancelDismissed = {}) }
+        Surface {
+            BookingDetailScreen(
+                state,
+                onRetry = {},
+                onCancelClick = {},
+                onCancelConfirm = {},
+                onCancelDismissed = {},
+                onOpenInvoice = {},
+            )
+        }
     }
 }
 
@@ -158,4 +176,10 @@ private fun BookingDetailCancelConfirmPreview() {
 @Composable
 private fun BookingDetailCancelledPreview() {
     PreviewDetail(BookingDetailUiState(Content(previewBooking.copy(status = BookingStatus.CANCELLED))))
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun BookingDetailCheckedInPreview() {
+    PreviewDetail(BookingDetailUiState(Content(previewBooking.copy(status = BookingStatus.CHECKED_IN))))
 }
