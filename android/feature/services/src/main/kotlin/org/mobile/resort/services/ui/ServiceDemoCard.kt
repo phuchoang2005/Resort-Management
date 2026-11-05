@@ -1,3 +1,4 @@
+
 package org.mobile.resort.services.ui
 
 import androidx.compose.foundation.layout.Arrangement
@@ -17,8 +18,8 @@ import java.util.Locale
 import org.mobile.resort.services.data.ServiceDemoModel
 
 @Composable
-fun ServiceDemoCard(service: ServiceDemoModel) {
-    Card(Modifier.fillMaxWidth()) {
+fun ServiceDemoCard(service: ServiceDemoModel, onClick: () -> Unit = {}) {
+    Card(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(service.name, style = MaterialTheme.typography.titleLarge)
             Text(service.description, style = MaterialTheme.typography.bodyMedium)
@@ -26,7 +27,7 @@ fun ServiceDemoCard(service: ServiceDemoModel) {
                 verticalAlignment = Alignment.CenterVertically) {
                 Text(formatVnd(service.priceVnd), style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.primary)
-                Text("Đang phục vụ", style = MaterialTheme.typography.labelMedium)
+                Text("Xem khung giờ", style = MaterialTheme.typography.labelMedium)
             }
         }
     }
