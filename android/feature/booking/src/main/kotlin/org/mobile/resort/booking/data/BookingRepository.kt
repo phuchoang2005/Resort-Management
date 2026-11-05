@@ -18,4 +18,4 @@ interface BookingRepository {
 
 class RoomUnavailableException : Exception("Phòng không còn trống trong khoảng ngày đã chọn")
 
-class InvalidBookingStateException : Exception("Đặt phòng này không thể hủy")
+class InvalidBookingStateException : Exception("Đơn này không thể hủy")

@@ -46,11 +46,11 @@ fun BookingDetailScreen(
         modifier.fillMaxSize().safeDrawingPadding().padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text("Chi tiết đặt phòng", style = MaterialTheme.typography.headlineSmall)
+        Text("Chi tiết đơn đặt phòng", style = MaterialTheme.typography.headlineSmall)
         Box(Modifier.weight(1f).fillMaxWidth()) {
             when (val booking = state.booking) {
                 Loading -> LoadingView()
-                Empty -> EmptyView("Không tìm thấy đặt phòng")
+                Empty -> EmptyView("Không tìm thấy đơn đặt phòng")
                 is Error -> ErrorView(booking, onRetry = onRetry)
                 is Content -> BookingDetailContent(booking.data, onCancelClick)
             }
@@ -107,7 +107,7 @@ private fun CancelBookingDialog(
         title = { Text("Hủy đặt phòng?") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text("Đặt phòng ${booking.code} (${formatDate(booking.checkIn)} – ${formatDate(booking.checkOut)}) sẽ bị hủy.")
+                Text("Đơn ${booking.code} (${formatDate(booking.checkIn)} – ${formatDate(booking.checkOut)}) sẽ bị hủy.")
                 error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             }
         },
@@ -117,7 +117,7 @@ private fun CancelBookingDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss, enabled = !isCancelling) { Text("Không") }
+            TextButton(onClick = onDismiss, enabled = !isCancelling) { Text("Giữ lại") }
         },
     )
 }
