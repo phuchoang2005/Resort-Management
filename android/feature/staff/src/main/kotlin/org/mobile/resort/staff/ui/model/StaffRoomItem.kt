@@ -17,3 +17,12 @@ val dummyStaffRoom = StaffRoomItem(
     capacity = 2,
     status = RoomStatus.AVAILABLE
 )
+
+val dummyStaffRoomsList = listOf(
+    StaffRoomItem("r-101", "101", "Deluxe Ocean View", 2, RoomStatus.AVAILABLE),
+    StaffRoomItem("r-102", "102", "Deluxe Ocean View", 2, RoomStatus.OCCUPIED),
+    StaffRoomItem("r-201", "201", "Family Suite", 4, RoomStatus.DIRTY),
+    StaffRoomItem("r-202", "202", "Family Suite", 4, RoomStatus.MAINTENANCE),
+    StaffRoomItem("r-301", "301", "Presidential Villa", 6, RoomStatus.AVAILABLE),
+    StaffRoomItem("r-302", "302", "Presidential Villa", 6, RoomStatus.DIRTY)
+)
