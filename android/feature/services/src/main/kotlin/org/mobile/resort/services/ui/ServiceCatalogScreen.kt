@@ -1,4 +1,3 @@
-
 package org.mobile.resort.services.ui
 
 import androidx.compose.material3.MaterialTheme
@@ -9,16 +8,15 @@ import org.mobile.resort.services.data.ServiceDemoData
 
 @Composable
 fun ServiceCatalogScreen(
-    state: ServiceCatalogUiState,
-    onRetry: () -> Unit,
+    state: ServiceCatalogUiState, onRetry: () -> Unit,
     onServiceSelected: (String) -> Unit = {},
     onDateSelected: (LocalDate) -> Unit = {},
-    onSlotSelected: (String) -> Unit = {},
-    onRetrySlots: () -> Unit = {},
+    onSlotSelected: (String) -> Unit = {}, onRetrySlots: () -> Unit = {},
+    onCreateBooking: (String) -> Unit = {}, onOpenHistory: () -> Unit = {},
 ) {
     ServiceCatalogScreenContent(
-        state, onRetry, onServiceSelected,
-        onDateSelected, onSlotSelected, onRetrySlots,
+        state, onRetry, onServiceSelected, onDateSelected, onSlotSelected,
+        onRetrySlots, onCreateBooking, onOpenHistory,
     )
 }
 
@@ -27,10 +25,7 @@ fun ServiceCatalogScreen(
 fun ServiceCatalogScreenPreview() {
     MaterialTheme {
         ServiceCatalogScreen(
-            state = ServiceCatalogUiState(
-                services = ServiceDemoData.services.filter { it.active },
-            ),
-            onRetry = {},
+            ServiceCatalogUiState(services = ServiceDemoData.services.filter { it.active }), {},
         )
     }
 }
