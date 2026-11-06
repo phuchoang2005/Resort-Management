@@ -8,6 +8,8 @@ interface BookingRepository {
     suspend fun searchAvailable(checkIn: LocalDate, checkOut: LocalDate, guests: Int): Result<List<AvailableRoom>>
 
     suspend fun createBooking(roomId: String, checkIn: LocalDate, checkOut: LocalDate, guests: Int): Result<BookingSummary>
+
+    suspend fun getMyBookings(): Result<List<BookingSummary>>
 }
 
 class RoomUnavailableException : Exception("Phòng không còn trống trong khoảng ngày đã chọn")

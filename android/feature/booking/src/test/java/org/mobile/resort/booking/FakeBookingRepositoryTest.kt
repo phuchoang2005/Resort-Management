@@ -48,4 +48,18 @@ class FakeBookingRepositoryTest {
         val result = repository.createBooking("r-202", checkIn, checkOut, 2)
         assertTrue(result.exceptionOrNull() is RoomUnavailableException)
     }
+
+    @Test
+    fun myBookingsStartWithSharedSample() = runTest {
+        val bookings = repository.getMyBookings().getOrThrow()
+        assertEquals(listOf("BK-0001"), bookings.map { it.code })
+        assertEquals(BookingStatus.CHECKED_IN, bookings.single().status)
+    }
+
+    @Test
+    fun newBookingShowsFirstInMyBookings() = runTest {
+        repository.createBooking("r-101", checkIn, checkOut, 1).getOrThrow()
+        val bookings = repository.getMyBookings().getOrThrow()
+        assertEquals(listOf("BK-0002", "BK-0001"), bookings.map { it.code })
+    }
 }
