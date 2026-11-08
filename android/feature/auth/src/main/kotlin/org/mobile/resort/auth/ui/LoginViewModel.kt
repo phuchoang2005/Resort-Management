@@ -20,6 +20,16 @@ class LoginViewModel(
 
     fun onPasswordChange(value: String) = _state.update { it.copy(password = value, passwordError = null, error = null) }
 
+    fun useDemoAccount(email: String) = _state.update {
+        it.copy(
+            email = email,
+            password = DEMO_PASSWORD,
+            emailError = null,
+            passwordError = null,
+            error = null,
+        )
+    }
+
     fun login() {
         val s = _state.value
         if (s.isLoading) return
@@ -38,5 +48,9 @@ class LoginViewModel(
                 }
                 .onFailure { e -> _state.update { it.copy(isLoading = false, error = e.message) } }
         }
+    }
+
+    private companion object {
+        const val DEMO_PASSWORD = "resort-demo"
     }
 }

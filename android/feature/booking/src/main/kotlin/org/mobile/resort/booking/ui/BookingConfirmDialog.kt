@@ -50,7 +50,11 @@ internal fun BookingConfirmDialog(
 }
 
 @Composable
-internal fun BookingSuccessDialog(booking: BookingSummary, onDismiss: () -> Unit) {
+internal fun BookingSuccessDialog(
+    booking: BookingSummary,
+    onDismiss: () -> Unit,
+    onOpenBookings: () -> Unit = {},
+) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("Đặt phòng thành công") },
@@ -62,8 +66,9 @@ internal fun BookingSuccessDialog(booking: BookingSummary, onDismiss: () -> Unit
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) { Text("Đóng") }
+            TextButton(onClick = onOpenBookings) { Text("Phòng đã đặt") }
         },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Đóng") } },
     )
 }
 

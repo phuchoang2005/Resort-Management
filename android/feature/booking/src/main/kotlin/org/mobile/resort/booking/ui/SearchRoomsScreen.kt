@@ -55,6 +55,7 @@ fun SearchRoomsScreen(
     onBook: () -> Unit,
     onBookingDismissed: () -> Unit,
     onBookingShown: () -> Unit,
+    onOpenBookings: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -94,7 +95,13 @@ fun SearchRoomsScreen(
             onDismiss = onBookingDismissed,
         )
     }
-    state.createdBooking?.let { BookingSuccessDialog(it, onDismiss = onBookingShown) }
+    state.createdBooking?.let {
+        BookingSuccessDialog(
+            booking = it,
+            onDismiss = onBookingShown,
+            onOpenBookings = onOpenBookings,
+        )
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

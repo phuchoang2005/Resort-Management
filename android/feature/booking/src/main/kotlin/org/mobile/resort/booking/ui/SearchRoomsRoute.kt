@@ -6,7 +6,11 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 @Composable
-fun SearchRoomsRoute(viewModel: SearchRoomsViewModel, modifier: Modifier = Modifier) {
+fun SearchRoomsRoute(
+    viewModel: SearchRoomsViewModel,
+    onOpenBookings: () -> Unit = {},
+    modifier: Modifier = Modifier,
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     SearchRoomsScreen(
         state = state,
@@ -18,6 +22,10 @@ fun SearchRoomsRoute(viewModel: SearchRoomsViewModel, modifier: Modifier = Modif
         onBook = viewModel::book,
         onBookingDismissed = viewModel::onBookingDismissed,
         onBookingShown = viewModel::onBookingShown,
+        onOpenBookings = {
+            viewModel.onBookingShown()
+            onOpenBookings()
+        },
         modifier = modifier,
     )
 }

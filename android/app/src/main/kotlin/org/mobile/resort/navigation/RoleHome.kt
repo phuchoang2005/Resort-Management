@@ -17,8 +17,7 @@ fun RoleHome(
     title: String,
     fullName: String,
     onLogout: () -> Unit,
-    primaryActionLabel: String? = null,
-    onPrimaryAction: (() -> Unit)? = null,
+    actions: List<RoleHomeAction> = emptyList(),
 ) {
     Column(
         Modifier.fillMaxSize(),
@@ -27,9 +26,11 @@ fun RoleHome(
     ) {
         Text(title, style = MaterialTheme.typography.headlineMedium)
         Text(fullName)
-        if (primaryActionLabel != null && onPrimaryAction != null) {
-            Button(onClick = onPrimaryAction) { Text(primaryActionLabel) }
+        actions.forEach { action ->
+            Button(onClick = action.onClick) { Text(action.label) }
         }
         Button(onClick = onLogout) { Text("Đăng xuất") }
     }
 }
+
+data class RoleHomeAction(val label: String, val onClick: () -> Unit)

@@ -24,6 +24,7 @@ fun LoginScreen(
     onEmailChange: (String) -> Unit,
     onPasswordChange: (String) -> Unit,
     onLogin: () -> Unit,
+    onUseDemoAccount: (String) -> Unit,
 ) {
     Column(
         Modifier.fillMaxSize().padding(24.dp),
@@ -52,8 +53,25 @@ fun LoginScreen(
             modifier = Modifier.fillMaxWidth(),
         )
         state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+        Text("Tài khoản demo", style = MaterialTheme.typography.titleSmall)
+        DemoAccounts(onUseDemoAccount)
         Button(onClick = onLogin, enabled = !state.isLoading, modifier = Modifier.fillMaxWidth()) {
             if (state.isLoading) CircularProgressIndicator(Modifier.padding(2.dp)) else Text("Đăng nhập")
+        }
+    }
+}
+
+@Composable
+private fun DemoAccounts(onUseDemoAccount: (String) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        listOf(
+            "Khách" to "guest@resort.test",
+            "Nhân viên" to "staff@resort.test",
+            "Quản trị" to "admin@resort.test",
+        ).forEach { (label, email) ->
+            Button(onClick = { onUseDemoAccount(email) }, modifier = Modifier.fillMaxWidth()) {
+                Text(label)
+            }
         }
     }
 }
