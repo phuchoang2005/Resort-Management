@@ -1,0 +1,38 @@
+@startuml
+!include ../_theme.puml
+title AD13 — Khám phá địa điểm và mở ứng dụng bản đồ
+|Khách|
+start
+:Mở Khám phá > Địa điểm;
+|Ứng dụng Android|
+:GET /resort/places;
+|NestJS|
+:Trả địa điểm đang hiển thị cùng giờ, địa chỉ và tọa độ;
+|Ứng dụng Android|
+:Hiện danh sách/chi tiết;
+|Khách|
+:Chọn địa điểm;
+if (Bấm Mở bản đồ?) then (Không)
+  |Ứng dụng Android|
+  :Giữ thông tin trong app;
+  stop
+endif
+|Ứng dụng Android|
+if (Có tọa độ?) then (Không)
+  :Hiện địa chỉ/hướng dẫn, cho sao chép;
+  stop
+endif
+:Tạo ACTION_VIEW geo: từ tọa độ;
+if (Có app xử lý Intent?) then (Không)
+  :Bắt ActivityNotFoundException;
+  :Hiện địa chỉ/hướng dẫn, cho sao chép;
+  stop
+endif
+|Ứng dụng bản đồ|
+:Hiện vị trí công khai;
+|Khách|
+:Quay lại resort app;
+|Ứng dụng Android|
+:Khôi phục chi tiết/vị trí cuộn;
+stop
+@enduml
