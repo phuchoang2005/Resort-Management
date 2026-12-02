@@ -9,7 +9,6 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.mobile.resort.staff.data.StaffRepository
 
-/** ViewModel điều phối nghiệp vụ nhận phòng cho một booking cụ thể. */
 class CheckInViewModel(
     private val bookingId: String,
     private val repository: StaffRepository
