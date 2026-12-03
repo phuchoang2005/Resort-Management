@@ -1,6 +1,6 @@
-# Resort API — S2-03 handoff
+# Resort API — S2-06 handoff
 
-NestJS and PostgreSQL share one API for Android and Waku. This stage adds Guest registration, three-role login, `/auth/me`, and reusable role and booking ownership checks. Booking and Admin CRUD follow in S2-07 and S2-06.
+NestJS and PostgreSQL share one API for Android and Waku. It exposes Guest registration, three-role login, `/auth/me`, public room type and service catalogs, and Admin room type/room CRUD.
 
 ## Run from a clean database
 
@@ -24,6 +24,8 @@ The API listens on `http://localhost:3000`. Check `GET /api/v1/health` for `{ "s
 Login at `POST /api/v1/auth/login` with `email` and `password`, then send `Authorization: Bearer <accessToken>` to `GET /api/v1/auth/me`. Tokens expire after 15 minutes. `POST /api/v1/auth/register` creates Guest accounts only. Missing, invalid, or expired tokens return `401 UNAUTHENTICATED`; a valid account with the wrong role returns `403 FORBIDDEN`.
 
 TV1 can use the login token with Ktor now. Protect future Admin endpoints with `@UseGuards(AuthGuard)` and `@Roles(Role.ADMIN)`. TV2 should call `assertBookingAccess(request.user, booking.guestId)` after loading a booking; the live cross-Guest integration check awaits S2-07.
+
+Public reads: `GET /api/v1/room-types` and `GET /api/v1/services`. Admin-only `GET`/`POST`/`PATCH /{id}`: `/api/v1/admin/room-types` and `/api/v1/admin/rooms`. Admin status changes allow `AVAILABLE` to `MAINTENANCE` and back; occupied or dirty rooms cannot enter maintenance. Waku uses port 3001; change `ADMIN_WEB_ORIGIN` if its origin differs.
 
 ## Contract handoff
 

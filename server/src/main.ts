@@ -7,6 +7,7 @@ import { loadEnvFile } from 'node:process';
 async function bootstrap() {
   loadEnvFile('.env');
   const app = await NestFactory.create(AppModule);
+  app.enableCors({ origin: process.env.ADMIN_WEB_ORIGIN ?? 'http://localhost:3001' });
   app.setGlobalPrefix('api/v1');
   const config = new DocumentBuilder().setTitle('Resort API').setVersion('1').addBearerAuth().build();
   const document = SwaggerModule.createDocument(app, config, { extraModels: [RoomTypeDto, RoomDto, ServiceDto, ServiceSlotDto] });
