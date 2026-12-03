@@ -1,6 +1,6 @@
-# Resort API — S2-02 handoff
+# Resort API — S2-03 handoff
 
-NestJS and PostgreSQL share one API for Android and Waku. This stage contains the database foundation and health/OpenAPI endpoints. Login, booking, and Admin CRUD follow in S2-03, S2-07, and S2-06.
+NestJS and PostgreSQL share one API for Android and Waku. This stage adds Guest registration, three-role login, `/auth/me`, and reusable role and booking ownership checks. Booking and Admin CRUD follow in S2-07 and S2-06.
 
 ## Run from a clean database
 
@@ -8,6 +8,7 @@ Requires Node 24, npm, and Docker Compose. From `server/`:
 
 ```bash
 cp .env.example .env
+# Replace JWT_SECRET with at least 32 random bytes in .env.
 docker compose up -d db
 npm ci
 npx prisma generate
@@ -18,7 +19,11 @@ npm run start:dev
 
 The API listens on `http://localhost:3000`. Check `GET /api/v1/health` for `{ "status": "ok" }`. Open Swagger at `/api/docs`; machine-readable JSON is at `/api/docs-json`. Health returns 503 if PostgreSQL is unavailable. To reset the demo database, run `docker compose down -v`, then repeat the startup steps. This deletes local demo data.
 
-`npm run db:seed` can run repeatedly without duplicate records. It creates one Admin, one Staff, two Guests, one room type, two rooms, one service, and one service slot. The account emails are `chi.admin@resort.demo`, `binh.staff@resort.demo`, `an.guest@resort.demo`, and `mai.guest@resort.demo`. Their local demo password is `DemoPass123!`. The seed stores a bcrypt hash; use different credentials before any public deployment. Auth endpoints are not yet implemented.
+`npm run db:seed` can run repeatedly without duplicate records. It creates one Admin, one Staff, two Guests, one room type, two rooms, one service, and one service slot. The account emails are `chi.admin@resort.demo`, `binh.staff@resort.demo`, `an.guest@resort.demo`, and `mai.guest@resort.demo`. Their local demo password is `DemoPass123!`. The seed stores a bcrypt hash; use different credentials before any public deployment.
+
+Login at `POST /api/v1/auth/login` with `email` and `password`, then send `Authorization: Bearer <accessToken>` to `GET /api/v1/auth/me`. Tokens expire after 15 minutes. `POST /api/v1/auth/register` creates Guest accounts only. Missing, invalid, or expired tokens return `401 UNAUTHENTICATED`; a valid account with the wrong role returns `403 FORBIDDEN`.
+
+TV1 can use the login token with Ktor now. Protect future Admin endpoints with `@UseGuards(AuthGuard)` and `@Roles(Role.ADMIN)`. TV2 should call `assertBookingAccess(request.user, booking.guestId)` after loading a booking; the live cross-Guest integration check awaits S2-07.
 
 ## Contract handoff
 
