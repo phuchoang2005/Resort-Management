@@ -1,20 +1,20 @@
 # Resort Admin WebUI
 
-Sprint 1 Waku demonstration UI. It intentionally uses an in-memory `AdminApi` seeded from the shared `fixtures/api/v1/demo-read-models.json` read model; it does not call NestJS or a database.
+S2-06 connects room types and rooms to NestJS/PostgreSQL. Services, slots, and staff remain fixture previews for S4-06.
 
 ## Run
 
 ```sh
-npm install
-npm run dev
+npm ci
+npm run dev -- --port 3001
 ```
 
 Use the demo Admin account:
 
 ```text
-admin@resort.demo / demo123
+chi.admin@resort.demo / DemoPass123!
 ```
 
-Open each of the five sidebar groups, add or edit a record, and confirm that it appears in the current tab. Reloading or signing out resets the fake store and asks for the sample login again.
+Start and seed the API using `../server/README.md` first. The browser uses `http://localhost:3000/api/v1` unless `VITE_API_BASE_URL` is set. Set `ADMIN_WEB_ORIGIN` in the server environment if Waku runs at a different origin. The token stays in memory, so reload requires login again. Change a room type price, reload, and log in again to confirm persistence.
 
-`npm run build` validates the shared fixtures, type-checks, then creates the Waku production output. In Sprint 2, replace `createFakeAdminApi` with an HTTP implementation for `/api/v1/admin/*`; retain the `AdminApi` interface and the form components.
+`npm run build` validates shared fixtures, type-checks, and creates the Waku production output.

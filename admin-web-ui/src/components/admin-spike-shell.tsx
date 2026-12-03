@@ -8,7 +8,7 @@ import type { ColumnsType } from 'antd/es/table';
 import { useEffect, useMemo, useState } from 'react';
 
 import {
-  adminResources, createFakeAdminApi, emptyDraft, recordDraft, resourceLabels,
+  adminResources, createLiveAdminApi, loginAdmin, emptyDraft, recordDraft, resourceLabels,
   type AdminApi, type AdminCatalog, type AdminDraft, type AdminRecordMap, type AdminResource,
 } from '../lib/admin-api';
 import type { Room, RoomType, Service, ServiceSlot, StaffAccount } from '../lib/api-contract';
@@ -17,8 +17,8 @@ type EditState = { resource: AdminResource; record?: { id: string } };
 const blankCatalog: AdminCatalog = { roomTypes: [], rooms: [], services: [], serviceSlots: [], staff: [] };
 
 export function AdminSpikeShell() {
-  const api = useMemo(createFakeAdminApi, []);
-  const [authenticated, setAuthenticated] = useState(false);
+  const [token, setToken] = useState<string>();
+  const api = useMemo(() => token ? createLiveAdminApi(token) : undefined, [token]);
   const [resource, setResource] = useState<AdminResource>('roomTypes');
   const [catalog, setCatalog] = useState<AdminCatalog>(blankCatalog);
   const [loading, setLoading] = useState(false);
@@ -29,20 +29,23 @@ export function AdminSpikeShell() {
     setLoading(true);
     setError(undefined);
     try {
+      if (!api) return;
       const entries = await Promise.all(adminResources.map(async (key) => [key, await api.list(key)] as const));
       setCatalog(Object.fromEntries(entries) as AdminCatalog);
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : 'Không tải được dữ liệu mô phỏng.');
+      const msg = reason instanceof Error ? reason.message : 'Không tải được dữ liệu.';
+      if (msg.startsWith('UNAUTHENTICATED:')) setToken(undefined);
+      setError(msg);
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    if (authenticated) void reload();
-  }, [authenticated]);
+    if (token) void reload();
+  }, [token]);
 
-  if (!authenticated) return <DemoLogin onSuccess={() => setAuthenticated(true)} />;
+  if (!token || !api) return <DemoLogin onSuccess={setToken} />;
 
   return (
     <ConfigProvider theme={{ token: { colorPrimary: '#0f766e', borderRadius: 8 } }}>
@@ -51,13 +54,13 @@ export function AdminSpikeShell() {
           <div className="admin-brand">
             <Typography.Text type="secondary">RESORT MANAGEMENT</Typography.Text>
             <Typography.Title level={4} style={{ margin: '4px 0 8px' }}>Quản trị Waku</Typography.Title>
-            <Tag color="cyan">Dữ liệu mô phỏng · Sprint 1</Tag>
+            <Tag color="cyan">Phòng thật · Sprint 2</Tag>
           </div>
           <Menu selectedKeys={[resource]} onClick={({ key }) => setResource(key as AdminResource)} items={adminResources.map((key) => ({ key, label: resourceLabels[key] }))} />
-          <div className="admin-side-footer"><Button type="link" onClick={() => setAuthenticated(false)}>Đăng xuất</Button></div>
+          <div className="admin-side-footer"><Button type="link" onClick={() => setToken(undefined)}>Đăng xuất</Button></div>
         </Layout.Sider>
         <Layout.Content className="admin-content">
-          <Alert type="info" showIcon message="Dữ liệu chỉ tồn tại trong tab này" description="Waku dùng fake AdminApi với fixture chung. Tải lại trang hoặc đăng xuất sẽ yêu cầu đăng nhập lại và khởi tạo dữ liệu lại." />
+          <Alert type="info" showIcon message={resource === 'roomTypes' || resource === 'rooms' ? 'Dữ liệu từ PostgreSQL' : 'Bản xem trước từ fixture'} description={resource === 'roomTypes' || resource === 'rooms' ? 'Thay đổi được lưu qua NestJS. Tải lại trang và đăng nhập lại để kiểm tra.' : 'Dịch vụ, khung dịch vụ và nhân viên chưa nối API trong S2-06.'} />
           <CatalogPage resource={resource} catalog={catalog} loading={loading} error={error} onRetry={reload} onCreate={() => setEditing({ resource })} onEdit={(record) => setEditing({ resource, record })} />
         </Layout.Content>
       </Layout>
@@ -66,27 +69,27 @@ export function AdminSpikeShell() {
   );
 }
 
-function DemoLogin({ onSuccess }: { onSuccess: () => void }) {
-  const [email, setEmail] = useState('admin@resort.demo');
-  const [password, setPassword] = useState('demo123');
+function DemoLogin({ onSuccess }: { onSuccess: (token: string) => void }) {
+  const [email, setEmail] = useState('chi.admin@resort.demo');
+  const [password, setPassword] = useState('DemoPass123!');
   const [error, setError] = useState<string>();
-  const login = () => {
-    if (email === 'admin@resort.demo' && password === 'demo123') onSuccess();
-    else setError('Dùng admin@resort.demo và demo123 cho tài khoản Admin mẫu.');
+  const login = async () => {
+    try { setError(undefined); onSuccess(await loginAdmin(email, password)); }
+    catch (reason) { setError(reason instanceof Error ? reason.message : 'Không đăng nhập được.'); }
   };
   return (
     <ConfigProvider theme={{ token: { colorPrimary: '#0f766e', borderRadius: 8 } }}>
       <main className="login-page"><Card className="login-card">
         <Typography.Text type="secondary">RESORT MANAGEMENT</Typography.Text>
         <Typography.Title level={2}>Đăng nhập quản trị</Typography.Title>
-        <Typography.Paragraph type="secondary">Chỉ dùng để demo WebUI. Không có token được lưu sau khi tải lại trang.</Typography.Paragraph>
+        <Typography.Paragraph type="secondary">Đăng nhập qua NestJS. Tải lại trang cần đăng nhập lại.</Typography.Paragraph>
         {error && <Alert type="error" showIcon message={error} style={{ marginBottom: 16 }} />}
         <Form layout="vertical" onFinish={login}>
           <Form.Item label="Email"><Input value={email} onChange={(event) => setEmail(event.target.value)} /></Form.Item>
           <Form.Item label="Mật khẩu"><Input.Password value={password} onChange={(event) => setPassword(event.target.value)} /></Form.Item>
           <Button type="primary" htmlType="submit" block>Vào trang quản trị</Button>
         </Form>
-        <Typography.Paragraph type="secondary" className="demo-credential">Mẫu: admin@resort.demo / demo123</Typography.Paragraph>
+        <Typography.Paragraph type="secondary" className="demo-credential">Mẫu: chi.admin@resort.demo / DemoPass123!</Typography.Paragraph>
       </Card></main>
     </ConfigProvider>
   );
@@ -99,7 +102,7 @@ function CatalogPage({ resource, catalog, loading, error, onRetry, onCreate, onE
   const items = catalog[resource];
   return (
     <section className="catalog-page">
-      <Space direction="vertical" size={4} className="catalog-heading"><Typography.Title level={1}>{resourceLabels[resource]}</Typography.Title><Typography.Text type="secondary">Danh sách và form mẫu; lưu thay đổi vào fake store của WebUI.</Typography.Text></Space>
+      <Space direction="vertical" size={4} className="catalog-heading"><Typography.Title level={1}>{resourceLabels[resource]}</Typography.Title><Typography.Text type="secondary">{resource === 'roomTypes' || resource === 'rooms' ? 'Danh sách từ server; lưu thay đổi vào PostgreSQL.' : 'Bản xem trước dùng dữ liệu fixture.'}</Typography.Text></Space>
       <Space wrap className="catalog-actions"><Button onClick={() => void onRetry()}>Tải lại</Button><Button type="primary" onClick={onCreate}>Thêm {resourceLabels[resource].toLowerCase()}</Button></Space>
       <Divider />
       {error ? <Result status="error" title="Không thể tải dữ liệu" subTitle={error} extra={<Button type="primary" onClick={() => void onRetry()}>Thử lại</Button>} /> : loading ? <div className="loading-state"><Spin size="large" /></div> : items.length === 0 ? <Empty description="Chưa có dữ liệu mô phỏng" /> : <Table rowKey="id" pagination={{ pageSize: 8 }} columns={columnsFor(resource, catalog, onEdit)} dataSource={items} scroll={{ x: 720 }} />}
@@ -124,7 +127,7 @@ function RecordModal({ api, editState, catalog, onClose, onSaved }: {
       const values = await form.validateFields();
       setSaving(true); setSaveError(undefined);
       await api.save(resource, values, record?.id);
-      message.success('Đã lưu vào fake store của WebUI.');
+      message.success(resource === 'roomTypes' || resource === 'rooms' ? 'Đã lưu vào PostgreSQL.' : 'Đã lưu bản xem trước.');
       await onSaved();
     } catch (reason) {
       if (reason instanceof Error) setSaveError(reason.message);
@@ -139,7 +142,7 @@ function RecordModal({ api, editState, catalog, onClose, onSaved }: {
 function Fields({ resource, catalog }: { resource: AdminResource; catalog: AdminCatalog }) {
   const active = <Form.Item name="active" label="Đang hoạt động" valuePropName="checked"><Switch /></Form.Item>;
   switch (resource) {
-    case 'roomTypes': return <><TextField name="name" label="Tên loại phòng" /> <TextField name="description" label="Mô tả" optional /> <NumberField name="capacity" label="Sức chứa" min={1} /> <NumberField name="nightlyPriceVnd" label="Giá/đêm (VND)" min={0} /> {active}</>;
+    case 'roomTypes': return <><TextField name="name" label="Tên loại phòng" /> <TextField name="description" label="Mô tả" optional /> <NumberField name="capacity" label="Sức chứa" min={1} /> <NumberField name="nightlyPriceVnd" label="Giá/đêm (VND)" min={1} /> {active}</>;
     case 'rooms': return <><TextField name="number" label="Số phòng" /> <SelectField name="roomTypeId" label="Loại phòng" options={catalog.roomTypes.map((item) => ({ value: item.id, label: item.name }))} /> <SelectField name="status" label="Trạng thái" options={['AVAILABLE', 'OCCUPIED', 'DIRTY', 'MAINTENANCE'].map((value) => ({ value, label: value }))} /> {active}</>;
     case 'services': return <><TextField name="name" label="Tên dịch vụ" /> <TextField name="description" label="Mô tả" optional /> <NumberField name="priceVnd" label="Giá (VND)" min={0} /> {active}</>;
     case 'serviceSlots': return <><SelectField name="serviceId" label="Dịch vụ" options={catalog.services.map((item) => ({ value: item.id, label: item.name }))} /> <Form.Item name="startsAt" label="Bắt đầu" rules={[{ required: true, message: 'Vui lòng chọn thời điểm.' }]}><Input type="datetime-local" /></Form.Item> <NumberField name="capacity" label="Sức chứa" min={1} /> <NumberField name="remaining" label="Chỗ còn lại" min={0} /> {active}</>;
