@@ -33,6 +33,8 @@ model User {
   role         Role
   active       Boolean  @default(true)
   createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  bookings     Booking[]
+  bookingKeys  BookingKey[]
 
   @@map("users")
 }
@@ -56,9 +58,51 @@ model Room {
   roomType   RoomType   @relation(fields: [roomTypeId], references: [id])
   status     RoomStatus @default(AVAILABLE)
   active     Boolean    @default(true)
+  bookings   Booking[]
 
   @@index([roomTypeId])
   @@map("rooms")
+}
+
+enum BookingStatus {
+  CONFIRMED
+  CHECKED_IN
+  CHECKED_OUT
+  CANCELLED
+}
+
+model Booking {
+  id                      String        @id @default(uuid()) @db.Uuid
+  code                    String        @unique
+  guestId                 String        @map("guest_id") @db.Uuid
+  guest                   User          @relation(fields: [guestId], references: [id])
+  roomId                  String        @map("room_id") @db.Uuid
+  room                    Room          @relation(fields: [roomId], references: [id])
+  checkInDate             DateTime      @map("check_in_date") @db.Date
+  checkOutDate            DateTime      @map("check_out_date") @db.Date
+  guests                  Int
+  status                  BookingStatus @default(CONFIRMED)
+  nightlyPriceSnapshotVnd BigInt        @map("nightly_price_snapshot_vnd")
+  totalAmountVnd          BigInt        @map("total_amount_vnd")
+  createdAt               DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  bookingKey              BookingKey?
+
+  @@index([roomId, checkInDate, checkOutDate])
+  @@index([guestId, createdAt])
+  @@map("bookings")
+}
+
+model BookingKey {
+  id        String  @id @default(uuid()) @db.Uuid
+  guestId   String  @map("guest_id") @db.Uuid
+  guest     User    @relation(fields: [guestId], references: [id])
+  key       String  @db.Uuid
+  bodyHash  String  @map("body_hash")
+  bookingId String  @unique @map("booking_id") @db.Uuid
+  booking   Booking @relation(fields: [bookingId], references: [id])
+
+  @@unique([guestId, key])
+  @@map("booking_keys")
 }
 
 model Service {
