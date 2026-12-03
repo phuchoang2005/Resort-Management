@@ -24,4 +24,6 @@ dependencies {
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)
+    implementation(libs.ktor.client.core)
+    implementation(libs.kotlinx.serialization.json)
 }

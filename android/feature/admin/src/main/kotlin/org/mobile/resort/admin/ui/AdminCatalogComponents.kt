@@ -16,6 +16,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -23,6 +26,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+
+private val LocalAdminError = compositionLocalOf<String?> { null }
 
 @Composable
 internal fun <T> AdminCatalogScreen(
@@ -39,8 +44,11 @@ internal fun <T> AdminCatalogScreen(
     var selected by remember {
         mutableStateOf<T?>(null)
     }
-    if (editing) editor(selected) {
-        editing = false
+    LaunchedEffect(uiState.saveVersion) {
+        if (uiState.saveVersion > 0) editing = false
+    }
+    if (editing) CompositionLocalProvider(LocalAdminError provides uiState.errorMessage) {
+        editor(selected) { editing = false }
     }
 
     when {
@@ -87,6 +95,7 @@ internal fun EditorDialog(title: String, onDismiss: () -> Unit, onSave: () -> Un
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 content()
+                LocalAdminError.current?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             }
         },
         confirmButton = {

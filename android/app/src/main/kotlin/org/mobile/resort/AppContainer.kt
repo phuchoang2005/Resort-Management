@@ -9,5 +9,5 @@ class AppContainer {
     val sessionManager = SessionManager()
     val authRepository = AuthRepository()
     val requestFeatureFactory = RequestFeatureFactory()
-    val adminFeatureFactory = AdminFeatureFactory()
+    val adminFeatureFactory = AdminFeatureFactory(sessionManager)
 }

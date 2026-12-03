@@ -31,7 +31,6 @@ private fun RoomTypeEditor(item: RoomTypeDto?, onDismiss: () -> Unit, onSave: (S
     var active by remember(item) { mutableStateOf(item?.active ?: true) }
     EditorDialog(if (item == null) "Thêm loại phòng" else "Sửa loại phòng", onDismiss, {
         onSave(item?.id, RoomTypeInputDto(name, description.ifBlank { null }, capacity.toIntOrNull() ?: 0, price.toLongOrNull() ?: 0, active))
-        onDismiss()
     }) {
         OutlinedTextField(name, { name = it }, label = { Text("Tên") })
         OutlinedTextField(description, { description = it }, label = { Text("Mô tả") })

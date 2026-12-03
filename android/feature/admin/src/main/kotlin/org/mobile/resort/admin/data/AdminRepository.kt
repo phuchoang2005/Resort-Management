@@ -13,6 +13,10 @@ import org.mobile.resort.core.network.dto.StaffAccountDto
 import org.mobile.resort.core.network.dto.UpdateStaffAccountDto
 
 interface AdminRepository {
+    suspend fun liveRoomTypes(): List<RoomTypeDto> = roomTypes()
+    suspend fun liveSaveRoomType(id: String?, input: RoomTypeInputDto): RoomTypeDto = saveRoomType(id, input)
+    suspend fun liveRooms(): List<AdminRoomDto> = rooms()
+    suspend fun liveSaveRoom(id: String?, input: RoomInputDto): AdminRoomDto = saveRoom(id, input)
     fun roomTypes(): List<RoomTypeDto>
     fun saveRoomType(id: String?, input: RoomTypeInputDto): RoomTypeDto
 
