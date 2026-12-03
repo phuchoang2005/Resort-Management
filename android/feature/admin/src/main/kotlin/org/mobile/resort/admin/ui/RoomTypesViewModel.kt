@@ -2,7 +2,8 @@ package org.mobile.resort.admin.ui
 
 import org.mobile.resort.admin.data.AdminRepository
 import org.mobile.resort.core.network.dto.RoomTypeInputDto
+import org.mobile.resort.core.network.dto.RoomTypeDto
 
-class RoomTypesViewModel(private val repository: AdminRepository) : AdminCatalogViewModel<org.mobile.resort.core.network.dto.RoomTypeDto>(repository::roomTypes) {
-    fun save(id: String?, input: RoomTypeInputDto) = save { repository.saveRoomType(id, input) }
+class RoomTypesViewModel(private val repository: AdminRepository) : AdminCatalogViewModel<RoomTypeDto>(repository::liveRoomTypes) {
+    fun save(id: String?, input: RoomTypeInputDto) = save { repository.liveSaveRoomType(id, input) }
 }
