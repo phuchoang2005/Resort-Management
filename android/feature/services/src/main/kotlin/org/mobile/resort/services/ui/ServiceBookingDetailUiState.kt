@@ -1,3 +1,11 @@
 package org.mobile.resort.services.ui
 
-class ServiceBookingDetailUiState
+import org.mobile.resort.services.data.ServiceBookingDemoModel
+
+data class ServiceBookingDetailUiState(
+    val bookings: List<ServiceBookingDemoModel> = emptyList(),
+    val isLoading: Boolean = false,
+    val cancellingBookingId: String? = null,
+    val message: String? = null,
+    val error: String? = null,
+)

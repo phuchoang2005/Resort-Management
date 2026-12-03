@@ -1,3 +1,5 @@
 package org.mobile.resort.admin.ui
 
-class RoomTypesUiState
+import org.mobile.resort.core.network.dto.RoomTypeDto
+
+typealias RoomTypesUiState = AdminListUiState<RoomTypeDto>
