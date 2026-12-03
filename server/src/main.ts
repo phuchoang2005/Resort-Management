@@ -2,8 +2,10 @@ import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module.js';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { RoomDto, RoomTypeDto, ServiceDto, ServiceSlotDto } from './catalog/catalog.dto.js';
+import { loadEnvFile } from 'node:process';
 
 async function bootstrap() {
+  loadEnvFile('.env');
   const app = await NestFactory.create(AppModule);
   app.setGlobalPrefix('api/v1');
   const config = new DocumentBuilder().setTitle('Resort API').setVersion('1').addBearerAuth().build();
