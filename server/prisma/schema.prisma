@@ -1,0 +1,88 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  GUEST
+  STAFF
+  ADMIN
+}
+
+enum RoomStatus {
+  AVAILABLE
+  OCCUPIED
+  DIRTY
+  MAINTENANCE
+}
+
+enum ServiceCategory {
+  STANDARD
+  EXPERIENCE
+}
+
+model User {
+  id           String   @id @default(uuid()) @db.Uuid
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  fullName     String   @map("full_name")
+  role         Role
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@map("users")
+}
+
+model RoomType {
+  id              String  @id @default(uuid()) @db.Uuid
+  name            String
+  description     String?
+  capacity        Int
+  nightlyPriceVnd BigInt  @map("nightly_price_vnd")
+  active          Boolean @default(true)
+  rooms           Room[]
+
+  @@map("room_types")
+}
+
+model Room {
+  id         String     @id @default(uuid()) @db.Uuid
+  number     String     @unique
+  roomTypeId String     @map("room_type_id") @db.Uuid
+  roomType   RoomType   @relation(fields: [roomTypeId], references: [id])
+  status     RoomStatus @default(AVAILABLE)
+  active     Boolean    @default(true)
+
+  @@index([roomTypeId])
+  @@map("rooms")
+}
+
+model Service {
+  id               String          @id @default(uuid()) @db.Uuid
+  name             String
+  description      String?
+  priceVnd         BigInt          @map("price_vnd")
+  category         ServiceCategory @default(STANDARD)
+  meetingPlaceId   String?         @map("meeting_place_id") @db.Uuid
+  maxParticipants  Int             @map("max_participants")
+  active           Boolean         @default(true)
+  slots            ServiceSlot[]
+
+  @@map("services")
+}
+
+model ServiceSlot {
+  id        String   @id @default(uuid()) @db.Uuid
+  serviceId String   @map("service_id") @db.Uuid
+  service   Service  @relation(fields: [serviceId], references: [id])
+  startsAt  DateTime @map("starts_at") @db.Timestamptz(3)
+  capacity  Int
+  active    Boolean  @default(true)
+
+  @@unique([serviceId, startsAt])
+  @@map("service_slots")
+}
