@@ -1,0 +1,66 @@
+{
+  "endpoint": "/api/v1/admin/service-slots",
+  "cases": [
+    {
+      "name": "list service slots",
+      "request": { "method": "GET", "authRole": "ADMIN" },
+      "response": {
+        "status": 200,
+        "body": {
+          "items": [
+            {
+              "id": "77777777-7777-4777-8777-777777777777",
+              "serviceId": "66666666-6666-4666-8666-666666666666",
+              "startsAt": "2026-10-28T14:00:00+07:00",
+              "capacity": 4,
+              "remaining": 3,
+              "active": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "create service slot",
+      "request": {
+        "method": "POST",
+        "authRole": "ADMIN",
+        "body": {
+          "serviceId": "66666666-6666-4666-8666-666666666666",
+          "startsAt": "2026-10-29T09:00:00+07:00",
+          "capacity": 6,
+          "active": true
+        }
+      },
+      "response": {
+        "status": 201,
+        "body": {
+          "id": "ffffffff-ffff-4fff-8fff-ffffffffffff",
+          "serviceId": "66666666-6666-4666-8666-666666666666",
+          "startsAt": "2026-10-29T09:00:00+07:00",
+          "capacity": 6,
+          "remaining": 6,
+          "active": true
+        }
+      }
+    },
+    {
+      "name": "capacity below confirmed bookings",
+      "request": {
+        "method": "PATCH",
+        "authRole": "ADMIN",
+        "body": { "capacity": 0 }
+      },
+      "response": {
+        "status": 409,
+        "body": {
+          "error": {
+            "code": "INVALID_STATE",
+            "message": "Sức chứa không thể thấp hơn lượt đã xác nhận",
+            "details": { "confirmed": 1 }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+@startuml
+!include ../_theme.puml
+title AD12 — Yêu cầu xe đưa đón trong resort
+|Khách|
+start
+:Chọn Hỗ trợ > Xe đưa đón;
+:Chọn điểm đón/đến, giờ, số người và ghi chú tự do;
+|Ứng dụng Android|
+:POST /bookings/{id}/requests type=TRANSFER, Idempotency-Key;
+|NestJS|
+:Kiểm tra chủ booking CHECKED_IN, địa điểm, giờ và số người;
+if (Hợp lệ?) then (Không)
+  :400/403/409;
+  |Ứng dụng Android|
+  :Giữ form và báo lỗi;
+  stop
+endif
+|PostgreSQL|
+:Lưu NEW và history;
+|Ứng dụng Android|
+:Hiện NEW, chưa hứa có xe;
+|Khách|
+if (Hủy khi còn NEW?) then (Có)
+  |NestJS|
+  :POST /requests/{id}/cancel, kiểm chủ sở hữu và NEW;
+  |PostgreSQL|
+  :Lưu CANCELLED và history;
+  |Ứng dụng Android|
+  :Khách tải lại thấy CANCELLED;
+  stop
+endif
+|Nhân viên|
+:Mở hàng đợi TRANSFER;
+if (Không bố trí được?) then (Có)
+  |NestJS|
+  :POST decline với reason;
+  |PostgreSQL|
+  :Lưu DECLINED và history;
+  |Ứng dụng Android|
+  :Khách tải lại thấy lý do;
+  stop
+endif
+|NestJS|
+:POST claim, cập nhật có điều kiện NEW;
+|PostgreSQL|
+if (Nhận việc thành công?) then (Không)
+  |NestJS|
+  :409 REQUEST_ALREADY_CLAIMED;
+  |Ứng dụng Android|
+  :Tải lại hàng đợi;
+  stop
+endif
+:Lưu IN_PROGRESS, assignedTo, history;
+|Nhân viên|
+:Điều phối xe và hoàn thành;
+|NestJS|
+:Kiểm đúng người nhận;
+|PostgreSQL|
+:Lưu DONE, resolutionNote, history;
+|Ứng dụng Android|
+:Khách tải lại thấy DONE;
+stop
+@enduml

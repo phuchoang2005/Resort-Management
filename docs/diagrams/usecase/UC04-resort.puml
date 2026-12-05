@@ -1,0 +1,39 @@
+@startuml
+!include ../_theme.puml
+title UC04 — Ba use case đặc trưng resort
+left to right direction
+actor "Admin" as Admin
+actor "Khách" as Guest
+actor "Nhân viên" as Staff
+actor "Ứng dụng bản đồ" as Maps
+rectangle "Ứng dụng Android + NestJS API" {
+  usecase "Nhắn khách – nhân viên theo kỳ ở" as Messages
+  usecase "Nhắn đồng nghiệp" as Colleague
+  usecase "Nhắn Admin – nhân viên" as Internal
+  usecase "Yêu cầu xe đưa đón" as Transfer
+  usecase "Mô tả chi tiết\ntheo ý khách" as Customize
+  usecase "Theo dõi yêu cầu" as Track
+  usecase "Nhận/hoàn thành\nhoặc từ chối yêu cầu" as Process
+  usecase "Khám phá địa điểm resort" as Places
+  usecase "Mở bản đồ ngoài app" as OpenMap
+  usecase "Yêu cầu dịch vụ riêng" as CustomService
+  usecase "Báo một phương án" as Offer
+  usecase "Chấp nhận phương án" as Accept
+}
+Guest -- Messages
+Staff -- Messages
+Staff -- Colleague
+Staff -- Internal
+Admin -- Internal
+Guest -- Transfer
+Guest -- Track
+Guest -- Places
+Guest -- CustomService
+Guest -- Accept
+Staff -- Process
+Staff -- Offer
+Maps -- OpenMap
+Transfer .> Customize : <<include>>
+CustomService .> Customize : <<include>>
+OpenMap .> Places : <<extend>>
+@enduml

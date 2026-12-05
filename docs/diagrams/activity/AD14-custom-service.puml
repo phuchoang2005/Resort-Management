@@ -1,0 +1,55 @@
+@startuml
+!include ../_theme.puml
+title AD14 — Dịch vụ riêng: yêu cầu, báo phương án, chấp nhận
+|Khách|
+start
+:Chọn Dịch vụ theo yêu cầu;
+:Nhập mô tả, giờ mong muốn, số người và lưu ý;
+|Ứng dụng Android|
+:POST /bookings/{id}/custom-service-requests với Idempotency-Key;
+|NestJS|
+:Kiểm tra chủ booking CHECKED_IN;
+|PostgreSQL|
+:Lưu PENDING_REVIEW;
+|Ứng dụng Android|
+:Hiện đang chờ phương án, chưa có hóa đơn;
+|Nhân viên|
+:Xem yêu cầu và kiểm tra năng lực;
+if (Có thể phục vụ?) then (Không)
+  |NestJS|
+  :POST decline với reason;
+  |PostgreSQL|
+  :Lưu DECLINED;
+  |Ứng dụng Android|
+  :Khách xem lý do;
+  stop
+endif
+|NestJS|
+:POST offer gồm mô tả, giờ, giá VND và hạn chấp nhận;
+|PostgreSQL|
+:Lưu OFFERED;
+|Khách|
+:Xem phương án;
+if (Khách từ chối?) then (Có)
+  |NestJS|
+  :POST decline;
+  |PostgreSQL|
+  :Lưu DECLINED, không ghi tiền;
+  stop
+endif
+|Ứng dụng Android|
+:POST accept với Idempotency-Key;
+|NestJS|
+:Kiểm tra offer còn hạn, booking CHECKED_IN, invoice chưa trả;
+if (Còn hiệu lực?) then (Không)
+  :409 OFFER_EXPIRED/INVALID_STATE;
+  |Ứng dụng Android|
+  :Tải lại, không báo đặt thành công;
+  stop
+endif
+|PostgreSQL|
+:Transaction lưu ACCEPTED, service booking CUSTOM BOOKED và invoice item một lần;
+|Ứng dụng Android|
+:Tải lại lượt và hóa đơn;
+stop
+@enduml

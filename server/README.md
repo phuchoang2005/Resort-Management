@@ -1,124 +1,47 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# Resort API — S2-07 handoff
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+NestJS and PostgreSQL share one API for Android and Waku. It exposes Guest registration, three-role login, `/auth/me`, public room type and service catalogs, and Admin room type/room CRUD.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+## Run from a clean database
 
-## Description
-
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
-
-## Project setup
+Requires Node 24, npm, and Docker Compose. From `server/`:
 
 ```bash
-$ npm install
+cp .env.example .env
+# Replace JWT_SECRET with at least 32 random bytes in .env.
+docker compose up -d db
+npm ci
+npx prisma generate
+npx prisma migrate deploy
+npm run db:seed
+npm run start:dev
 ```
 
-## Compile and run the project
+The API listens on `http://localhost:3000`. Check `GET /api/v1/health` for `{ "status": "ok" }`. Open Swagger at `/api/docs`; machine-readable JSON is at `/api/docs-json`. Health returns 503 if PostgreSQL is unavailable. To reset the demo database, run `docker compose down -v`, then repeat the startup steps. This deletes local demo data.
+
+`npm run db:seed` can run repeatedly without duplicate records. It creates one Admin, one Staff, two Guests, one room type, two rooms, one service, and one service slot. The account emails are `chi.admin@resort.demo`, `binh.staff@resort.demo`, `an.guest@resort.demo`, and `mai.guest@resort.demo`. Their local demo password is `DemoPass123!`. The seed stores a bcrypt hash; use different credentials before any public deployment.
+
+Login at `POST /api/v1/auth/login` with `email` and `password`, then send `Authorization: Bearer <accessToken>` to `GET /api/v1/auth/me`. Tokens expire after 15 minutes. `POST /api/v1/auth/register` creates Guest accounts only. Missing, invalid, or expired tokens return `401 UNAUTHENTICATED`; a valid account with the wrong role returns `403 FORBIDDEN`.
+
+TV1 can use the login token with Ktor now. Booking endpoints use the same bearer token and enforce Guest ownership. A Guest can search `GET /api/v1/rooms/available?checkIn=YYYY-MM-DD&checkOut=YYYY-MM-DD&guests=2`, create with `POST /api/v1/bookings` and a UUID `Idempotency-Key`, list `GET /api/v1/bookings/mine`, inspect `GET /api/v1/bookings/{id}`, and cancel with `POST /api/v1/bookings/{id}/cancel`. Staff can inspect booking details. Dates use Asia/Ho_Chi_Minh calendar days and checkout is exclusive.
+
+Public reads: `GET /api/v1/room-types` and `GET /api/v1/services`. Admin-only `GET`/`POST`/`PATCH /{id}`: `/api/v1/admin/room-types` and `/api/v1/admin/rooms`. Admin status changes allow `AVAILABLE` to `MAINTENANCE` and back; occupied or dirty rooms cannot enter maintenance. Waku uses port 3001; change `ADMIN_WEB_ORIGIN` if its origin differs.
+
+## Contract handoff
+
+- API prefix: `/api/v1`; IDs are UUIDs, money fields are integer VND, slot instants are ISO 8601 with offsets at the API boundary.
+- The Prisma schema covers core catalog and S2-07 Booking and BookingKey tables. Booking creation locks the room in a transaction before checking overlap. The full logical target remains `docs/08-server-erd.md`.
+- The seed room type and room IDs match the fixtures in `fixtures/api/v1/`. The fixture login tokens are examples only, not server-issued tokens.
+- `src/catalog/catalog.dto.ts` publishes the agreed response shapes in OpenAPI. No catalog CRUD endpoint is active in S2-02. TV1 and TV2 can use `docs/06-api-contract.md` and the OpenAPI schemas for field names and enums.
+- `meetingPlaceId` is nullable in the service model. Its foreign key will be added when `ResortPlace` is introduced; do not populate it with an arbitrary ID.
+
+## Checks
 
 ```bash
-# development
-$ npm run start
-
-# watch mode
-$ npm run start:dev
-
-# production mode
-$ npm run start:prod
+npm run build
+npm test
+npm run test:e2e
+npx prisma validate
+npx prisma migrate status
+npm run test:booking
 ```
-
-## Run tests
-
-```bash
-# unit tests
-$ npm run test
-
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
-```
-
-## Deployment
-
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
-
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
-
-```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
-```
-
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
-
-## Observability
-
-In production applications, observability is essential for understanding how your system behaves, detecting issues early, and maintaining reliable performance.
-
-[NestJS Observe](https://observe.nestjs.com) automatically instruments your NestJS application, giving you deep visibility into your system with minimal setup:
-
-- **Distributed tracing:** Follow requests across services and understand how they flow through your system.
-- **Waterfall analysis:** Visualize request execution and identify slow operations, bottlenecks, and unexpected delays.
-- **Performance analysis:** Analyze application performance in real time and quickly pinpoint areas that need optimization.
-- **Metrics:** Track key application and infrastructure metrics to understand system health and performance trends.
-- **Logging:** Centralize and correlate logs with traces and other telemetry to make debugging easier.
-- **Error tracking:** Detect errors quickly and investigate their root causes with the surrounding context.
-- **SLA monitoring:** Track service-level objectives and identify when your application is approaching or exceeding defined thresholds.
-- **Alarms and alerts:** Set up alerts for critical errors, performance degradation, SLA violations, and other anomalies so your team can react quickly.
-
-To add it to this project:
-
-```bash
-$ npm install @nestjs/observe
-```
-
-Then follow the [setup guide](https://docs.nestjs.com/observability/overview) - it takes a single import and an app key.
-
-The free plan needs no payment details and covers 300,000 events a month. You can also browse the [live demo](https://www.observe-demo.nestjs.com/dashboard) first - the whole dashboard over a busy service's data, with nothing to install.
-
-## Resources
-
-Check out a few resources that may come in handy when working with NestJS:
-
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Auto-instrument your application with [NestJS Observe](https://observe.nestjs.com). Distributed tracing, metrics, and logging made easy. Error tracking and performance monitoring for your NestJS applications.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
-
-## Support
-
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
-
-## Stay in touch
-
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
-
-## License
-
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).

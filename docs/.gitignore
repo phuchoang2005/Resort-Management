@@ -6,3 +6,5 @@
 
 # Chỉ version nguồn sơ đồ (.puml); mọi SVG được tạo lại khi chạy/build docs.
 **/*.svg
+
+util/

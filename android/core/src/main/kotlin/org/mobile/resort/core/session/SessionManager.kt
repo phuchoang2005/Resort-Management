@@ -4,7 +4,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import org.mobile.resort.core.model.Role
 
-data class Session(val userId: String, val fullName: String, val role: Role)
+data class Session(val userId: String, val fullName: String, val role: Role, val accessToken: String? = null)
 
 
 class SessionManager {

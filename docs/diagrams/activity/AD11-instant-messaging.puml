@@ -1,0 +1,37 @@
+@startuml
+!include ../_theme.puml
+title AD11 — Tin nhắn tức thì và push cho hội thoại hai người
+|Người gửi|
+start
+:Chọn liên hệ và soạn tin;
+if (Có media?) then (có)
+  :Upload tệp, nhận attachmentId;
+endif
+|NestJS|
+:Kiểm phiên, cặp vai trò và thành viên;
+if (Được phép ghi tin mới?) then (có)
+  :Commit tin, số thứ tự và công việc push;
+else (không)
+  :Trả lỗi quyền hoặc trạng thái;
+  stop
+endif
+fork
+  :Phát message.created qua WebSocket;
+  |Android người nhận|
+  if (Đang mở hội thoại?) then (có)
+    :Hiện tin theo số thứ tự;
+  endif
+fork again
+  |Worker và ntfy nội bộ|
+  :Gửi push tới bản cài của người nhận;
+  |Android người nhận|
+  if (Đúng phiên, được phép và ở nền?) then (có)
+    :Hiện thông báo;
+    if (Người nhận chạm?) then (có)
+      :Kiểm quyền và mở đúng hội thoại;
+    endif
+  endif
+end fork
+:Đọc lịch sử và tải bù khi kết nối lại;
+stop
+@enduml

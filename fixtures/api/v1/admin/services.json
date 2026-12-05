@@ -1,0 +1,69 @@
+{
+  "endpoint": "/api/v1/admin/services",
+  "cases": [
+    {
+      "name": "list services",
+      "request": { "method": "GET", "authRole": "ADMIN" },
+      "response": {
+        "status": 200,
+        "body": {
+          "items": [
+            {
+              "id": "66666666-6666-4666-8666-666666666666",
+              "name": "Massage thư giãn",
+              "description": "Liệu trình 60 phút",
+              "priceVnd": 500000,
+              "active": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "create service",
+      "request": {
+        "method": "POST",
+        "authRole": "ADMIN",
+        "body": {
+          "name": "Đưa đón sân bay",
+          "description": null,
+          "priceVnd": 350000,
+          "active": true
+        }
+      },
+      "response": {
+        "status": 201,
+        "body": {
+          "id": "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee",
+          "name": "Đưa đón sân bay",
+          "description": null,
+          "priceVnd": 350000,
+          "active": true
+        }
+      }
+    },
+    {
+      "name": "negative price",
+      "request": {
+        "method": "POST",
+        "authRole": "ADMIN",
+        "body": {
+          "name": "Sai",
+          "description": null,
+          "priceVnd": -1,
+          "active": true
+        }
+      },
+      "response": {
+        "status": 400,
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "message": "Giá phải lớn hơn 0",
+            "details": { "field": "priceVnd" }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,132 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  GUEST
+  STAFF
+  ADMIN
+}
+
+enum RoomStatus {
+  AVAILABLE
+  OCCUPIED
+  DIRTY
+  MAINTENANCE
+}
+
+enum ServiceCategory {
+  STANDARD
+  EXPERIENCE
+}
+
+model User {
+  id           String   @id @default(uuid()) @db.Uuid
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  fullName     String   @map("full_name")
+  role         Role
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  bookings     Booking[]
+  bookingKeys  BookingKey[]
+
+  @@map("users")
+}
+
+model RoomType {
+  id              String  @id @default(uuid()) @db.Uuid
+  name            String
+  description     String?
+  capacity        Int
+  nightlyPriceVnd BigInt  @map("nightly_price_vnd")
+  active          Boolean @default(true)
+  rooms           Room[]
+
+  @@map("room_types")
+}
+
+model Room {
+  id         String     @id @default(uuid()) @db.Uuid
+  number     String     @unique
+  roomTypeId String     @map("room_type_id") @db.Uuid
+  roomType   RoomType   @relation(fields: [roomTypeId], references: [id])
+  status     RoomStatus @default(AVAILABLE)
+  active     Boolean    @default(true)
+  bookings   Booking[]
+
+  @@index([roomTypeId])
+  @@map("rooms")
+}
+
+enum BookingStatus {
+  CONFIRMED
+  CHECKED_IN
+  CHECKED_OUT
+  CANCELLED
+}
+
+model Booking {
+  id                      String        @id @default(uuid()) @db.Uuid
+  code                    String        @unique
+  guestId                 String        @map("guest_id") @db.Uuid
+  guest                   User          @relation(fields: [guestId], references: [id])
+  roomId                  String        @map("room_id") @db.Uuid
+  room                    Room          @relation(fields: [roomId], references: [id])
+  checkInDate             DateTime      @map("check_in_date") @db.Date
+  checkOutDate            DateTime      @map("check_out_date") @db.Date
+  guests                  Int
+  status                  BookingStatus @default(CONFIRMED)
+  nightlyPriceSnapshotVnd BigInt        @map("nightly_price_snapshot_vnd")
+  totalAmountVnd          BigInt        @map("total_amount_vnd")
+  createdAt               DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  bookingKey              BookingKey?
+
+  @@index([roomId, checkInDate, checkOutDate])
+  @@index([guestId, createdAt])
+  @@map("bookings")
+}
+
+model BookingKey {
+  id        String  @id @default(uuid()) @db.Uuid
+  guestId   String  @map("guest_id") @db.Uuid
+  guest     User    @relation(fields: [guestId], references: [id])
+  key       String  @db.Uuid
+  bodyHash  String  @map("body_hash")
+  bookingId String  @unique @map("booking_id") @db.Uuid
+  booking   Booking @relation(fields: [bookingId], references: [id])
+
+  @@unique([guestId, key])
+  @@map("booking_keys")
+}
+
+model Service {
+  id               String          @id @default(uuid()) @db.Uuid
+  name             String
+  description      String?
+  priceVnd         BigInt          @map("price_vnd")
+  category         ServiceCategory @default(STANDARD)
+  meetingPlaceId   String?         @map("meeting_place_id") @db.Uuid
+  maxParticipants  Int             @map("max_participants")
+  active           Boolean         @default(true)
+  slots            ServiceSlot[]
+
+  @@map("services")
+}
+
+model ServiceSlot {
+  id        String   @id @default(uuid()) @db.Uuid
+  serviceId String   @map("service_id") @db.Uuid
+  service   Service  @relation(fields: [serviceId], references: [id])
+  startsAt  DateTime @map("starts_at") @db.Timestamptz(3)
+  capacity  Int
+  active    Boolean  @default(true)
+
+  @@unique([serviceId, startsAt])
+  @@map("service_slots")
+}

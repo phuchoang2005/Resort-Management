@@ -1,21 +1,35 @@
 package org.mobile.resort.auth.data
 
-import kotlinx.coroutines.delay
+import io.ktor.client.request.post
+import io.ktor.client.request.setBody
+import io.ktor.client.statement.bodyAsText
+import io.ktor.http.ContentType
+import io.ktor.http.contentType
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.put
 import org.mobile.resort.core.model.Role
+import org.mobile.resort.core.network.ApiClientFactory
+import org.mobile.resort.core.network.ApiErrorMapper
 import org.mobile.resort.core.session.Session
 
-// Hardcode demo repo
 class AuthRepository {
-    private val accounts = mapOf(
-        "guest@resort.test" to Session("u-guest", "Khách demo", Role.GUEST),
-        "staff@resort.test" to Session("u-staff", "Nhân viên demo", Role.STAFF),
-        "admin@resort.test" to Session("u-admin", "Quản trị demo", Role.ADMIN),
-    )
-
-    suspend fun login(email: String, password: String): Result<Session> {
-        delay(500)
-        val session = accounts[email.trim().lowercase()]
-        return if (session != null) Result.success(session)
-        else Result.failure(IllegalArgumentException("Sai email hoặc mật khẩu"))
+    suspend fun login(email: String, password: String): Result<Session> = runCatching {
+        val response = ApiClientFactory.client.post("${ApiClientFactory.baseUrl}/auth/login") {
+            contentType(ContentType.Application.Json)
+            setBody(buildJsonObject { put("email", email.trim()); put("password", password) }.toString())
+        }
+        val body = response.bodyAsText()
+        if (response.status.value !in 200..299) throw ApiErrorMapper.parse(response.status.value, body)
+        val json = Json.parseToJsonElement(body).jsonObject
+        val user = json.getValue("user").jsonObject
+        Session(
+            user.getValue("id").jsonPrimitive.content,
+            user.getValue("fullName").jsonPrimitive.content,
+            Role.valueOf(user.getValue("role").jsonPrimitive.content),
+            json.getValue("accessToken").jsonPrimitive.content,
+        )
     }
 }
