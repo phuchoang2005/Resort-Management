@@ -12,6 +12,8 @@ rectangle "Android hoặc Waku → cùng NestJS Admin API" {
   usecase "Tạo/khóa tài khoản\nnhân viên" as Staff
   usecase "Kiểm tra ràng buộc\nvà lịch sử sử dụng" as Validate
 }
+usecase "Nhắn nhân viên và nhận push\n(Android)" as Messages
+Admin -- Messages
 Admin -- Login
 Admin -- RoomType
 Admin -- Room

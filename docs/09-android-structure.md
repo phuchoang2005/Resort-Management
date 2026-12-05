@@ -1,6 +1,6 @@
 # 09 — Cấu trúc dự án Android
 
-Cây dưới đây là đích triển khai cho ứng dụng Android. Dự án dùng một Activity, nhiều Gradle module và package gốc `org.mobile.resort` đã chọn ở Sprint 1. Route mới cho trải nghiệm, xe đưa đón và địa điểm theo [19](19-android-review-routing.md) được đặt trong feature tương ứng; không cần thêm module chỉ vì có use case mới.
+Cây dưới đây là đích triển khai cho ứng dụng Android. Dự án dùng một Activity, nhiều Gradle module và package gốc `org.mobile.resort` đã chọn ở Sprint 1. Route mới cho hội thoại tức thì, xe đưa đón và địa điểm theo [19](19-android-review-routing.md) được đặt trong feature tương ứng; không cần thêm module chỉ vì có use case mới.
 
 ```text
 mobile/
@@ -19,6 +19,7 @@ mobile/
 │       │       ├── MainActivity.kt
 │       │       ├── ResortApplication.kt
 │       │       ├── AppContainer.kt
+│       │       ├── messaging/          # Inbox, Conversation, UnifiedPushReceiver, NotificationRouter
 │       │       └── navigation/AppNavHost.kt
 │       ├── test/
 │       └── androidTest/
@@ -31,6 +32,7 @@ mobile/
 │       │   ├── AuthPlugin.kt
 │       │   ├── ApiErrorMapper.kt
 │       │   └── dto/
+│       ├── messaging/                  # MessagingRepository, MessagingApi, MessageSocket
 │       ├── session/
 │       │   ├── SecureSessionStore.kt
 │       │   └── SessionManager.kt

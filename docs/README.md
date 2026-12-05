@@ -25,7 +25,9 @@
 | [Sprint Backlog](17-sprint-backlog.md) | Phân việc bốn sprint và tuần bàn giao |
 | [Bắt đầu phát triển Android](18-android-implementation.md) | Thứ tự khởi tạo và cổng kiểm tra |
 | [Rà soát Android và routing](19-android-review-routing.md) | Phát hiện từ mã hiện tại, refactor và cây điều hướng đích |
-| [Ba use case resort](20-resort-usecases.md) | Trải nghiệm, xe đưa đón, địa điểm/chỉ đường và tùy chỉnh |
+| [Ba use case resort](20-resort-usecases.md) | Nhắn tức thì và push Android giữa khách, nhân viên và Admin, xe đưa đón, địa điểm/chỉ đường và tùy chỉnh |
+| [ADR-001 — Lựa chọn công nghệ](21-adr-001-cong-nghe-mvp.md) | Công nghệ đã cấu hình, quyết định thiết kế và hệ quả vận hành |
+| [UML riêng cho instant messaging](22-instant-messaging-uml.md) | Class, state và năm sequence diagram của US-R01 |
 
 ## Quyết định chung
 
@@ -42,6 +44,10 @@ flowchart LR
   A[Ứng dụng Android<br/>Khách, Nhân viên, Admin] -->|HTTPS JSON| N[NestJS API]
   W[Waku Admin WebUI] -->|HTTPS JSON| N
   N --> P[(PostgreSQL)]
+  N -->|WebSocket| A
+  N -->|Gửi push sau commit| F[ntfy do resort vận hành]
+  F -->|UnifiedPush qua ntfy Android| A
+  N -->|Media riêng tư| M[(Volume tệp bền vững)]
 ```
 
 Đọc [phạm vi](01-pham-vi.md), [kiến trúc Android](03-android.md) và [API contract](06-api-contract.md) trước khi nhận task.

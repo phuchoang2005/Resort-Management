@@ -10,8 +10,8 @@ Thời lượng mục tiêu là 9 tuần. **Sprint 1 (tuần 1–2) đã hoàn t
 | 2 | UI booking, dịch vụ, yêu cầu, staff, Admin Android và Waku | Demo 5–8 phút, không có nút chết, nhóm nói rõ dữ liệu mô phỏng |
 | 3 | Refactor routing; NestJS/PostgreSQL/Prisma/OpenAPI, auth/RBAC, Ktor và Keystore | Ba role vào đúng graph; DB từ migration/seed; login thật, logout/401 không lộ dữ liệu cũ |
 | 4 | Catalog/Admin API, booking thật và Room cache | Race đặt trùng chỉ một thành công; booking đọc lại sau restart; Android/Waku cùng thấy dữ liệu mới |
-| 5 | Check-in/hóa đơn; dịch vụ có ghi chú và trải nghiệm theo số người | Booking/room/invoice transaction; slot trừ theo participants |
-| 6 | Yêu cầu tùy chỉnh, xe đưa đón, danh mục địa điểm và Intent bản đồ | Ownership/claim race đúng; chi tiết tùy chỉnh không mất; thiếu app bản đồ có fallback |
+| 5 | Check-in/hóa đơn; dịch vụ có ghi chú và API hội thoại, WebSocket và đăng ký UnifiedPush và lưu media | Booking/room/invoice transaction; slot trừ theo participants |
+| 6 | Tin tức thì và push Android cho ba cặp quyền, yêu cầu tùy chỉnh, xe đưa đón, danh mục địa điểm và Intent bản đồ | Tin hiện trực tiếp, push mở đúng hội thoại, retry không trùng, đọc lại được tin và tệp sau restart. Ownership/claim race đúng; chi tiết tùy chỉnh không mất; thiếu app bản đồ có fallback |
 | 7 | Báo phương án dịch vụ riêng; thanh toán, check-out/dọn và Admin đầy đủ | Khách chấp nhận mới phát sinh lượt/hóa đơn; hành trình chính chạy dữ liệu thật |
 | 8 | Luồng nhiều vai trò, retry/401, lỗi UI, test và release candidate | APK cài được trên emulator và thiết bị thật; Waku production build xanh |
 | 9 | Đóng scope, seed, README, rehearsal và video dự phòng | Người ngoài nhóm chạy được mà không sửa DB bằng tay |
@@ -20,7 +20,7 @@ Tuần 1–2 dùng fake repository khớp [contract](06-api-contract.md). Fake c
 
 ## Phân công để giảm conflict
 
-TV1 tích hợp navigation/core/session; TV2 sở hữu booking, TV3 dịch vụ/trải nghiệm và đề xuất dịch vụ tùy chỉnh, TV4 luồng nhân viên, TV5 yêu cầu/xe đưa đón/Admin Android, TV6 giữ Prisma schema/migration/seed và review API contract, đồng thời phụ trách nền NestJS/Waku. Từ Sprint 3, owner feature TV2–TV5 có thể triển khai endpoint của feature cùng TV6 review để không dồn toàn bộ phần server vào một người.
+TV1 tích hợp navigation/core/session; TV2 sở hữu booking, TV3 dịch vụ và đề xuất dịch vụ tùy chỉnh, TV4 luồng nhân viên, TV5 messaging/yêu cầu/xe đưa đón/Admin Android, TV6 giữ Prisma schema/migration/seed và review API contract, đồng thời phụ trách nền NestJS/Waku. Từ Sprint 3, owner feature TV2–TV5 có thể triển khai endpoint của feature cùng TV6 review để không dồn toàn bộ phần server vào một người.
 
 | Khu vực thường conflict | Quy tắc |
 |---|---|

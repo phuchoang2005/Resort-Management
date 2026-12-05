@@ -31,6 +31,15 @@ Trả object trực tiếp hoặc danh sách `{ items: [...] }`. Không bọc nh
 | Khách sở hữu/nhân viên | `GET /bookings/{id}/invoice` | — | items, totalVnd, paidVnd, balanceVnd |
 | Nhân viên | `POST /staff/bookings/{id}/record-payment` | `method: CASH/TRANSFER` | ghi toàn bộ `balanceVnd`, header `Idempotency-Key` bắt buộc |
 | Nhân viên | `POST /staff/bookings/{id}/check-out` | — | booking `CHECKED_OUT`, room `DIRTY`, request dọn phòng |
+| Đã đăng nhập | `GET /messaging/contacts?bookingId=` | booking tùy theo cặp | `items[{id,fullName,role}]` gồm người có thể nhắn trong ngữ cảnh đã chọn |
+| Đã đăng nhập | `POST /conversations` | `peerId, bookingId?` | mở lại cặp đã có (200) hoặc tạo (201), trả Conversation |
+| Thành viên | `GET /conversations` | — | danh sách hội thoại của phiên hiện tại |
+| Thành viên | `GET /conversations/{id}/messages` | `beforeSeq?` hoặc `afterSeq?` | `items[Message]` theo seq tăng dần, tối đa 50 tin/trang |
+| Thành viên | `POST /conversations/{id}/messages` | `{body?,attachmentIds?}`, header `Idempotency-Key` | 201 Message đã commit |
+| Thành viên | `POST /conversations/{id}/attachments` | multipart gồm một file, header `Idempotency-Key` | 201 Attachment đã lưu tạm theo người gửi và hội thoại |
+| Thành viên | `GET /conversations/{id}/attachments/{attachmentId}/content` | Bearer, hỗ trợ Range | 200 hoặc 206, chỉ trả tệp đã gắn tin thuộc hội thoại |
+| Đã đăng nhập | `PUT /me/push-devices/{installationId}` | `{endpoint}` | 204, đăng ký/cập nhật endpoint UnifiedPush của bản cài Android cho phiên |
+| Chủ thiết bị | `DELETE /me/push-devices/{installationId}` | — | 204, ngừng thông báo cho đăng ký của tài khoản hiện tại |
 | Công khai | `GET /services` | `category?` | dịch vụ đang mở; lọc `EXPERIENCE` khi cần |
 | Công khai | `GET /services/{id}/slots?date=` | ngày | khung giờ, capacity/remaining |
 | Khách | `POST /bookings/{id}/services` | `slotId`, `participants` (mặc định 1), `specialInstructions?` | service booking + invoice item; header `Idempotency-Key` bắt buộc |
@@ -83,6 +92,9 @@ Input chứa field không thuộc bảng trên bị từ chối bằng `400 VALI
 | `ServiceBooking` | `id`, `bookingId`, `slotId` (có thể `null` cho `CUSTOM`), `startsAt`, `status`, `priceSnapshotVnd`, `participants`, `specialInstructions` (có thể `null`), `cancelReason` (có thể `null`) |
 | `Invoice` | `bookingId`, `items [{id,type,referenceId,amountVnd,active}]`, `totalVnd`, `paidVnd`, `balanceVnd` |
 | `SupportRequest` | `id`, `bookingId`, `roomId`, `type`, `source`, `description`, `transfer` (có thể `null`), `status`, `assignedTo` (có thể `null`), `resolutionNote` (có thể `null`), `declineReason` (có thể `null`), `createdAt`, `updatedAt`, `history [{id,fromStatus,toStatus,actorId,changedAt}]` |
+| `Conversation` | `id, memberIds[2], bookingId` (nullable), `lastSeq`. Danh sách và POST dùng cùng shape. |
+| `Message` | `id, conversationId, seq, senderId, body, attachments[], createdAt`. Server cấp số thứ tự và thời điểm. |
+| `Attachment` | `id, mimeType, byteSize`. Client lấy nội dung qua GET có xác thực. |
 | `ResortPlace` | `id`, `name`, `category`, `description`, `address`, `openingHours`, `latitude` (có thể `null`), `longitude` (có thể `null`), `active` |
 | `CustomServiceRequest` | `id`, `bookingId`, `serviceId` (có thể `null`), `description`, `preferredAt`, `participants`, `status`, `offer` (có thể `null`: `description`, `startsAt`, `priceVnd`, `expiresAt`), `declineReason` (có thể `null`), `serviceBookingId` (có thể `null`) |
 
@@ -95,6 +107,24 @@ Các response có thể có thêm field, nhưng không được bỏ hoặc đ�
 - `CustomServiceRequest`: `PENDING_REVIEW → OFFERED → ACCEPTED/DECLINED/EXPIRED` hoặc `PENDING_REVIEW → DECLINED`. Server tự chuyển `EXPIRED` khi quá `expiresAt`; `accept` chỉ thành công khi offer còn hạn, booking vẫn `CHECKED_IN`, hóa đơn chưa ghi nhận thanh toán và chưa có `serviceBookingId`. Chấp nhận lặp cùng key trả cùng kết quả; key khác sau khi đã chấp nhận trả 409. Lượt `CUSTOM` không dùng sức chứa slot catalog; nhân viên chịu trách nhiệm xác nhận nguồn lực trước khi báo giá.
 - Chỉ nhân viên đang được giao mới từ chối request `IN_PROGRESS`; request `NEW` có thể được nhân viên từ chối với reason nếu chưa ai nhận, theo cập nhật có điều kiện. `source=CHECKOUT` không được từ chối. `DONE`/`DECLINED` không thể hủy. `ServiceBooking` bị nhân viên hủy phải `BOOKED`, chưa đến giờ bắt đầu và hóa đơn chưa thanh toán; lưu `cancelReason` và vô hiệu invoice item cùng transaction.
 - `ResortPlace` là dữ liệu công khai do seed/server quản lý trong bản 9 tuần; không thêm form Admin nếu chưa hoàn tất luồng chính. App tự tạo `geo:` URI từ tọa độ/nhãn, API không trả URL Intent tùy ý. Các POST tạo yêu cầu, tạo offer và chấp nhận offer mới đều yêu cầu `Idempotency-Key`; các lệnh đổi trạng thái còn lại có điều kiện trạng thái để không ghi lặp.
+
+### Quyền hội thoại, WebSocket và push nội bộ
+
+Áp dụng ma trận cặp ở [UC-R01](20-resort-usecases.md) cho cả hai chiều. Với booking, danh bạ của khách sở hữu trả nhân viên đang hoạt động, danh bạ của STAFF trả chủ kỳ ở. Khi mở hội thoại mới, server kiểm booking đang CHECKED_IN và đúng khách. Trong danh bạ nội bộ, STAFF thấy STAFF khác và ADMIN, ADMIN chỉ thấy STAFF. Cặp nội bộ phải bỏ bookingId. Server kiểm lại hai tài khoản và ngữ cảnh ở POST.
+
+GET lịch sử kiểm tư cách thành viên. POST tin mới còn kiểm hai tài khoản hoạt động và trạng thái kỳ ở nếu có. Tin cần văn bản đã trim từ 1–500 ký tự Unicode hoặc ít nhất một tệp. Tin chỉ có media trả body=null. Sai dữ liệu trả 400, phiên hết hạn trả 401, sai cặp hoặc người ngoài trả 403, kỳ ở đóng trả 409 INVALID_STATE. Sau kiểm quyền, retry cùng khóa và nội dung trả tin cũ kể cả sau check-out. Đổi văn bản hoặc danh sách ID tệp có thứ tự với khóa cũ trả 409 IDEMPOTENCY_KEY_REUSED.
+
+Client mở `WSS /ws/messages` với bearer token trong header handshake. Server gắn socket với tài khoản đã xác thực. Sau commit, server gửi frame JSON `{event:"message.created",data:Message}` tới các socket của đúng hai thành viên. Socket đóng khi phiên hết hạn hoặc bị thu hồi. Reconnect dùng phiên hợp lệ, mở socket trước rồi GET lịch sử sau seq liên tục cuối cùng, hợp nhất theo message ID. POST vẫn là đường ghi duy nhất.
+
+Worker POST tới endpoint ntfy đã đăng ký của resort, chỉ chấp nhận HTTPS đúng origin, đường dẫn UnifiedPush hợp lệ và không theo redirect. Push gửi riêng tới bản cài của người nhận với data gồm `conversationId, messageId, recipientId`. Client so phiên đang hoạt động trước khi hiển thị. Khi chạm thông báo, Android mở route bằng conversationId rồi tải lại theo quyền hiện tại. Mất push hoặc từ chối quyền hiển thị vẫn khôi phục được tin bằng API.
+
+### Media và lịch sử
+
+Mỗi tin nhận tối đa một tệp cho MVP. Ảnh JPEG/PNG tối đa 10 MiB, video MP4 tối đa 30 MiB, âm thanh M4A (audio/mp4) hoặc Ogg tối đa 10 MiB. Server kiểm định dạng qua nội dung và giới hạn byte khi stream. Trả 413 nếu quá lớn, 415 nếu sai định dạng. Kiểm quyền và trạng thái khi upload và khi gửi tin.
+
+POST upload lặp cùng khóa, cùng người và hội thoại với cùng byte trả lại attachmentId ban đầu, đổi byte trả 409. POST tin chỉ nhận tệp đang chờ của chính người gửi trong hội thoại. Trong một transaction, gắn tệp vào đúng một tin, cấp seq và tạo job push. File còn chờ không xuất hiện trong lịch sử. Push và WebSocket chỉ mang ID hoặc metadata. Tệp được tải qua API theo yêu cầu.
+
+Lần đầu mở hội thoại, GET lịch sử không có cursor trả tối đa 50 tin gần nhất theo seq tăng dần. Dùng `beforeSeq` để lấy tối đa 50 tin liền trước, hoặc `afterSeq` để lấy tối đa 50 tin kế tiếp. Hai cursor loại trừ nhau. Client lặp đến trang rỗng khi tải bù và hợp nhất theo ID. Sau check-out vẫn đọc tin và media theo quyền thành viên.
 
 ## Ví dụ tạo booking
 

@@ -519,3 +519,29 @@ classDiagram
 ```
 
 Mỗi ViewModel có `StateFlow<UiState>` riêng theo màn; `Content` không cho phép UI tự sửa trạng thái booking, tiền hoặc remaining slot. Enums phải khớp backend; mã lỗi HTTP map tập trung tại `ApiErrorMapper`. Khi API thêm enum/field, cập nhật contract, DTO, mapper, cache và UI trong cùng chuỗi PR nhỏ.
+
+## C4. Messaging dùng chung cho ba vai trò
+
+```mermaid
+classDiagram
+  ConversationViewModel --> MessagingRepository
+  InboxViewModel --> MessagingRepository
+  MessagingRepository --> MessagingApi
+  MessagingRepository --> MessageSocket
+  UnifiedPushReceiver --> NotificationRouter
+  class MessagingApi {
+    +openConversation(peerId, bookingId)
+    +getMessages(id, afterSeq)
+    +uploadAttachment(id, file, key)
+    +loadAttachment(id, attachmentId)
+    +sendMessage(id, body, attachmentIds, key)
+    +registerDevice(endpoint)
+  }
+  class MessageSocket {
+    +connect(session)
+    +observeMessages()
+    +disconnect()
+  }
+```
+
+Repository hợp nhất sự kiện và response theo ID trong bộ nhớ của phiên. NotificationRouter kiểm tài khoản đích rồi mở hội thoại theo conversationId.
