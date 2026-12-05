@@ -26,18 +26,24 @@ guest                             bốn điểm đến cấp cao: Khám phá | L
   stays                            lịch sử/đặt phòng đang hiệu lực
     search → room/{roomId} → confirm
     bookings/{bookingId} → invoice/{bookingId}
-  services                         danh mục; nhóm Trải nghiệm resort
+                         → messages/{conversationId}    lịch sử sau check-out
+  services                         danh mục dịch vụ
     services/{serviceId} → service-request/{serviceId?}
     service-bookings/{serviceBookingId}
     custom-offers/{offerId}         chấp nhận/từ chối báo giá tùy chỉnh
   support                          yêu cầu của booking đang lưu trú
     requests/new?bookingId={id}    hỗ trợ thường/xe đưa đón/dịch vụ riêng
     requests/{requestId}
+    contacts/{bookingId}           chọn nhân viên của kỳ ở
 staff                             Hôm nay | Công việc | Phòng
   today → bookings/{id} → check-in / invoice / check-out
   work → service-bookings/{id} / requests/{id} / custom-offers/{id}
+  bookings/{id}/contact           mở hội thoại với chủ booking
   rooms → rooms/{id}
 admin                             dashboard → room-types / rooms / services / slots / staff
+shared private destinations (guest/staff/admin)
+  messages → messages/{conversationId}   hộp thư, thông báo và deep link
+  messages/contacts                      chọn đồng nghiệp theo cặp quyền
 ```
 
 Trong URL mẫu, `{id}` là ID nhỏ; dữ liệu chi tiết luôn tải lại từ repository. `service-request/{serviceId?}` chỉ biểu thị một màn cho dịch vụ có sẵn hoặc tùy chỉnh hoàn toàn; khi hiện thực chọn hai route tường minh nếu thư viện navigation không hỗ trợ tham số tùy chọn thuận tiện.
@@ -48,7 +54,7 @@ Trong URL mẫu, `{id}` là ID nhỏ; dữ liệu chi tiết luôn tải lại t
 |---|---|---|---|
 | Chưa có booking | Khám phá resort, phòng và địa điểm | Tìm phòng | Địa điểm đọc được không cần kỳ lưu trú; ghi yêu cầu cần đăng nhập và booking hợp lệ. |
 | `CONFIRMED` | Thẻ kỳ nghỉ sắp tới, ngày và phòng | Xem đặt phòng / chỉ đường đến resort | Dịch vụ, xe đưa đón và hỗ trợ theo kỳ lưu trú chỉ mở khi `CHECKED_IN`, trừ khi nghiệp vụ sau này quyết định mở trước. |
-| `CHECKED_IN` | Thẻ kỳ nghỉ hiện tại, hóa đơn, các việc đang chờ | Đặt dịch vụ / Gửi yêu cầu | Luôn mang `bookingId` của kỳ đang chọn; nếu có nhiều kỳ hợp lệ, yêu cầu khách chọn kỳ trước khi ghi. |
+| `CHECKED_IN` | Thẻ kỳ nghỉ hiện tại, hóa đơn, các việc đang chờ | Đặt dịch vụ / Gửi yêu cầu / Nhắn nhân viên | Luôn mang `bookingId` của kỳ đang chọn; nếu có nhiều kỳ hợp lệ, yêu cầu khách chọn kỳ trước khi ghi. |
 | `CHECKED_OUT` | Lịch sử và hóa đơn | Đặt kỳ nghỉ mới | Chi tiết cũ đọc được; nút ghi mới ẩn và server vẫn kiểm trạng thái. |
 
 Thanh điều hướng dưới chỉ hiện tại bốn điểm đến cấp cao của Khách; màn form/chi tiết dùng top app bar và Back. Khi chuyển tab: `launchSingleTop`, lưu/khôi phục state của tab và trở về start destination của tab đã chọn. Back từ form về chi tiết/list; Back từ tab phụ về Khám phá; Back tại Khám phá thoát ứng dụng theo hành vi Android. Form chưa gửi cần cảnh báo bỏ dữ liệu khi Back.
@@ -68,7 +74,7 @@ Thiết kế nested graph và route ID dựa trên [Navigation Compose](https://
 
 1. **Sprint 2, PR navigation:** bootstrap/auth graph, ba role graph, các route đã có, callback, back/guard test. Đây là cổng trước khi nối feature mới.
 2. **Sprint 2, PR dữ liệu:** session + API client + lỗi chuẩn; booking thật và cache. Không đưa fake/singleton vào runtime.
-3. **Sprint 3, PR dịch vụ/yêu cầu:** thay model demo bằng repository interface/DTO/mapper thật; dùng `bookingId` từ route; thêm ghi chú tùy chỉnh, trải nghiệm và hướng dẫn địa điểm.
+3. **Sprint 3, PR dịch vụ/yêu cầu:** thay model demo bằng repository interface/DTO/mapper thật; dùng `bookingId` từ route; thêm ghi chú tùy chỉnh, hội thoại tức thì và deep link từ push và hướng dẫn địa điểm.
 4. **Sprint 4, PR vận hành:** staff queue, báo giá tùy chỉnh, xe đưa đón, external Intent và test hành trình nhiều vai trò.
 
 Mỗi PR có kiểm tra tương ứng; tiêu chí cuối là đi từ login → booking → check-in → dịch vụ/yêu cầu → thanh toán/check-out bằng APK, dữ liệu đọc lại sau restart và người khác không mở được bản ghi của khách.

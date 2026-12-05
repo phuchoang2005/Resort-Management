@@ -20,7 +20,9 @@ rectangle "Ứng dụng Android + NestJS API" {
   usecase "Kiểm tra hóa đơn đã trả đủ\nvà dịch vụ đã xong" as CheckCheckout
   usecase "Tạo việc dọn phòng\nsau check-out" as Cleaning
   usecase "Đưa phòng DIRTY\nvề AVAILABLE" as Reopen
+  usecase "Nhắn khách, đồng nghiệp\nhoặc Admin và nhận push" as Messages
 }
+Staff -- Messages
 Staff -- Login
 Staff -- Bookings
 Staff -- CheckIn

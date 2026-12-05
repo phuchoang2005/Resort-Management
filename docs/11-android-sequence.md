@@ -411,3 +411,33 @@ sequenceDiagram
 ```
 
 Admin có thể tạo/sửa/vô hiệu hóa loại phòng, phòng, dịch vụ, slot và tài khoản nhân viên trên **Android hoặc WebUI** qua cùng `/admin/*` API. Ví dụ trên dùng phòng/loại phòng; các form còn lại theo cùng mẫu request/response/lỗi. Thay đổi không tự đẩy realtime đến client còn lại; tải lại khi mở hoặc bấm Refresh. Nhân viên chỉ được chuyển `AVAILABLE ↔ MAINTENANCE`, không dùng nút này để bỏ qua dọn phòng.
+
+## S10. Gửi tin tức thì và nhận thông báo Android
+
+```mermaid
+sequenceDiagram
+  participant A as Android người gửi
+  participant N as NestJS
+  participant D as PostgreSQL
+  participant F as ntfy nội bộ
+  participant B as Android người nhận
+  opt Có ảnh, video hoặc âm thanh
+    A->>N: Upload media với khóa riêng
+    N-->>A: Attachment đã lưu trên volume
+  end
+  A->>N: POST tin với khóa gửi và attachmentId nếu có
+  N->>D: Kiểm quyền và commit tin cùng việc push
+  N-->>A: Message đã lưu
+  opt Socket người nhận đang kết nối
+    N-->>B: message.created qua WSS
+    B->>B: Cập nhật hội thoại theo seq
+  end
+  N->>F: Worker gửi ID tới bản cài của người nhận
+  F-->>B: Distributor chuyển tín hiệu UnifiedPush
+  opt App ở nền và được phép thông báo
+    B->>B: Hiện thông báo và xử lý thao tác chạm
+    B->>N: GET lịch sử sau khi kiểm phiên
+  end
+```
+
+Ba cặp quyền dùng cùng trình tự. Khi socket gián đoạn, người nhận kết nối lại và lấy các tin sau seq đã đọc từ server.

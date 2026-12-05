@@ -17,7 +17,7 @@ Các làn **Khách, Nhân viên, Admin** là người thao tác. **Ứng dụng 
 | AD08 | Admin quản lý dữ liệu nền | Android Admin/Waku + NestJS catalog/auth |
 | AD09 | Bật/tắt bảo trì phòng | Android staff + NestJS room |
 | AD10 | Offline, retry, xóa phiên | Android core + NestJS idempotency |
-| AD11 | Đặt trải nghiệm và mở bản đồ điểm hẹn | Android service + NestJS service |
+| AD11 | Tin tức thì và thông báo đẩy | Android + NestJS + ntfy nội bộ |
 | AD12 | Yêu cầu xe đưa đón | Android request/staff + NestJS request |
 | AD13 | Khám phá địa điểm, Intent bản đồ và fallback | Android explore + NestJS catalog |
 | AD14 | Dịch vụ riêng: yêu cầu, báo phương án, chấp nhận | Android service/staff + NestJS service |
@@ -104,11 +104,11 @@ Các làn **Khách, Nhân viên, Admin** là người thao tác. **Ứng dụng 
 
 <span id="ad11"></span>
 
-## AD11 — Đặt trải nghiệm resort
+## AD11 — Nhắn tức thì và nhận push
 
-![Activity Diagram AD11: đặt trải nghiệm và mở bản đồ điểm hẹn](diagrams/activity/AD11-experience.svg)
+![Activity Diagram AD11 — Tin trực tiếp và thông báo Android](diagrams/activity/AD11-instant-messaging.svg)
 
-[Nguồn PlantUML AD11](diagrams/activity/AD11-experience.puml). `participants` trừ sức chứa trong transaction; mở bản đồ chỉ xảy ra sau khi khách bấm và không gửi dữ liệu riêng tư.
+[Nguồn PlantUML AD11](diagrams/activity/AD11-instant-messaging.puml). WebSocket cập nhật hội thoại đang mở và ntfy nội bộ chuyển thông báo tới thiết bị nhận. Hội thoại nội bộ dùng cùng luồng. Khi cần chốt giá hoặc giờ phục vụ, khách mở luồng dịch vụ riêng ở [AD14](#ad14).
 
 <span id="ad12"></span>
 

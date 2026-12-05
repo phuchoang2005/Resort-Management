@@ -17,6 +17,60 @@ erDiagram
     boolean active
     datetime created_at
   }
+CONVERSATION {
+    uuid id PK
+    uuid member_a FK
+    uuid member_b FK
+    uuid booking_id FK
+    bigint last_seq
+  }
+  MESSAGE {
+    uuid id PK
+    uuid conversation_id FK
+    uuid sender_id FK
+    bigint seq
+    string body
+    datetime created_at
+    uuid idempotency_key
+  }
+  ATTACHMENT {
+    uuid id PK
+    uuid conversation_id FK
+    uuid uploader_id FK
+    uuid message_id FK,UK
+    uuid upload_key
+    string content_hash
+    string storage_key UK
+    string mime_type
+    bigint byte_size
+    datetime created_at
+  }
+  CONVERSATION ||--o{ ATTACHMENT : scopes
+  USER ||--o{ ATTACHMENT : uploads
+  MESSAGE o|--o| ATTACHMENT : attaches
+  PUSH_DEVICE {
+    uuid installation_id PK
+    uuid user_id FK
+    string endpoint UK
+  }
+  PUSH_JOB {
+    uuid id PK
+    uuid message_id FK
+    uuid installation_id FK
+    uuid recipient_id FK
+    string status
+    datetime retry_at
+  }
+  USER ||--o{ CONVERSATION : member_a
+  USER ||--o{ CONVERSATION : member_b
+  BOOKING o|--o{ CONVERSATION : scopes
+  CONVERSATION ||--o{ MESSAGE : contains
+  USER ||--o{ MESSAGE : sends
+  USER ||--o{ PUSH_DEVICE : registers
+  USER ||--o{ PUSH_JOB : recipient
+  MESSAGE ||--o{ PUSH_JOB : triggers
+  PUSH_DEVICE ||--o{ PUSH_JOB : targets
+
   ROOM_TYPE {
     uuid id PK
     string name
@@ -210,13 +264,15 @@ erDiagram
 
 Các unique có điều kiện của PostgreSQL có thể đặt trong migration SQL nếu Prisma model không biểu diễn được trực tiếp. Migration là nguồn thực thi; sơ đồ chỉ là hợp đồng thiết kế. Không dựa vào khóa ngoại để thay thế kiểm tra quyền hay trạng thái nghiệp vụ.
 
+Hai ID thành viên được sắp cố định với CHECK(member_a < member_b). Dùng hai unique index có điều kiện cho (member_a, member_b) khi booking_id NULL và (booking_id, member_a, member_b) khi có booking. Hai lệnh mở đồng thời phải nhận cùng conversationId. MESSAGE có UNIQUE(conversation_id, seq) và UNIQUE(conversation_id, sender_id, idempotency_key). ATTACHMENT có UNIQUE(conversation_id, uploader_id, upload_key). message_id có thể NULL trong thời gian chờ gửi. PUSH_JOB có UNIQUE(message_id, installation_id). Khi thu hồi bản cài, xóa các job của bản cài đó trong cùng transaction.
+
 ## Quy tắc toàn vẹn theo transaction
 
 1. **Check-in:** booking `CONFIRMED`, đúng ngày hợp lệ và room `AVAILABLE`; đổi booking/room và tạo `INVOICE` + item `ROOM` trong một transaction.
-2. **Đặt/hủy dịch vụ:** chỉ khi booking `CHECKED_IN` và invoice chưa thanh toán; cập nhật lượt dịch vụ và item hóa đơn cùng transaction, giữ `price_snapshot_vnd`. Trải nghiệm trừ chỗ theo `participants`; nhân viên hủy phải lưu lý do.
+2. **Đặt/hủy dịch vụ:** chỉ khi booking `CHECKED_IN` và invoice chưa thanh toán; cập nhật lượt dịch vụ và item hóa đơn cùng transaction, giữ `price_snapshot_vnd`. Lượt dịch vụ trừ chỗ theo `participants`; nhân viên hủy phải lưu lý do.
 3. **Ghi nhận tiền:** server tính `balanceVnd`; chỉ ghi `PAYMENT_RECORD` khi không còn dịch vụ `BOOKED`, số dư dương và chưa có payment; số tiền bằng số dư.
 4. **Check-out:** cần hóa đơn đã trả đủ; đổi booking thành `CHECKED_OUT`, room thành `DIRTY`, tạo `SUPPORT_REQUEST` `source=CHECKOUT` và lịch sử `NEW` trong một transaction.
 5. **Dọn xong:** chỉ người đã nhận hoàn tất request dọn; đổi request thành `DONE` và room `DIRTY → AVAILABLE` cùng transaction.
 6. **Chấp nhận dịch vụ riêng:** khóa yêu cầu/phương án, kiểm hạn và trạng thái booking, ghi `ACCEPTED` + lượt `CUSTOM` + item hóa đơn nguyên tử; retry cùng key không tạo lượt thứ hai.
 
-Đối chiếu endpoint và mã lỗi tại [hợp đồng API](06-api-contract.md). Sơ đồ không bao gồm ảnh, chat, ca làm, điểm thưởng và các bảng ngoài phạm vi đồ án.
+Đối chiếu endpoint và mã lỗi tại [hợp đồng API](06-api-contract.md). Metadata media thuộc ATTACHMENT. Byte của tệp nằm trên volume riêng. Sơ đồ không bao gồm ca làm, điểm thưởng và các bảng ngoài phạm vi đồ án.

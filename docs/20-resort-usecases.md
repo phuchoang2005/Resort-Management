@@ -1,14 +1,28 @@
-# 20 — Ba use case đặc trưng resort và tùy chỉnh theo ý khách
+# 20 — Ba use case mở rộng cho resort
 
-Ba use case này mở rộng hành trình ở [nghiệp vụ](02-nghiep-vu.md) sau Sprint 1. Chúng dùng lại dịch vụ, yêu cầu và quyền sở hữu hiện có để giữ mục tiêu 9 tuần. `UC-R01` và `UC-R03` có thể mở ứng dụng bản đồ **chỉ theo thao tác của khách**; bản đồ không thay thế xác nhận của server.
+## UC-R01 — Nhắn tin tức thì và thông báo đẩy (US-R01)
 
-## UC-R01 — Đặt trải nghiệm resort
+Trên Android, mỗi cuộc trò chuyện có hai người tham gia. Khách có thể cùng nhân viên làm rõ một yêu cầu đặc thù, chẳng hạn giờ bố trí ghế tắm. Nhân viên có thể hỏi đồng nghiệp về khả năng phục vụ hoặc trao đổi với Admin trong hội thoại nội bộ riêng. Người nhận đang mở hội thoại thấy tin mới tự xuất hiện. Khi ứng dụng ở nền, thông báo đẩy đưa họ trở về đúng cuộc trò chuyện.
 
-- **Tác nhân:** Khách đang `CHECKED_IN`; nhân viên hoàn thành lượt; Admin cấu hình danh mục/slot.
-- **Mục tiêu:** Đặt một hoạt động đặc trưng như lớp nấu ăn, tour vườn hoặc chèo kayak, rồi tìm điểm tập trung.
-- **Luồng chính:** Khách mở **Dịch vụ → Trải nghiệm**, xem mô tả, thời lượng, số người tối đa, điểm hẹn và slot còn chỗ; chọn slot/số người, thêm lưu ý cá nhân, xác nhận giá; server giữ sức chứa và tạo service booking + invoice item; khách xem lịch và bấm **Chỉ đường đến điểm hẹn** nếu có tọa độ.
-- **Ngoại lệ:** Hết chỗ/qua giờ/ngoài kỳ ở trả 409 và tải lại slot. Thời tiết hoặc resort hủy hoạt động cần nhân viên hủy lượt `BOOKED`, vô hiệu item hóa đơn và ghi lý do; không lặng lẽ đánh dấu `DONE`.
-- **Chấp nhận:** Hai khách tranh chỗ cuối chỉ một thành công; `participants` trừ sức chứa thay vì mặc định một; giá chốt không đổi; quay từ bản đồ về đúng lượt đặt. Đây là `Service.category=EXPERIENCE`, dùng engine slot/hóa đơn hiện có.
+| Hai người tham gia | Cách bắt đầu | Vòng đời |
+|---|---|---|
+| Khách ↔ Nhân viên | Khách chọn nhân viên đang hoạt động từ **Hỗ trợ → Nhắn nhân viên**, hoặc nhân viên mở kỳ ở và nhắn cho chủ booking | Một hội thoại cho mỗi cặp trong từng booking. Gửi khi `CHECKED_IN`, xem lại sau check-out |
+| Nhân viên ↔ Nhân viên | Mở **Tin nhắn**, chọn một đồng nghiệp đang hoạt động | Trao đổi nội bộ độc lập với booking |
+| Admin ↔ Nhân viên | Một trong hai mở **Tin nhắn** và chọn người còn lại | Trao đổi nội bộ độc lập với booking |
+
+Chỉ hai thành viên được đọc, gửi và nhận thông báo của hội thoại. Admin không có quyền đọc các cuộc trao đổi khác. Nội dung gửi cho khách không tự chuyển sang hội thoại nội bộ. Nếu phát sinh phí, nhân viên hướng dẫn khách duyệt báo giá qua PB-27 trước khi tạo lượt dịch vụ và ghi hóa đơn.
+
+**Lịch sử và media.** Cả ba cặp được gửi văn bản, một ảnh, video hoặc đoạn âm thanh, có thể kèm chú thích. Ví dụ, khách gửi ảnh vị trí cần đặt ghế tắm để nhân viên xác nhận. Hai người xem lại tin và mở tệp trên thiết bị khác sau khi đăng nhập. Khách và nhân viên vẫn được đọc lịch sử của kỳ ở sau check-out.
+
+**Thông báo nội bộ.** Resort vận hành máy chủ thông báo. Điện thoại muốn nhận push nền cần cài và cấu hình ntfy Android làm distributor UnifiedPush. Nếu thiết bị chỉ dùng ứng dụng resort, người dùng vẫn nhắn trực tiếp khi đang mở app và đọc lại tin sau khi kết nối.
+
+**Nghiệm thu cho từng cặp.** Hai tài khoản gửi và trả lời trên hai thiết bị mà không cần tải lại. Cho thiết bị nhận về nền, gửi tin và chạm thông báo để mở đúng hội thoại. Tạm ngắt mạng, gửi thêm tin rồi kết nối lại để kiểm tra lịch sử đủ, đúng thứ tự và mỗi tin chỉ xuất hiện một lần. Khi khách từ chối quyền thông báo, họ vẫn thấy tin mới trong ứng dụng.
+
+Gửi ảnh, video và âm thanh, cuộn qua nhiều trang và mở tệp từ thiết bị thứ hai sau khi server khởi động lại. Thử tải tệp của hội thoại khác và gửi tệp vượt giới hạn.
+
+Thử mở hội thoại bằng tài khoản thứ ba, gửi sau check-out, dùng lại khóa gửi sau timeout và mở thông báo cũ sau khi đổi tài khoản. Tài khoản thứ ba và phiên đăng nhập mới không đọc được tin. Tin mới sau check-out bị từ chối. Retry cùng khóa và nội dung trả về đúng tin đã lưu. [API và sự kiện](06-api-contract.md) · [Thiết kế Android và push](18-android-implementation.md) · [Hoạt động AD11](13-activity-diagrams.md#ad11)
+
+Xem [bộ sơ đồ UML và sequence riêng cho US-R01](22-instant-messaging-uml.md) để đối chiếu các tương tác giữa Android, NestJS, PostgreSQL, volume media và ntfy.
 
 ## UC-R02 — Yêu cầu xe đưa đón trong resort
 
@@ -33,6 +47,6 @@ Ba use case này mở rộng hành trình ở [nghiệp vụ](02-nghiep-vu.md) s
 | Hỗ trợ có sẵn | Loại `HOUSEKEEPING`/`AMENITY`/`MAINTENANCE`/`TRANSFER` và mô tả **Chi tiết theo ý bạn** tối đa 500 ký tự | Mô tả tự do là phần bắt buộc; UI gợi ý ví dụ nhưng không giới hạn vào preset. Nhân viên thấy nguyên văn, có thể ghi `resolutionNote` khi hoàn thành. |
 | Hỗ trợ ngoài danh mục | Chọn `OTHER`, mô tả mục tiêu, thời gian mong muốn và lưu ý tùy ý | Cùng workflow yêu cầu; nhân viên có thể nhận, hoàn thành hoặc từ chối có lý do. |
 | Dịch vụ có sẵn | Chọn service/slot/số người; `specialInstructions` tối đa 500 ký tự cho khẩu vị, dị ứng, khả năng tiếp cận, bố trí riêng… | Server lưu vào lượt đặt và nhân viên phải thấy trước khi thực hiện. Ghi chú không tự đổi giá/slot; nếu không thể đáp ứng, nhân viên hủy lượt trước giờ bắt đầu, vô hiệu item hóa đơn và ghi lý do. |
-| Dịch vụ tùy chỉnh hoàn toàn hoặc cần đổi giá/giờ | Chọn **Dịch vụ theo yêu cầu** hoặc từ service có sẵn, nhập mô tả, thời gian mong muốn, số người | Tạo `CustomServiceRequest` `PENDING_REVIEW`, **chưa** giữ chỗ/ghi hóa đơn. Nhân viên xác nhận khả năng phục vụ và gửi **một** phương án gồm giờ, giá VND, mô tả và hạn chấp nhận (`OFFERED`); khách chấp nhận (`ACCEPTED`) hoặc từ chối (`DECLINED`). Chỉ khi chấp nhận phương án còn hiệu lực, server kiểm tra trạng thái booking và tạo lượt dịch vụ một lần + invoice item trong transaction. Phương án hết hạn thành `EXPIRED`; khách có thể tạo yêu cầu mới. Không có chat, thương lượng nhiều vòng hoặc thanh toán online trong bản đầu. |
+| Dịch vụ tùy chỉnh hoàn toàn hoặc cần đổi giá/giờ | Chọn **Dịch vụ theo yêu cầu** hoặc từ service có sẵn, nhập mô tả, thời gian mong muốn, số người | Tạo `CustomServiceRequest` `PENDING_REVIEW`, **chưa** giữ chỗ/ghi hóa đơn. Nhân viên xác nhận khả năng phục vụ và gửi **một** phương án gồm giờ, giá VND, mô tả và hạn chấp nhận (`OFFERED`); khách chấp nhận (`ACCEPTED`) hoặc từ chối (`DECLINED`). Chỉ khi chấp nhận phương án còn hiệu lực, server kiểm tra trạng thái booking và tạo lượt dịch vụ một lần + invoice item trong transaction. Phương án hết hạn thành `EXPIRED`; khách có thể tạo yêu cầu mới. Mỗi yêu cầu chỉ có một phương án chính thức. |
 
 Khách không được tự gửi giá hay trạng thái. Các lệnh tạo yêu cầu, tạo phương án và chấp nhận phương án mang `Idempotency-Key`; timeout chỉ cho phép kiểm tra lại trạng thái hoặc retry cùng payload/key. Quy tắc từ chối/hủy phải giữ lịch sử và cập nhật hóa đơn cùng transaction. [API contract](06-api-contract.md) chốt field và endpoint; [routing](19-android-review-routing.md) chốt đường đi trong app.

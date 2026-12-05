@@ -125,7 +125,7 @@ ID server lưu bằng `TEXT` UUID; ngày phòng lưu `TEXT` chuẩn `YYYY-MM-DD`
 | `Service`, `ServiceSlot`, `ServiceBooking` | ba bảng cache tương ứng | `remaining` chỉ là ảnh chụp lần tải cuối; ghi chú/số người/lý do hủy do server trả |
 | `Invoice`, `InvoiceItem` | hai bảng cache tương ứng | Không tính lại để quyết định thanh toán |
 | `SupportRequest`, `RequestHistory` | hai bảng cache tương ứng | Dùng để xem tiến độ đã tải |
-| `ResortPlace`, `CustomServiceRequest`, `TransferDetail` | Không cache trong bản 9 tuần | GET lại từ server khi mở/tải lại; không suy đoán trạng thái từ cache |
+| `Conversation`, `Message`, `Attachment`, `ResortPlace`, `CustomServiceRequest`, `TransferDetail` | Không cache trong bản 9 tuần | GET khi mở. Hội thoại nhận sự kiện WebSocket và tải bù theo seq khi kết nối lại |
 | `User`, `PaymentRecord`, `IdempotencyRecord` | Không cache | Phiên ở Keystore; idempotency do server quản lý |
 
 ## Quy tắc ghi, đọc và xóa cache

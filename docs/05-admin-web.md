@@ -13,7 +13,7 @@ WebUI là **kênh quản trị bổ sung**; Admin cũng thực hiện các tác 
 | Khung dịch vụ | Tạo/sửa khung giờ và sức chứa; không giảm dưới số lượt đã xác nhận |
 | Nhân viên | Tạo tài khoản, đổi trạng thái hoạt động; mật khẩu khởi tạo đổi qua quy trình đơn giản hoặc seed demo |
 
-Không có dashboard doanh thu, báo cáo, chat, quản lý booking hay xử lý yêu cầu trên WebUI hoặc màn Admin mobile. Admin cần nhìn thấy lỗi nghiệp vụ server trả về khi sửa cấu hình, ví dụ không thể chuyển phòng đang có khách sang bảo trì. Các giao diện có cùng quyền và cùng tập CRUD tối thiểu; có thể khác bố cục để phù hợp màn hình.
+Không có dashboard doanh thu, báo cáo, quản lý booking hay xử lý yêu cầu trên WebUI hoặc màn Admin mobile. Admin cần nhìn thấy lỗi nghiệp vụ server trả về khi sửa cấu hình, ví dụ không thể chuyển phòng đang có khách sang bảo trì. Admin Android có thêm hộp thư nhắn nhân viên qua API messaging. Waku chỉ cung cấp giao diện quản trị. Hai giao diện quản trị có cùng quyền và cùng tập CRUD tối thiểu; có thể khác bố cục để phù hợp màn hình.
 
 ## Cách tổ chức nhanh
 

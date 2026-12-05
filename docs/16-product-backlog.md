@@ -10,7 +10,7 @@
 | TV2 | Booking và hóa đơn khách | Phối hợp booking DTO |
 | TV3 | Dịch vụ khách | Phối hợp service DTO |
 | TV4 | Các luồng nhân viên | Phối hợp staff DTO |
-| TV5 | Yêu cầu và Admin Android | Phối hợp Admin/request DTO |
+| TV5 | Yêu cầu, tin nhắn khách và Admin Android | API hội thoại, phối hợp Admin/request DTO |
 | TV6 | Fixture và review contract | NestJS nền, Prisma, seed, API test và Waku; review endpoint do owner feature triển khai |
 
 ## Backlog
@@ -41,7 +41,7 @@
 | PB-21 | F9/L | Test | API test; Android unit/Room/Compose UI test; WebUI production build | Cả nhóm |
 | PB-22 | F9/M | Bàn giao | Seed/README máy mới, APK release candidate, Waku build, rehearsal/video | Cả nhóm |
 | PB-23 | F9/M | Refactor routing/session | Bootstrap, ba role graph, route feature thật, back/deep link guard, bỏ singleton demo runtime | TV1 |
-| PB-24 | F9/M | Trải nghiệm resort | `EXPERIENCE` dùng service slot; số người trừ chỗ, ghi chú, điểm hẹn và hủy có lý do | TV3 + TV4; TV6 review |
+| PB-24 | F9/L | Nhắn tức thì và push (US-R01) | Khách–STAFF, STAFF–STAFF, ADMIN–STAFF. Tin tự hiện, push nội bộ mở đúng hội thoại, lịch sử và media còn sau restart, reconnect và retry không trùng | TV5 + TV4, TV1 tích hợp, TV6 phụ trách push server |
 | PB-25 | F9/M | Xe đưa đón | Request `TRANSFER` có điểm đón/đến, giờ, số người, chi tiết tự do; staff nhận/hoàn thành/từ chối | TV5 + TV4; TV6 review |
 | PB-26 | F9/S | Địa điểm và chỉ đường | Seed + `GET /resort/places`; danh mục/chi tiết; ACTION_VIEW `geo:` và fallback không có app | TV1; TV6 review |
 | PB-27 | F9/L | Dịch vụ tùy chỉnh | Preset có `specialInstructions`; dịch vụ riêng có yêu cầu → một phương án → khách chấp nhận → lượt/hóa đơn, idempotency | TV3 + TV4; TV6 review |

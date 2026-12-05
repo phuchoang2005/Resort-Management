@@ -38,23 +38,30 @@ Kế hoạch gồm 4 sprint × 2 tuần và tuần 9 ổn định/bàn giao. ID 
 
 **Cổng:** không còn đường chết trong route lõi; logout/401 không quay lại graph riêng tư; chứng minh `409 ROOM_UNAVAILABLE`; booking còn sau restart; Android sửa catalog rồi Waku tải lại thấy dữ liệu mới.
 
-## Sprint 3 — Tuần 5–6: check-in, trải nghiệm, hỗ trợ và địa điểm
+## Sprint 3 — Tuần 5–6: check-in, tin nhắn tức thì, hỗ trợ và địa điểm
 
-**Sprint Goal:** Sau check-in, khách đặt được dịch vụ/trải nghiệm, tùy chỉnh ghi chú, gửi hỗ trợ/xe đưa đón; staff nhìn thấy và xử lý từ app. Địa điểm có thể mở bản đồ ngoài app.
+**Sprint Goal:** Sau check-in, khách nhắn trực tiếp cho nhân viên và đặt được dịch vụ, tùy chỉnh ghi chú, gửi hỗ trợ/xe đưa đón; staff nhìn thấy và xử lý từ app. Nhân viên trao đổi với đồng nghiệp hoặc Admin. Cả ba cặp nhận push khi app ở nền. Địa điểm có thể mở bản đồ ngoài app.
 
 | Issue | Owner | PB | Đầu ra |
 |---|---|---|---|
 | S3-01 Check-in/invoice server | TV6 | PB-15 | Transaction booking/room/invoice; TV2 nối hóa đơn khách |
 | S3-02 Staff check-in Android | TV4 | PB-15,23 | Hàng đợi booking, check-in thật, hóa đơn và xử lý trạng thái phòng |
-| S3-03 Service API/experience | TV3 | PB-16,24 | Category, `participants`, `specialInstructions`, capacity/race, hủy staff có lý do; TV6 review |
-| S3-04 Dịch vụ Android | TV3 | PB-16,24 | Preset + trải nghiệm, ghi chú, lịch sử, điểm hẹn; không trừ slot dự đoán |
+| S3-03 Service API | TV3 | PB-16 | `participants`, `specialInstructions`, capacity/race, hủy staff có lý do; TV6 review |
+| S3-04 Dịch vụ Android | TV3 | PB-16 | Dịch vụ theo slot, ghi chú, lịch sử; không trừ slot dự đoán |
 | S3-05 Request API/transfer | TV5 | PB-17,25 | Ownership, claim race/history, `TRANSFER`, decline/reason; TV6 review |
 | S3-06 Request Android | TV5 | PB-17,25 | Form mô tả tự do, xe đưa đón, tiến độ, lỗi/refresh |
 | S3-07 Hàng đợi staff | TV4 | PB-16,17,25 | Complete/claim/decline và xử lý 409; staff thấy ghi chú khách |
 | S3-08 Địa điểm + bản đồ | TV1 | PB-26 | TV6 seed/API; TV1 danh mục, route chi tiết, ACTION_VIEW `geo:` và fallback |
 | S3-09 Contract dịch vụ riêng | TV6 | PB-27 | Schema/DTO/fixture/trạng thái phương án, test quyền và idempotency trước Sprint 4 |
+| S3-10 Hội thoại và lịch sử | TV5 | PB-24 | Tuần 5, API ba cặp, kiểm thành viên, khóa gửi và check-out. TV6 review migration |
+| S3-11 Tin tức thì | TV5 | PB-24 | Gateway WsAdapter, socket theo phiên, phát sau commit và tải bù khi reconnect |
+| S3-12 Hộp thư Android | TV4 | PB-24 | Ba graph dùng chung màn danh bạ, inbox và thread. Hai thiết bị trao đổi trực tiếp |
+| S3-13 Push server | TV6 | PB-24 | ntfy tự host, endpoint bản cài, worker phát push qua mạng resort sau commit và xử lý retry |
+| S3-14 Push Android | TV1 | PB-24 | Distributor ntfy Android, channel, quyền thông báo, đổi endpoint, deep link qua cold start và logout |
+| S3-15 Media và lịch sử | TV3 | PB-24 | Upload/download có kiểm quyền, volume và metadata, thử khôi phục cùng TV6 |
+| S3-16 Media Android | TV4 | PB-24 | Chọn/xem ảnh, video, audio, gửi lại an toàn và cuộn tải trang cũ |
 
-**Cổng:** APK chạy check-in → trải nghiệm/ghi chú → hỗ trợ/xe đưa đón; API race test và test quyền xanh; thiếu app bản đồ vẫn xem được địa chỉ. Dịch vụ riêng chỉ bắt đầu khi contract/fixture S3-09 được duyệt.
+**Cổng:** APK chạy check-in → khách nhắn → nhân viên trả lời → khách thấy tin tự hiện. Kiểm tra tương tự cho STAFF–STAFF và ADMIN–STAFF, đưa app về nền và chạm push để mở đúng hội thoại. Đăng nhập trên máy thứ hai sau khi khởi động lại server để đọc tin cũ và mở tệp. Kiểm tra thêm đặt dịch vụ có ghi chú và hỗ trợ/xe đưa đón; API race test và test quyền xanh; thiếu app bản đồ vẫn xem được địa chỉ. Dịch vụ riêng chỉ bắt đầu khi contract/fixture S3-09 được duyệt.
 
 ## Sprint 4 — Tuần 7–8: dịch vụ riêng, check-out và ổn định
 
@@ -69,10 +76,10 @@ Kế hoạch gồm 4 sprint × 2 tuần và tuần 9 ổn định/bàn giao. ID 
 | S4-05 Staff xử lý phương án | TV4 | PB-27 | Queue, xác nhận năng lực, nhập giá/giờ/hạn, từ chối có lý do |
 | S4-06 Admin hoàn tất | TV5 | PB-19 | Android/Waku đủ năm nhóm, validation/409 và production build; TV6 review |
 | S4-07 Retry/401/cache và routing | TV1 | PB-20,23 | Stable key, timeout an toàn, deep link guard, xóa phiên và test Back |
-| S4-08 Kiểm thử tích hợp | TV2 | PB-21 | TV2 điều phối test race, ownership, invoice, nhiều user và smoke test Android; các owner sửa lỗi |
+| S4-08 Kiểm thử tích hợp | TV2 | PB-21 | TV2 điều phối test race, ownership, invoice, retry, reconnect, khôi phục DB và media, push sau đổi tài khoản, lịch sử sau check-out, nhiều user và smoke test Android; các owner sửa lỗi |
 | S4-09 Release candidate | TV1 | PB-22 | APK cài được, README URL API/seed và kịch bản demo rõ |
 
-**Cổng:** seed mới → Admin cấu hình → Khách đặt → Staff check-in → trải nghiệm/xe đưa đón/yêu cầu tùy chỉnh → khách duyệt phương án → thanh toán/check-out/dọn. Android chạy toàn bộ; Waku và API build/test xanh. Nếu không qua cổng, tuần 9 sửa lỗi và tài liệu, không lén thay bằng fixture.
+**Cổng:** seed mới → Admin cấu hình → Khách đặt → Staff check-in → tin nhắn tức thì/xe đưa đón/yêu cầu tùy chỉnh → khách duyệt phương án → thanh toán/check-out/dọn. Android chạy toàn bộ; Waku và API build/test xanh. Nếu không qua cổng, tuần 9 sửa lỗi và tài liệu, không lén thay bằng fixture.
 
 ## Tuần 9 — Ổn định và bàn giao
 

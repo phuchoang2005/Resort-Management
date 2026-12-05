@@ -20,7 +20,9 @@ rectangle "Ứng dụng Android + NestJS API" {
   usecase "Kiểm tra phòng còn\ntrống và giá tại server" as ValidateRoom
   usecase "Kiểm tra slot còn chỗ\nvà kỳ lưu trú" as ValidateSlot
   usecase "Kiểm tra quyền sở hữu\nvà trạng thái" as Authorize
+  usecase "Nhắn nhân viên và nhận push" as Messages
 }
+Guest -- Messages
 Guest -- Register
 Guest -- Login
 Guest -- Catalog

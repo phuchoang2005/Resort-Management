@@ -40,6 +40,8 @@ Chiều phụ thuộc là `app → feature → core` và `app → core`. Feature
 
 Mỗi màn có tối thiểu `Loading`, `Content`, `Empty` và `Error(retry)`. Mutation có trạng thái đang gửi để ngăn double tap. Thành công chỉ hiển thị sau response server; timeout không được tự suy đoán thành công.
 
+Ba vai trò dùng chung hộp thư Android. HTTPS ghi tin và lấy lịch sử, WebSocket đưa tin mới vào Compose, ntfy do resort vận hành chuyển thông báo qua UnifiedPush khi người nhận ở nền. [Triển khai US-R01](18-android-implementation.md)
+
 ## Cấu hình Android
 
 - Base URL được inject từ build configuration; emulator dùng địa chỉ phù hợp để truy cập máy phát triển, thiết bị thật dùng địa chỉ mạng LAN hoặc môi trường HTTPS.

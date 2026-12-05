@@ -2,13 +2,14 @@
 !include ../_theme.puml
 title UC04 — Ba use case đặc trưng resort
 left to right direction
+actor "Admin" as Admin
 actor "Khách" as Guest
 actor "Nhân viên" as Staff
 actor "Ứng dụng bản đồ" as Maps
 rectangle "Ứng dụng Android + NestJS API" {
-  usecase "Đặt trải nghiệm resort" as Experience
-  usecase "Chọn slot/số người\nvà ghi chú tùy chỉnh" as ChooseSlot
-  usecase "Xem điểm hẹn" as Meeting
+  usecase "Nhắn khách – nhân viên theo kỳ ở" as Messages
+  usecase "Nhắn đồng nghiệp" as Colleague
+  usecase "Nhắn Admin – nhân viên" as Internal
   usecase "Yêu cầu xe đưa đón" as Transfer
   usecase "Mô tả chi tiết\ntheo ý khách" as Customize
   usecase "Theo dõi yêu cầu" as Track
@@ -19,7 +20,11 @@ rectangle "Ứng dụng Android + NestJS API" {
   usecase "Báo một phương án" as Offer
   usecase "Chấp nhận phương án" as Accept
 }
-Guest -- Experience
+Guest -- Messages
+Staff -- Messages
+Staff -- Colleague
+Staff -- Internal
+Admin -- Internal
 Guest -- Transfer
 Guest -- Track
 Guest -- Places
@@ -28,9 +33,7 @@ Guest -- Accept
 Staff -- Process
 Staff -- Offer
 Maps -- OpenMap
-Experience .> ChooseSlot : <<include>>
 Transfer .> Customize : <<include>>
 CustomService .> Customize : <<include>>
-OpenMap .> Meeting : <<extend>>
 OpenMap .> Places : <<extend>>
 @enduml
