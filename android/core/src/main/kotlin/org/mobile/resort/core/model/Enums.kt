@@ -6,9 +6,9 @@ enum class RoomStatus { AVAILABLE, OCCUPIED, DIRTY, MAINTENANCE }
 
 enum class ServiceBookingStatus { BOOKED, DONE, CANCELLED }
 
-enum class RequestStatus { NEW, IN_PROGRESS, DONE, CANCELLED }
+enum class RequestStatus { NEW, IN_PROGRESS, DONE, DECLINED, CANCELLED }
 
-enum class RequestType { HOUSEKEEPING, AMENITY, MAINTENANCE, OTHER }
+enum class RequestType { HOUSEKEEPING, AMENITY, MAINTENANCE, TRANSFER, OTHER }
 
 enum class RequestSource { GUEST, CHECKOUT }
 

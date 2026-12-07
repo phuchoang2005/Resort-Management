@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
@@ -75,6 +76,8 @@ private const val ADMIN_ROOMS = "admin/rooms"
 private const val ADMIN_SERVICES = "admin/services"
 private const val ADMIN_SERVICE_SLOTS = "admin/service-slots"
 private const val ADMIN_STAFF = "admin/staff"
+private const val MESSAGING_INBOX = "messaging"
+private const val MESSAGING_THREAD = "messaging/{conversationId}"
 
 fun graphFor(session: Session?): String = when (session?.role) {
     null -> LOGIN
@@ -86,18 +89,24 @@ fun graphFor(session: Session?): String = when (session?.role) {
 @Composable
 fun AppNavHost(container: AppContainer) {
     val navController = rememberNavController()
+    val context = LocalContext.current
     val session by container.sessionManager.session.collectAsStateWithLifecycle()
     val start = remember { graphFor(container.sessionManager.session.value) }
 
     LaunchedEffect(session) {
+        if (session == null) {
+            context.cacheDir.listFiles()?.filter { it.name.startsWith("chat-") }?.forEach { it.delete() }
+            container.staffFeatureFactory.repository.clear()
+        }
         navController.navigate(graphFor(session)) {
             popUpTo(navController.graph.id)
             launchSingleTop = true
         }
     }
 
-    val logout = container.sessionManager::logout
+    val logout = { container.sessionManager.logout() }
     val name = session?.fullName.orEmpty()
+    val messagingApi = remember(container.sessionManager) { MessagingApi(container.sessionManager) }
 
     NavHost(navController, startDestination = start) {
         composable(LOGIN) {
@@ -114,6 +123,8 @@ fun AppNavHost(container: AppContainer) {
                     onLogout = logout,
                     primaryActionLabel = "Yêu cầu hỗ trợ",
                     onPrimaryAction = { navController.navigate(GUEST_REQUESTS) },
+                    secondaryActionLabel = "Tin nhắn",
+                    onSecondaryAction = { navController.navigate(MESSAGING_INBOX) },
                 )
             }
             composable(GUEST_REQUESTS) {
@@ -156,6 +167,7 @@ fun AppNavHost(container: AppContainer) {
                     onServices = { navController.navigate(STAFF_SERVICES) },
                     onRequests = { navController.navigate(STAFF_REQUESTS) },
                     onRooms = { navController.navigate(STAFF_ROOMS) },
+                    onMessaging = { navController.navigate(MESSAGING_INBOX) },
                     onLogout = logout,
                 )
             }
@@ -184,7 +196,7 @@ fun AppNavHost(container: AppContainer) {
             }
             composable(STAFF_REQUESTS) {
                 val vm: StaffRequestsViewModel = viewModel(factory = viewModelFactory {
-                    initializer { StaffRequestsViewModel(container.staffFeatureFactory.repository, name) }
+                    initializer { StaffRequestsViewModel(container.staffFeatureFactory.repository, name, session?.userId) }
                 })
                 StaffRequestsRoute(vm)
             }
@@ -238,6 +250,7 @@ fun AppNavHost(container: AppContainer) {
                     onServices = { navController.navigate(ADMIN_SERVICES) },
                     onServiceSlots = { navController.navigate(ADMIN_SERVICE_SLOTS) },
                     onStaff = { navController.navigate(ADMIN_STAFF) },
+                    onMessages = { navController.navigate(MESSAGING_INBOX) },
                     onLogout = logout,
                 )
             }
@@ -271,6 +284,23 @@ fun AppNavHost(container: AppContainer) {
                 })
                 StaffAccountsRoute(vm)
             }
+        }
+        composable(MESSAGING_INBOX) {
+            MessagingInbox(
+                api = messagingApi,
+                userId = session?.userId.orEmpty(),
+                role = session?.role,
+                onOpenThread = { id -> navController.navigate("messaging/$id") },
+                onBack = { navController.popBackStack() },
+            )
+        }
+        composable(MESSAGING_THREAD, arguments = listOf(navArgument("conversationId") { type = NavType.StringType })) { entry ->
+            MessagingThread(
+                api = messagingApi,
+                conversationId = entry.arguments?.getString("conversationId").orEmpty(),
+                userId = session?.userId.orEmpty(),
+                onBack = { navController.popBackStack() },
+            )
         }
     }
 }

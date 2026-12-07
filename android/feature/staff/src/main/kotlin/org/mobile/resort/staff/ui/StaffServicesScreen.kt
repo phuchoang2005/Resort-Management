@@ -34,7 +34,9 @@ fun StaffServicesScreen(
     uiState: StaffServicesUiState,
     onFilterSelected: (ServiceBookingStatus?) -> Unit,
     onRequestComplete: (StaffServiceItem) -> Unit,
+    onRequestCancel: (StaffServiceItem) -> Unit = {},
     onConfirmComplete: () -> Unit,
+    onReasonChange: (String) -> Unit = {},
     onDismissDialog: () -> Unit,
     onRetry: () -> Unit,
     modifier: Modifier = Modifier
@@ -96,7 +98,8 @@ fun StaffServicesScreen(
                         ) { serviceItem ->
                             StaffServiceCard(
                                 service = serviceItem,
-                                onCompleteClick = { onRequestComplete(serviceItem) }
+                                onCompleteClick = { onRequestComplete(serviceItem) },
+                                onCancelClick = { onRequestCancel(serviceItem) }
                             )
                         }
                     }
@@ -107,6 +110,9 @@ fun StaffServicesScreen(
                 StaffServiceConfirmDialog(
                     service = serviceItem,
                     isSubmitting = uiState.isSubmitting,
+                    actionType = uiState.actionType,
+                    reason = uiState.reason,
+                    onReasonChange = onReasonChange,
                     onConfirm = onConfirmComplete,
                     onDismiss = onDismissDialog
                 )

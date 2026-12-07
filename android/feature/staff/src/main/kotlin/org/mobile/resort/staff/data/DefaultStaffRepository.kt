@@ -94,6 +94,16 @@ class DefaultStaffRepository : StaffRepository {
         updated
     }
 
+    override suspend fun cancelService(serviceBookingId: String, reason: String): Result<StaffServiceItem> = runCatching {
+        require(reason.isNotBlank()) { "Cần nhập lý do hủy dịch vụ" }
+        val item = _serviceBookings.value.firstOrNull { it.id == serviceBookingId }
+            ?: throw IllegalArgumentException("Không tìm thấy dịch vụ $serviceBookingId")
+        check(item.status == ServiceBookingStatus.BOOKED) { "Chỉ hủy được dịch vụ đang chờ" }
+        val updated = item.copy(status = ServiceBookingStatus.CANCELLED)
+        _serviceBookings.replaceWhere({ it.id == serviceBookingId }) { updated }
+        updated
+    }
+
     override suspend fun claimRequest(requestId: String, staffName: String): Result<StaffRequestItem> = runCatching {
         require(staffName.isNotBlank()) { "Tên nhân viên tiếp nhận không được trống" }
         val item = _requests.value.firstOrNull { it.id == requestId }
@@ -115,6 +125,17 @@ class DefaultStaffRepository : StaffRepository {
                 it.copy(status = RoomStatus.AVAILABLE)
             }
         }
+        updated
+    }
+
+    override suspend fun declineRequest(requestId: String, reason: String): Result<StaffRequestItem> = runCatching {
+        require(reason.isNotBlank()) { "Cần nhập lý do từ chối" }
+        val item = _requests.value.firstOrNull { it.id == requestId }
+            ?: throw IllegalArgumentException("Không tìm thấy yêu cầu $requestId")
+        check(item.status == RequestStatus.NEW || item.status == RequestStatus.IN_PROGRESS) { "Không thể từ chối yêu cầu đã kết thúc" }
+        check(!item.title.startsWith(CLEANING_PREFIX, ignoreCase = true)) { "Không thể từ chối yêu cầu dọn phòng sau check-out" }
+        val updated = item.copy(status = RequestStatus.DECLINED)
+        _requests.replaceWhere({ it.id == requestId }) { updated }
         updated
     }
 

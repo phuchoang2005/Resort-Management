@@ -25,6 +25,8 @@ android {
 
 dependencies {
     implementation(project(":core"))
+    implementation(libs.ktor.client.core)
+    implementation(libs.kotlinx.serialization.json)
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.compose.ui)
@@ -33,5 +35,6 @@ dependencies {
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.ktor.client.mock)
     debugImplementation(libs.androidx.compose.ui.tooling)
 }

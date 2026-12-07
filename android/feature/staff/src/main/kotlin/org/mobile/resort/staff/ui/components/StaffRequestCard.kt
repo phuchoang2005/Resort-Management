@@ -26,6 +26,7 @@ fun StaffRequestCard(
     canComplete: Boolean,
     onClaimClick: () -> Unit,
     onCompleteClick: () -> Unit,
+    onDeclineClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Card(
@@ -68,28 +69,19 @@ fun StaffRequestCard(
             Spacer(modifier = Modifier.height(10.dp))
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             Spacer(modifier = Modifier.height(10.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column {
-                    Text(
-                        text = "Nhân viên phụ trách",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Text(
-                        text = request.assignedStaff ?: "Chưa phân công",
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                }
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    text = "Nhân viên phụ trách: ${request.assignedStaff ?: "Chưa phân công"}",
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.SemiBold
+                )
                 StaffRequestAction(
                     status = request.status,
                     canComplete = canComplete,
                     onClaimClick = onClaimClick,
-                    onCompleteClick = onCompleteClick
+                    onCompleteClick = onCompleteClick,
+                    onDeclineClick = onDeclineClick,
+                    canDecline = request.source != org.mobile.resort.core.model.RequestSource.CHECKOUT && (request.status == org.mobile.resort.core.model.RequestStatus.NEW || canComplete)
                 )
             }
         }

@@ -8,14 +8,16 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.mobile.resort.core.model.RequestStatus
+import org.mobile.resort.core.model.RequestSource
 import org.mobile.resort.staff.data.StaffRepository
 import org.mobile.resort.staff.ui.model.StaffRequestItem
 
 class StaffRequestsViewModel(
     private val repository: StaffRepository,
-    private val staffName: String
+    private val staffName: String,
+    private val staffId: String? = null
 ) : ViewModel() {
-    private val _uiState = MutableStateFlow(StaffRequestsUiState(staffName = staffName, isLoading = true))
+    private val _uiState = MutableStateFlow(StaffRequestsUiState(staffName = staffName, staffId = staffId, isLoading = true))
     val uiState: StateFlow<StaffRequestsUiState> = _uiState.asStateFlow()
 
     init {
@@ -46,14 +48,20 @@ class StaffRequestsViewModel(
         if (_uiState.value.isSubmitting) return
         val allowed = when (action) {
             StaffRequestActionType.CLAIM -> request.status == RequestStatus.NEW
-            StaffRequestActionType.COMPLETE -> request.status == RequestStatus.IN_PROGRESS && request.assignedStaff == staffName
+            StaffRequestActionType.COMPLETE -> request.status == RequestStatus.IN_PROGRESS && isMine(request)
+            StaffRequestActionType.DECLINE -> request.source != RequestSource.CHECKOUT && (request.status == RequestStatus.NEW || (request.status == RequestStatus.IN_PROGRESS && isMine(request)))
         }
         if (!allowed) {
             _uiState.update { it.copy(errorMessage = "Yêu cầu đã thay đổi hoặc không thuộc bạn. Hãy tải lại.") }
             return
         }
-        _uiState.update { it.copy(selectedRequestForAction = request, actionType = action, errorMessage = null, successMessage = null) }
+        _uiState.update { it.copy(selectedRequestForAction = request, actionType = action, reason = "", errorMessage = null, successMessage = null) }
     }
+
+    private fun isMine(request: StaffRequestItem): Boolean =
+        if (staffId != null && request.assignedStaffId != null) request.assignedStaffId == staffId else request.assignedStaff == staffName
+
+    fun updateReason(value: String) { _uiState.update { it.copy(reason = value.take(500)) } }
 
     fun dismissDialog() {
         if (!_uiState.value.isSubmitting) {
@@ -70,6 +78,13 @@ class StaffRequestsViewModel(
             val result = when (action) {
                 StaffRequestActionType.CLAIM -> repository.claimRequest(selected.id, staffName)
                 StaffRequestActionType.COMPLETE -> repository.completeRequest(selected.id)
+                StaffRequestActionType.DECLINE -> {
+                    if (_uiState.value.reason.isBlank()) {
+                        _uiState.update { it.copy(isSubmitting = false, errorMessage = "Nhập lý do từ chối") }
+                        return@launch
+                    }
+                    repository.declineRequest(selected.id, _uiState.value.reason)
+                }
             }
             result.onSuccess {
                 _uiState.update { it.copy(isSubmitting = false, selectedRequestForAction = null, actionType = null, successMessage = "Cập nhật yêu cầu thành công") }

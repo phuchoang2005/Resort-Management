@@ -65,9 +65,11 @@ class CheckOutViewModel(
                     }
                 }
                 .onFailure { error ->
+                    val latest = repository.loadCheckOut(bookingId).getOrNull()
                     _uiState.update {
                         it.copy(
                             isLoading = false,
+                            checkOutItem = latest ?: it.checkOutItem,
                             errorMessage = error.message ?: "Không thể hoàn tất trả phòng."
                         )
                     }

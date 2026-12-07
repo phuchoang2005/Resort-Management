@@ -20,7 +20,9 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -39,8 +41,15 @@ fun StaffHome(
     onServices: () -> Unit,
     onRequests: () -> Unit,
     onRooms: () -> Unit,
+    onMessaging: () -> Unit,
     onLogout: () -> Unit,
 ) {
+    var reloadToken by rememberSaveable { mutableIntStateOf(0) }
+    var loadError by rememberSaveable { mutableStateOf<String?>(null) }
+    LaunchedEffect(repository, reloadToken) {
+        val results = listOf(repository.loadBookings(), repository.loadServiceBookings(), repository.loadRequests(), repository.loadRooms())
+        loadError = results.firstNotNullOfOrNull { it.exceptionOrNull()?.message }
+    }
     val bookings by repository.bookings.collectAsStateWithLifecycle()
     val services by repository.serviceBookings.collectAsStateWithLifecycle()
     val requests by repository.requests.collectAsStateWithLifecycle()
@@ -51,6 +60,7 @@ fun StaffHome(
         1 -> listOf(
             StaffDestination("Dịch vụ", "Xử lý lượt đặt dịch vụ", services.size, onServices),
             StaffDestination("Yêu cầu", "Tiếp nhận và hoàn tất yêu cầu", requests.size, onRequests),
+            StaffDestination("Tin nhắn", "Trao đổi với khách và đồng nghiệp", 0, onMessaging),
         )
         else -> listOf(StaffDestination("Trạng thái phòng", "Bảo trì và yêu cầu dọn phòng", rooms.size, onRooms))
     }
@@ -83,6 +93,12 @@ fun StaffHome(
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text("Xin chào, $fullName", style = MaterialTheme.typography.headlineSmall)
                     Text("Chọn công việc cần xử lý", style = MaterialTheme.typography.bodyMedium)
+                }
+            }
+            if (loadError != null) item {
+                Column {
+                    Text(loadError ?: "Không thể tải dữ liệu", color = MaterialTheme.colorScheme.error)
+                    Button(onClick = { reloadToken++ }) { Text("Tải lại") }
                 }
             }
             items(destinations, key = { it.title }) { destination ->

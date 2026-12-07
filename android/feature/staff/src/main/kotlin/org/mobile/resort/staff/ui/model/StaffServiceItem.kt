@@ -9,7 +9,9 @@ data class StaffServiceItem(
     val roomNumber: String,
     val startsAt: String,
     val priceVnd: Long,
-    val status: ServiceBookingStatus
+    val status: ServiceBookingStatus,
+    val bookingId: String = "",
+    val specialInstructions: String? = null
 )
 
 val dummyStaffServiceItem = StaffServiceItem(

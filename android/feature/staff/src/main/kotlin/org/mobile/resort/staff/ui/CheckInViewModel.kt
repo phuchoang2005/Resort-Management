@@ -21,20 +21,20 @@ class CheckInViewModel(
     }
 
     fun load() {
-        val booking = repository.findBooking(bookingId)
-        val room = booking?.let { repository.findRoomByNumber(it.roomNumber) }
-        _uiState.value = if (booking == null) {
-            CheckInUiState(
-                isLoading = false,
-                errorMessage = "Không tìm thấy thông tin đặt phòng ($bookingId)."
-            )
-        } else {
-            CheckInUiState(
-                isLoading = false,
-                booking = booking,
-                room = room,
-                errorMessage = if (room == null) "Không tìm thấy thông tin phòng ${booking.roomNumber}." else null
-            )
+        viewModelScope.launch {
+            val bookings = repository.loadBookings()
+            val rooms = repository.loadRooms()
+            val booking = repository.findBooking(bookingId)
+            val room = booking?.let { repository.findRoomByNumber(it.roomNumber) }
+            val failure = bookings.exceptionOrNull() ?: rooms.exceptionOrNull()
+            _uiState.value = if (failure != null) {
+                CheckInUiState(isLoading = false, errorMessage = failure.message ?: "Không thể tải đặt phòng")
+            } else if (booking == null) {
+                CheckInUiState(isLoading = false, errorMessage = "Không tìm thấy thông tin đặt phòng ($bookingId).")
+            } else {
+                CheckInUiState(isLoading = false, booking = booking, room = room,
+                    errorMessage = if (room == null) "Không tìm thấy thông tin phòng ${booking.roomNumber}." else null)
+            }
         }
     }
 
@@ -55,9 +55,13 @@ class CheckInViewModel(
                     }
                 }
                 .onFailure { error ->
+                    val latestBooking = repository.findBooking(bookingId)
+                    val latestRoom = latestBooking?.let { repository.findRoomByNumber(it.roomNumber) }
                     _uiState.update {
                         it.copy(
                             isLoading = false,
+                            booking = latestBooking ?: it.booking,
+                            room = latestRoom ?: it.room,
                             errorMessage = error.message ?: "Không thể nhận phòng."
                         )
                     }

@@ -16,6 +16,7 @@ fun StaffRequestsRoute(
         onFilterSelected = viewModel::selectFilter,
         onRequestAction = viewModel::requestAction,
         onConfirmAction = viewModel::confirmAction,
+        onReasonChange = viewModel::updateReason,
         onDismissDialog = viewModel::dismissDialog,
         onRetry = viewModel::refresh,
         modifier = modifier

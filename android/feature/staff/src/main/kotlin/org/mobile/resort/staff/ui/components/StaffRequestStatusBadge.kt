@@ -36,6 +36,11 @@ fun StaffRequestStatusBadge(
             MaterialTheme.colorScheme.errorContainer,
             MaterialTheme.colorScheme.onErrorContainer
         )
+        RequestStatus.DECLINED -> Triple(
+            "Đã từ chối",
+            MaterialTheme.colorScheme.errorContainer,
+            MaterialTheme.colorScheme.onErrorContainer
+        )
     }
 
     Surface(

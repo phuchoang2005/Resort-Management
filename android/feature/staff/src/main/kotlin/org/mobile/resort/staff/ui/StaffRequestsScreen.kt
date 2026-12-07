@@ -35,6 +35,7 @@ fun StaffRequestsScreen(
     onFilterSelected: (RequestStatus?) -> Unit,
     onRequestAction: (StaffRequestItem, StaffRequestActionType) -> Unit,
     onConfirmAction: () -> Unit,
+    onReasonChange: (String) -> Unit = {},
     onDismissDialog: () -> Unit,
     onRetry: () -> Unit,
     modifier: Modifier = Modifier
@@ -71,7 +72,7 @@ fun StaffRequestsScreen(
                             newCount = uiState.newCount,
                             inProgressCount = uiState.inProgressCount,
                             doneCount = uiState.doneCount,
-                            cancelledCount = uiState.cancelledCount
+                            cancelledCount = uiState.cancelledCount + uiState.declinedCount
                         )
                     }
 
@@ -83,7 +84,8 @@ fun StaffRequestsScreen(
                             newCount = uiState.newCount,
                             inProgressCount = uiState.inProgressCount,
                             doneCount = uiState.doneCount,
-                            cancelledCount = uiState.cancelledCount
+                            cancelledCount = uiState.cancelledCount,
+                            declinedCount = uiState.declinedCount
                         )
                     }
 
@@ -98,13 +100,14 @@ fun StaffRequestsScreen(
                         ) { requestItem ->
                             StaffRequestCard(
                                 request = requestItem,
-                                canComplete = requestItem.assignedStaff == uiState.staffName,
+                                canComplete = if (uiState.staffId != null && requestItem.assignedStaffId != null) requestItem.assignedStaffId == uiState.staffId else requestItem.assignedStaff == uiState.staffName,
                                 onClaimClick = {
                                     onRequestAction(requestItem, StaffRequestActionType.CLAIM)
                                 },
                                 onCompleteClick = {
                                     onRequestAction(requestItem, StaffRequestActionType.COMPLETE)
-                                }
+                                },
+                                onDeclineClick = { onRequestAction(requestItem, StaffRequestActionType.DECLINE) }
                             )
                         }
                     }
@@ -116,6 +119,8 @@ fun StaffRequestsScreen(
                     request = uiState.selectedRequestForAction,
                     actionType = uiState.actionType,
                     isSubmitting = uiState.isSubmitting,
+                    reason = uiState.reason,
+                    onReasonChange = onReasonChange,
                     onConfirm = onConfirmAction,
                     onDismiss = onDismissDialog
                 )
@@ -162,6 +167,7 @@ fun StaffRequestsScreenPreview() {
                                 StaffRequestActionType.COMPLETE -> item.copy(
                                     status = RequestStatus.DONE
                                 )
+                                StaffRequestActionType.DECLINE -> item.copy(status = RequestStatus.DECLINED)
                             }
                         } else item
                     }

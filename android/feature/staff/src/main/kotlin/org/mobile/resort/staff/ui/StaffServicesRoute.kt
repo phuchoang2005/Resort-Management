@@ -15,7 +15,9 @@ fun StaffServicesRoute(
         uiState = uiState,
         onFilterSelected = viewModel::selectFilter,
         onRequestComplete = viewModel::requestComplete,
+        onRequestCancel = viewModel::requestCancel,
         onConfirmComplete = viewModel::confirmComplete,
+        onReasonChange = viewModel::updateReason,
         onDismissDialog = viewModel::dismissDialog,
         onRetry = viewModel::refresh,
         modifier = modifier
