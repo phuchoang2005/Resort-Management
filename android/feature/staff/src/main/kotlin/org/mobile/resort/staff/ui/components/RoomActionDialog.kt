@@ -14,15 +14,11 @@ import org.mobile.resort.staff.ui.model.StaffRoomItem
 fun RoomActionDialog(
     room: StaffRoomItem,
     actionType: RoomActionType,
+    isSubmitting: Boolean,
     onConfirm: () -> Unit,
     onDismiss: () -> Unit
 ) {
     val (title, description, confirmLabel) = when (actionType) {
-        RoomActionType.MARK_CLEAN -> Triple(
-            "Xác nhận đã dọn phòng",
-            "Phòng ${room.number} (${room.roomTypeName}) đã được dọn sạch và kiểm tra xong. Phòng sẽ chuyển sang trạng thái Sẵn sàng (AVAILABLE).",
-            "Xác nhận hoàn tất"
-        )
         RoomActionType.START_MAINTENANCE -> Triple(
             "Chuyển sang bảo trì",
             "Phòng ${room.number} (${room.roomTypeName}) sẽ được tạm khóa để bảo trì thiết bị và không thể đặt phòng.",
@@ -36,7 +32,7 @@ fun RoomActionDialog(
     }
 
     AlertDialog(
-        onDismissRequest = onDismiss,
+        onDismissRequest = { if (!isSubmitting) onDismiss() },
         title = {
             Text(
                 text = title,
@@ -51,12 +47,12 @@ fun RoomActionDialog(
             )
         },
         confirmButton = {
-            Button(onClick = onConfirm) {
+            Button(onClick = onConfirm, enabled = !isSubmitting) {
                 Text(confirmLabel)
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
+            TextButton(onClick = onDismiss, enabled = !isSubmitting) {
                 Text("Hủy")
             }
         }

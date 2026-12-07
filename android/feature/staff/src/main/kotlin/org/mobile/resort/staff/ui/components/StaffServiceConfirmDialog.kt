@@ -12,11 +12,12 @@ import org.mobile.resort.staff.ui.model.StaffServiceItem
 @Composable
 fun StaffServiceConfirmDialog(
     service: StaffServiceItem,
+    isSubmitting: Boolean,
     onConfirm: () -> Unit,
     onDismiss: () -> Unit
 ) {
     AlertDialog(
-        onDismissRequest = onDismiss,
+        onDismissRequest = { if (!isSubmitting) onDismiss() },
         title = {
             Text(
                 text = "Xác nhận hoàn thành dịch vụ",
@@ -31,12 +32,12 @@ fun StaffServiceConfirmDialog(
             )
         },
         confirmButton = {
-            Button(onClick = onConfirm) {
+            Button(onClick = onConfirm, enabled = !isSubmitting) {
                 Text("Xác nhận")
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
+            TextButton(onClick = onDismiss, enabled = !isSubmitting) {
                 Text("Hủy")
             }
         }

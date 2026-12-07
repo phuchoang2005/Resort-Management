@@ -11,6 +11,7 @@ import org.mobile.resort.core.model.RequestStatus
 @Composable
 fun StaffRequestAction(
     status: RequestStatus,
+    canComplete: Boolean,
     onClaimClick: () -> Unit,
     onCompleteClick: () -> Unit,
     modifier: Modifier = Modifier
@@ -22,11 +23,15 @@ fun StaffRequestAction(
         ) {
             Text("Tiếp nhận")
         }
-        RequestStatus.IN_PROGRESS -> Button(
-            onClick = onCompleteClick,
-            modifier = modifier
-        ) {
-            Text("Hoàn thành")
+        RequestStatus.IN_PROGRESS -> if (canComplete) {
+            Button(onClick = onCompleteClick, modifier = modifier) { Text("Hoàn thành") }
+        } else {
+            Text(
+                text = "Đang được xử lý",
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = modifier
+            )
         }
         RequestStatus.DONE -> Text(
             text = "Đã hoàn thành",

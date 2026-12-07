@@ -25,6 +25,7 @@ import org.mobile.resort.staff.ui.components.StaffServicesEmptyView
 import org.mobile.resort.staff.ui.components.StaffServicesFilterRow
 import org.mobile.resort.staff.ui.components.StaffServicesSummaryHeader
 import org.mobile.resort.staff.ui.components.StaffServicesTopAppBar
+import org.mobile.resort.staff.ui.components.StaffFeedbackBanner
 import org.mobile.resort.staff.ui.model.StaffServiceItem
 import org.mobile.resort.staff.ui.model.dummyStaffServicesList
 
@@ -35,6 +36,7 @@ fun StaffServicesScreen(
     onRequestComplete: (StaffServiceItem) -> Unit,
     onConfirmComplete: () -> Unit,
     onDismissDialog: () -> Unit,
+    onRetry: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Scaffold(
@@ -59,6 +61,11 @@ fun StaffServicesScreen(
                         .padding(horizontal = 16.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
+                    if (uiState.errorMessage != null || uiState.successMessage != null) {
+                        item {
+                            StaffFeedbackBanner(uiState.errorMessage, uiState.successMessage, onRetry)
+                        }
+                    }
                     item {
                         StaffServicesSummaryHeader(
                             booked = uiState.bookedCount,
@@ -99,6 +106,7 @@ fun StaffServicesScreen(
             uiState.selectedServiceForAction?.let { serviceItem ->
                 StaffServiceConfirmDialog(
                     service = serviceItem,
+                    isSubmitting = uiState.isSubmitting,
                     onConfirm = onConfirmComplete,
                     onDismiss = onDismissDialog
                 )
@@ -142,7 +150,8 @@ fun StaffServicesScreenPreview() {
             },
             onDismissDialog = {
                 state = state.copy(selectedServiceForAction = null)
-            }
+            },
+            onRetry = {}
         )
     }
 }

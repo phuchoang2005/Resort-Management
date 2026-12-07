@@ -14,6 +14,7 @@ import org.mobile.resort.staff.ui.model.StaffRequestItem
 fun StaffRequestConfirmDialog(
     request: StaffRequestItem,
     actionType: StaffRequestActionType,
+    isSubmitting: Boolean,
     onConfirm: () -> Unit,
     onDismiss: () -> Unit
 ) {
@@ -31,7 +32,7 @@ fun StaffRequestConfirmDialog(
     }
 
     AlertDialog(
-        onDismissRequest = onDismiss,
+        onDismissRequest = { if (!isSubmitting) onDismiss() },
         title = {
             Text(
                 text = title,
@@ -46,12 +47,12 @@ fun StaffRequestConfirmDialog(
             )
         },
         confirmButton = {
-            Button(onClick = onConfirm) {
+            Button(onClick = onConfirm, enabled = !isSubmitting) {
                 Text(confirmText)
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
+            TextButton(onClick = onDismiss, enabled = !isSubmitting) {
                 Text("Hủy")
             }
         }

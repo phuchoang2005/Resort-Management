@@ -25,6 +25,7 @@ import org.mobile.resort.staff.ui.components.StaffRequestsEmptyView
 import org.mobile.resort.staff.ui.components.StaffRequestsFilterRow
 import org.mobile.resort.staff.ui.components.StaffRequestsSummaryHeader
 import org.mobile.resort.staff.ui.components.StaffRequestsTopAppBar
+import org.mobile.resort.staff.ui.components.StaffFeedbackBanner
 import org.mobile.resort.staff.ui.model.StaffRequestItem
 import org.mobile.resort.staff.ui.model.dummyStaffRequestsList
 
@@ -35,6 +36,7 @@ fun StaffRequestsScreen(
     onRequestAction: (StaffRequestItem, StaffRequestActionType) -> Unit,
     onConfirmAction: () -> Unit,
     onDismissDialog: () -> Unit,
+    onRetry: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Scaffold(
@@ -59,6 +61,11 @@ fun StaffRequestsScreen(
                         .padding(horizontal = 16.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
+                    if (uiState.errorMessage != null || uiState.successMessage != null) {
+                        item {
+                            StaffFeedbackBanner(uiState.errorMessage, uiState.successMessage, onRetry)
+                        }
+                    }
                     item {
                         StaffRequestsSummaryHeader(
                             newCount = uiState.newCount,
@@ -91,6 +98,7 @@ fun StaffRequestsScreen(
                         ) { requestItem ->
                             StaffRequestCard(
                                 request = requestItem,
+                                canComplete = requestItem.assignedStaff == uiState.staffName,
                                 onClaimClick = {
                                     onRequestAction(requestItem, StaffRequestActionType.CLAIM)
                                 },
@@ -107,6 +115,7 @@ fun StaffRequestsScreen(
                 StaffRequestConfirmDialog(
                     request = uiState.selectedRequestForAction,
                     actionType = uiState.actionType,
+                    isSubmitting = uiState.isSubmitting,
                     onConfirm = onConfirmAction,
                     onDismiss = onDismissDialog
                 )
@@ -121,7 +130,8 @@ fun StaffRequestsScreenPreview() {
     var state by remember {
         mutableStateOf(
             StaffRequestsUiState(
-                requests = dummyStaffRequestsList
+                requests = dummyStaffRequestsList,
+                staffName = "Nguyễn Văn B (Kỹ thuật)"
             )
         )
     }
@@ -168,7 +178,8 @@ fun StaffRequestsScreenPreview() {
                     selectedRequestForAction = null,
                     actionType = null
                 )
-            }
+            },
+            onRetry = {}
         )
     }
 }

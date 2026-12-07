@@ -26,6 +26,7 @@ import org.mobile.resort.staff.ui.model.StaffRoomItem
 fun RoomStatusCard(
     room: StaffRoomItem,
     onRequestAction: (StaffRoomItem, RoomActionType) -> Unit,
+    onOpenCleaningRequests: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     OutlinedCard(
@@ -60,10 +61,10 @@ fun RoomStatusCard(
             when (room.status) {
                 RoomStatus.DIRTY -> {
                     Button(
-                        onClick = { onRequestAction(room, RoomActionType.MARK_CLEAN) },
+                        onClick = { onOpenCleaningRequests(room.number) },
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text("Xác nhận đã dọn xong")
+                        Text("Xem việc dọn phòng")
                     }
                 }
                 RoomStatus.AVAILABLE -> {

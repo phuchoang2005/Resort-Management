@@ -8,6 +8,8 @@ data class StaffServicesUiState(
     val selectedFilter: ServiceBookingStatus? = null,
     val selectedServiceForAction: StaffServiceItem? = null,
     val isLoading: Boolean = false,
+    val isSubmitting: Boolean = false,
+    val errorMessage: String? = null,
     val successMessage: String? = null
 ) {
     val filteredServices: List<StaffServiceItem>

@@ -171,7 +171,7 @@ class DefaultStaffRepository : StaffRepository {
     }
 
     private fun isValidRoomTransition(from: RoomStatus, to: RoomStatus): Boolean = when (from) {
-        RoomStatus.DIRTY -> to == RoomStatus.AVAILABLE
+        RoomStatus.DIRTY -> false
         RoomStatus.AVAILABLE -> to == RoomStatus.MAINTENANCE
         RoomStatus.MAINTENANCE -> to == RoomStatus.AVAILABLE
         RoomStatus.OCCUPIED -> false

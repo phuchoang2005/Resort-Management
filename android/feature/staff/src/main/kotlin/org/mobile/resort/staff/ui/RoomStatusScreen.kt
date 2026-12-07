@@ -25,6 +25,7 @@ import org.mobile.resort.staff.ui.components.RoomStatusEmptyView
 import org.mobile.resort.staff.ui.components.RoomStatusFilterRow
 import org.mobile.resort.staff.ui.components.RoomStatusSummaryHeader
 import org.mobile.resort.staff.ui.components.RoomStatusTopAppBar
+import org.mobile.resort.staff.ui.components.StaffFeedbackBanner
 import org.mobile.resort.staff.ui.model.StaffRoomItem
 import org.mobile.resort.staff.ui.model.dummyStaffRoomsList
 
@@ -33,8 +34,10 @@ fun RoomStatusScreen(
     uiState: RoomStatusUiState,
     onFilterSelected: (RoomStatus?) -> Unit,
     onRequestAction: (StaffRoomItem, RoomActionType) -> Unit,
+    onOpenCleaningRequests: (String) -> Unit,
     onConfirmAction: () -> Unit,
     onDismissDialog: () -> Unit,
+    onRetry: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Scaffold(
@@ -59,6 +62,11 @@ fun RoomStatusScreen(
                         .padding(horizontal = 16.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
+                    if (uiState.errorMessage != null || uiState.successMessage != null) {
+                        item {
+                            StaffFeedbackBanner(uiState.errorMessage, uiState.successMessage, onRetry)
+                        }
+                    }
                     item {
                         RoomStatusSummaryHeader(
                             available = uiState.availableCount,
@@ -89,7 +97,8 @@ fun RoomStatusScreen(
                         ) { room ->
                             RoomStatusCard(
                                 room = room,
-                                onRequestAction = onRequestAction
+                                onRequestAction = onRequestAction,
+                                onOpenCleaningRequests = onOpenCleaningRequests
                             )
                         }
                     }
@@ -100,6 +109,7 @@ fun RoomStatusScreen(
                 RoomActionDialog(
                     room = uiState.selectedRoomForAction,
                     actionType = uiState.actionType,
+                    isSubmitting = uiState.isSubmitting,
                     onConfirm = onConfirmAction,
                     onDismiss = onDismissDialog
                 )
@@ -127,12 +137,14 @@ fun RoomStatusScreenPreview() {
                     actionType = action
                 )
             },
+            onOpenCleaningRequests = { roomNumber ->
+                state = state.copy(successMessage = "Mở việc dọn phòng $roomNumber trong Công việc")
+            },
             onConfirmAction = {
                 val room = state.selectedRoomForAction
                 val action = state.actionType
                 if (room != null && action != null) {
                     val newStatus = when (action) {
-                        RoomActionType.MARK_CLEAN -> RoomStatus.AVAILABLE
                         RoomActionType.START_MAINTENANCE -> RoomStatus.MAINTENANCE
                         RoomActionType.FINISH_MAINTENANCE -> RoomStatus.AVAILABLE
                     }
@@ -151,7 +163,8 @@ fun RoomStatusScreenPreview() {
                     selectedRoomForAction = null,
                     actionType = null
                 )
-            }
+            },
+            onRetry = {}
         )
     }
 }

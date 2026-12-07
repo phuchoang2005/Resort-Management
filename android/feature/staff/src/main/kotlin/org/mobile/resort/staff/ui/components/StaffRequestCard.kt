@@ -23,6 +23,7 @@ import org.mobile.resort.staff.ui.model.StaffRequestItem
 @Composable
 fun StaffRequestCard(
     request: StaffRequestItem,
+    canComplete: Boolean,
     onClaimClick: () -> Unit,
     onCompleteClick: () -> Unit,
     modifier: Modifier = Modifier
@@ -86,6 +87,7 @@ fun StaffRequestCard(
                 }
                 StaffRequestAction(
                     status = request.status,
+                    canComplete = canComplete,
                     onClaimClick = onClaimClick,
                     onCompleteClick = onCompleteClick
                 )
