@@ -21,7 +21,7 @@ class DefaultBookingRepositoryTest {
         "b-1", "BK-1", "g-1", "r-1", "2026-12-20", "2026-12-22", 2, "CONFIRMED", 900_000, 1_800_000,
     )
 
-    private class FakeApi(private val failure: Exception? = null, private val booking: BookingDto) : BookingApi {
+    private class FakeApi(var failure: Exception? = null, private val booking: BookingDto) : BookingApi {
         val keys = mutableListOf<String>()
 
         private fun <T> answer(value: T): T = failure?.let { throw it } ?: value
@@ -51,6 +51,32 @@ class DefaultBookingRepositoryTest {
 
         assertEquals("BK-1", result.getOrThrow().code)
         assertEquals(listOf("key-1"), api.keys)
+    }
+
+    @Test
+    fun retryAfterNetworkErrorReusesSameKey() = runTest {
+        val api = FakeApi(IOException("timeout"), booking)
+        var next = 0
+        val repository = DefaultBookingRepository(api) { "key-${++next}" }
+
+        repository.createBooking("r-1", checkIn, checkOut, 2)
+        api.failure = null
+        val result = repository.createBooking("r-1", checkIn, checkOut, 2)
+
+        assertEquals("BK-1", result.getOrThrow().code)
+        assertEquals(listOf("key-1", "key-1"), api.keys)
+    }
+
+    @Test
+    fun newBookingAfterSuccessGetsNewKey() = runTest {
+        val api = FakeApi(booking = booking)
+        var next = 0
+        val repository = DefaultBookingRepository(api) { "key-${++next}" }
+
+        repository.createBooking("r-1", checkIn, checkOut, 2)
+        repository.createBooking("r-1", checkIn, checkOut, 2)
+
+        assertEquals(listOf("key-1", "key-2"), api.keys)
     }
 
     @Test

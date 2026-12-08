@@ -13,6 +13,8 @@ class DefaultBookingRepository(
     private val api: BookingApi,
     private val newIdempotencyKey: () -> String = { UUID.randomUUID().toString() },
 ) : BookingRepository {
+    private val pendingKeys = mutableMapOf<CreateBookingDto, String>()
+
     override suspend fun searchAvailable(checkIn: LocalDate, checkOut: LocalDate, guests: Int): Result<List<AvailableRoom>> =
         call { api.searchAvailable(checkIn, checkOut, guests).map { it.toModel() } }
 
@@ -21,9 +23,11 @@ class DefaultBookingRepository(
         checkIn: LocalDate,
         checkOut: LocalDate,
         guests: Int,
-    ): Result<BookingSummary> = call {
+    ): Result<BookingSummary> {
         val request = CreateBookingDto(roomId, checkIn.toString(), checkOut.toString(), guests)
-        api.createBooking(request, newIdempotencyKey()).toModel()
+        val key = pendingKeys.getOrPut(request, newIdempotencyKey)
+        return call { api.createBooking(request, key).toModel() }
+            .also { if (it.exceptionOrNull() !is IOException) pendingKeys.remove(request) }
     }
 
     override suspend fun getMyBookings(): Result<List<BookingSummary>> =
