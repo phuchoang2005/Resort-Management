@@ -25,11 +25,12 @@ class KtorBookingApiTest {
 
     private fun api(
         token: String? = "token",
+        baseUrl: () -> String = { "http://test/api/v1" },
         onUnauthorized: () -> Unit = {},
         handler: suspend MockRequestHandleScope.(HttpRequestData) -> HttpResponseData,
     ) = KtorBookingApi(
         client = HttpClient(MockEngine { request -> requests += request; handler(request) }),
-        baseUrl = "http://test/api/v1",
+        baseUrl = baseUrl,
         accessToken = { token },
         onUnauthorized = onUnauthorized,
     )
@@ -47,6 +48,17 @@ class KtorBookingApiTest {
         assertEquals("2026-12-20", url.parameters["checkIn"])
         assertEquals("2", url.parameters["guests"])
         assertTrue(rooms.isEmpty())
+    }
+
+    @Test
+    fun requestUsesCurrentServerAddress() = runTest {
+        var server = "http://old/api/v1"
+        val api = api(baseUrl = { server }) { json("""{"items":[]}""") }
+        server = "http://192.168.1.20:3000/api/v1"
+
+        api.getMyBookings()
+
+        assertEquals("192.168.1.20", requests.single().url.host)
     }
 
     @Test

@@ -30,14 +30,14 @@ interface BookingApi {
 
 class KtorBookingApi(
     private val client: HttpClient,
-    private val baseUrl: String,
+    private val baseUrl: () -> String,
     private val accessToken: () -> String?,
     private val onUnauthorized: () -> Unit = {},
 ) : BookingApi {
     private val json = Json { ignoreUnknownKeys = true }
 
     override suspend fun searchAvailable(checkIn: LocalDate, checkOut: LocalDate, guests: Int): List<AvailableRoomDto> {
-        val response = client.get("$baseUrl/rooms/available") {
+        val response = client.get("${baseUrl()}/rooms/available") {
             parameter("checkIn", checkIn.toString())
             parameter("checkOut", checkOut.toString())
             parameter("guests", guests)
@@ -46,7 +46,7 @@ class KtorBookingApi(
     }
 
     override suspend fun createBooking(request: CreateBookingDto, idempotencyKey: String): BookingDto {
-        val response = client.post("$baseUrl/bookings") {
+        val response = client.post("${baseUrl()}/bookings") {
             authorize()
             header("Idempotency-Key", idempotencyKey)
             contentType(ContentType.Application.Json)
@@ -56,17 +56,17 @@ class KtorBookingApi(
     }
 
     override suspend fun getMyBookings(): List<BookingDto> {
-        val response = client.get("$baseUrl/bookings/mine") { authorize() }
+        val response = client.get("${baseUrl()}/bookings/mine") { authorize() }
         return json.decodeFromString<ItemsDto<BookingDto>>(response.bodyOrThrow()).items
     }
 
     override suspend fun getBooking(id: String): BookingDto {
-        val response = client.get("$baseUrl/bookings/$id") { authorize() }
+        val response = client.get("${baseUrl()}/bookings/$id") { authorize() }
         return json.decodeFromString(response.bodyOrThrow())
     }
 
     override suspend fun cancelBooking(id: String): BookingDto {
-        val response = client.post("$baseUrl/bookings/$id/cancel") { authorize() }
+        val response = client.post("${baseUrl()}/bookings/$id/cancel") { authorize() }
         return json.decodeFromString(response.bodyOrThrow())
     }
 
