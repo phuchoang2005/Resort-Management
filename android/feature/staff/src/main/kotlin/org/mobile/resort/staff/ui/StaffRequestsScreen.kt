@@ -25,6 +25,7 @@ import org.mobile.resort.staff.ui.components.StaffRequestsEmptyView
 import org.mobile.resort.staff.ui.components.StaffRequestsFilterRow
 import org.mobile.resort.staff.ui.components.StaffRequestsSummaryHeader
 import org.mobile.resort.staff.ui.components.StaffRequestsTopAppBar
+import org.mobile.resort.staff.ui.components.StaffFeedbackBanner
 import org.mobile.resort.staff.ui.model.StaffRequestItem
 import org.mobile.resort.staff.ui.model.dummyStaffRequestsList
 
@@ -34,7 +35,9 @@ fun StaffRequestsScreen(
     onFilterSelected: (RequestStatus?) -> Unit,
     onRequestAction: (StaffRequestItem, StaffRequestActionType) -> Unit,
     onConfirmAction: () -> Unit,
+    onReasonChange: (String) -> Unit = {},
     onDismissDialog: () -> Unit,
+    onRetry: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Scaffold(
@@ -59,12 +62,17 @@ fun StaffRequestsScreen(
                         .padding(horizontal = 16.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
+                    if (uiState.errorMessage != null || uiState.successMessage != null) {
+                        item {
+                            StaffFeedbackBanner(uiState.errorMessage, uiState.successMessage, onRetry)
+                        }
+                    }
                     item {
                         StaffRequestsSummaryHeader(
                             newCount = uiState.newCount,
                             inProgressCount = uiState.inProgressCount,
                             doneCount = uiState.doneCount,
-                            cancelledCount = uiState.cancelledCount
+                            cancelledCount = uiState.cancelledCount + uiState.declinedCount
                         )
                     }
 
@@ -76,7 +84,8 @@ fun StaffRequestsScreen(
                             newCount = uiState.newCount,
                             inProgressCount = uiState.inProgressCount,
                             doneCount = uiState.doneCount,
-                            cancelledCount = uiState.cancelledCount
+                            cancelledCount = uiState.cancelledCount,
+                            declinedCount = uiState.declinedCount
                         )
                     }
 
@@ -91,12 +100,14 @@ fun StaffRequestsScreen(
                         ) { requestItem ->
                             StaffRequestCard(
                                 request = requestItem,
+                                canComplete = if (uiState.staffId != null && requestItem.assignedStaffId != null) requestItem.assignedStaffId == uiState.staffId else requestItem.assignedStaff == uiState.staffName,
                                 onClaimClick = {
                                     onRequestAction(requestItem, StaffRequestActionType.CLAIM)
                                 },
                                 onCompleteClick = {
                                     onRequestAction(requestItem, StaffRequestActionType.COMPLETE)
-                                }
+                                },
+                                onDeclineClick = { onRequestAction(requestItem, StaffRequestActionType.DECLINE) }
                             )
                         }
                     }
@@ -107,6 +118,9 @@ fun StaffRequestsScreen(
                 StaffRequestConfirmDialog(
                     request = uiState.selectedRequestForAction,
                     actionType = uiState.actionType,
+                    isSubmitting = uiState.isSubmitting,
+                    reason = uiState.reason,
+                    onReasonChange = onReasonChange,
                     onConfirm = onConfirmAction,
                     onDismiss = onDismissDialog
                 )
@@ -121,7 +135,8 @@ fun StaffRequestsScreenPreview() {
     var state by remember {
         mutableStateOf(
             StaffRequestsUiState(
-                requests = dummyStaffRequestsList
+                requests = dummyStaffRequestsList,
+                staffName = "Nguyễn Văn B (Kỹ thuật)"
             )
         )
     }
@@ -152,6 +167,7 @@ fun StaffRequestsScreenPreview() {
                                 StaffRequestActionType.COMPLETE -> item.copy(
                                     status = RequestStatus.DONE
                                 )
+                                StaffRequestActionType.DECLINE -> item.copy(status = RequestStatus.DECLINED)
                             }
                         } else item
                     }
@@ -168,7 +184,8 @@ fun StaffRequestsScreenPreview() {
                     selectedRequestForAction = null,
                     actionType = null
                 )
-            }
+            },
+            onRetry = {}
         )
     }
 }

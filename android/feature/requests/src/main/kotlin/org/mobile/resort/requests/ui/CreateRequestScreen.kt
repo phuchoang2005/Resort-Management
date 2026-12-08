@@ -44,7 +44,7 @@ fun CreateRequestScreen(
             )
         }
         Text("Loại yêu cầu")
-        RequestType.entries.forEach { type ->
+        RequestType.entries.filter { it != RequestType.TRANSFER }.forEach { type ->
             FilterChip(
                 selected = uiState.type == type,
                 onClick = { onSelectType(type) },

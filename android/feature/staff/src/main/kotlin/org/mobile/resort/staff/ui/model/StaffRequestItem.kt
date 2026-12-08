@@ -1,6 +1,7 @@
 package org.mobile.resort.staff.ui.model
 
 import org.mobile.resort.core.model.RequestStatus
+import org.mobile.resort.core.model.RequestSource
 
 data class StaffRequestItem(
     val id: String,
@@ -10,7 +11,9 @@ data class StaffRequestItem(
     val createdAt: String,
     val note: String,
     val assignedStaff: String? = null,
-    val status: RequestStatus
+    val status: RequestStatus,
+    val assignedStaffId: String? = null,
+    val source: RequestSource = RequestSource.GUEST
 )
 
 val dummyStaffRequestItem = StaffRequestItem(

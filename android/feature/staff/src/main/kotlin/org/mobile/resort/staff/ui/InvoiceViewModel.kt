@@ -58,9 +58,11 @@ class InvoiceViewModel(
                     }
                 }
                 .onFailure { error ->
+                    val latest = repository.loadInvoice(bookingId).getOrNull()
                     _uiState.update {
                         it.copy(
                             isLoading = false,
+                            invoice = latest ?: it.invoice,
                             errorMessage = error.message ?: "Không thể ghi nhận thanh toán."
                         )
                     }

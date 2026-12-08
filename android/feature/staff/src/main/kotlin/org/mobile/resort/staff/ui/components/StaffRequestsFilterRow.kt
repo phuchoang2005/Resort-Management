@@ -22,6 +22,7 @@ fun StaffRequestsFilterRow(
     inProgressCount: Int,
     doneCount: Int,
     cancelledCount: Int,
+    declinedCount: Int = 0,
     modifier: Modifier = Modifier
 ) {
     Row(
@@ -55,6 +56,11 @@ fun StaffRequestsFilterRow(
             selected = selectedFilter == RequestStatus.CANCELLED,
             onClick = { onFilterSelected(RequestStatus.CANCELLED) },
             label = { Text("Đã hủy ($cancelledCount)") }
+        )
+        FilterChip(
+            selected = selectedFilter == RequestStatus.DECLINED,
+            onClick = { onFilterSelected(RequestStatus.DECLINED) },
+            label = { Text("Từ chối ($declinedCount)") }
         )
     }
 }

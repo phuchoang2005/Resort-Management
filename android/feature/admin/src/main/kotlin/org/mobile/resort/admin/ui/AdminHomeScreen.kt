@@ -21,6 +21,7 @@ fun AdminHomeScreen(
     onServiceSlots: () -> Unit,
     onStaff: () -> Unit,
     onLogout: () -> Unit,
+    onMessages: (() -> Unit)? = null,
 ) {
     Column(
         modifier = Modifier.fillMaxSize().padding(16.dp),
@@ -37,6 +38,7 @@ fun AdminHomeScreen(
         ).forEach { (label, action) ->
             Button(onClick = action, modifier = Modifier.fillMaxWidth()) { Text(label) }
         }
+        onMessages?.let { action -> Button(onClick = action, modifier = Modifier.fillMaxWidth()) { Text("Tin nhắn") } }
         Button(onClick = onLogout, modifier = Modifier.fillMaxWidth()) { Text("Đăng xuất") }
     }
 }

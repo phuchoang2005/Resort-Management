@@ -5,6 +5,8 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.text.font.FontWeight
 import org.mobile.resort.staff.ui.StaffRequestActionType
@@ -14,6 +16,9 @@ import org.mobile.resort.staff.ui.model.StaffRequestItem
 fun StaffRequestConfirmDialog(
     request: StaffRequestItem,
     actionType: StaffRequestActionType,
+    isSubmitting: Boolean,
+    reason: String,
+    onReasonChange: (String) -> Unit,
     onConfirm: () -> Unit,
     onDismiss: () -> Unit
 ) {
@@ -28,10 +33,15 @@ fun StaffRequestConfirmDialog(
             "Xác nhận yêu cầu \"${request.title}\" tại phòng ${request.roomNumber} đã được giải quyết hoàn tất cho khách ${request.guestName}?",
             "Hoàn tất"
         )
+        StaffRequestActionType.DECLINE -> Triple(
+            "Từ chối yêu cầu",
+            "Nhập lý do để khách biết vì sao yêu cầu chưa thể thực hiện.",
+            "Từ chối"
+        )
     }
 
     AlertDialog(
-        onDismissRequest = onDismiss,
+        onDismissRequest = { if (!isSubmitting) onDismiss() },
         title = {
             Text(
                 text = title,
@@ -40,18 +50,20 @@ fun StaffRequestConfirmDialog(
             )
         },
         text = {
-            Text(
-                text = description,
-                style = MaterialTheme.typography.bodyMedium
-            )
+            Column {
+                Text(text = description, style = MaterialTheme.typography.bodyMedium)
+                if (actionType == StaffRequestActionType.DECLINE) {
+                    OutlinedTextField(value = reason, onValueChange = onReasonChange, label = { Text("Lý do") }, maxLines = 3)
+                }
+            }
         },
         confirmButton = {
-            Button(onClick = onConfirm) {
+            Button(onClick = onConfirm, enabled = !isSubmitting && (actionType != StaffRequestActionType.DECLINE || reason.isNotBlank())) {
                 Text(confirmText)
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
+            TextButton(onClick = onDismiss, enabled = !isSubmitting) {
                 Text("Hủy")
             }
         }

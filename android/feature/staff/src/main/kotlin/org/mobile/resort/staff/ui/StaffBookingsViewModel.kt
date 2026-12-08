@@ -23,6 +23,7 @@ class StaffBookingsViewModel(
                 _uiState.update { it.copy(bookings = bookings, isLoading = false) }
             }
         }
+        refresh()
     }
 
     fun selectFilter(status: BookingStatus?) {
