@@ -19,6 +19,8 @@ fun RoleHome(
     onLogout: () -> Unit,
     primaryActionLabel: String? = null,
     onPrimaryAction: (() -> Unit)? = null,
+    secondaryActionLabel: String? = null,
+    onSecondaryAction: (() -> Unit)? = null,
 ) {
     Column(
         Modifier.fillMaxSize(),
@@ -29,6 +31,9 @@ fun RoleHome(
         Text(fullName)
         if (primaryActionLabel != null && onPrimaryAction != null) {
             Button(onClick = onPrimaryAction) { Text(primaryActionLabel) }
+        }
+        if (secondaryActionLabel != null && onSecondaryAction != null) {
+            Button(onClick = onSecondaryAction) { Text(secondaryActionLabel) }
         }
         Button(onClick = onLogout) { Text("Đăng xuất") }
     }

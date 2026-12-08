@@ -83,10 +83,11 @@ class DefaultStaffRepositoryTest {
     }
 
     @Test
-    fun changeRoomStatus_enforcesValidTransitionsAndFactoryCreatesRepository() = runTest {
-        val repo = StaffFeatureFactory().repository
+    fun changeRoomStatus_enforcesValidTransitions() = runTest {
+        val repo = DefaultStaffRepository()
 
         assertTrue(repo.changeRoomStatus("r-102", RoomStatus.AVAILABLE).isFailure)
+        assertTrue(repo.changeRoomStatus("r-301", RoomStatus.AVAILABLE).isFailure)
         assertTrue(repo.changeRoomStatus("r-202", RoomStatus.AVAILABLE).isSuccess)
         assertEquals(RoomStatus.AVAILABLE, repo.findRoomByNumber("202")?.status)
         assertEquals(ServiceBookingStatus.BOOKED, repo.serviceBookings.value.first { it.id == "srv-001" }.status)

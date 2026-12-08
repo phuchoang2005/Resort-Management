@@ -26,6 +26,7 @@ import java.util.Locale
 fun StaffServiceCard(
     service: StaffServiceItem,
     onCompleteClick: () -> Unit,
+    onCancelClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val formatter = NumberFormat.getNumberInstance(Locale.forLanguageTag("vi-VN"))
@@ -61,14 +62,13 @@ fun StaffServiceCard(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
+            service.specialInstructions?.let { note ->
+                Text(text = "Ghi chú khách: $note", style = MaterialTheme.typography.bodySmall)
+            }
             Spacer(modifier = Modifier.height(10.dp))
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             Spacer(modifier = Modifier.height(10.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Column {
                     Text(
                         text = "Giá dịch vụ",
@@ -81,7 +81,7 @@ fun StaffServiceCard(
                         fontWeight = FontWeight.Bold
                     )
                 }
-                StaffServiceAction(status = service.status, onCompleteClick = onCompleteClick)
+                StaffServiceAction(status = service.status, onCompleteClick = onCompleteClick, onCancelClick = onCancelClick)
             }
         }
     }

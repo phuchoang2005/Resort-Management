@@ -4,7 +4,6 @@ import org.mobile.resort.core.model.RoomStatus
 import org.mobile.resort.staff.ui.model.StaffRoomItem
 
 enum class RoomActionType {
-    MARK_CLEAN,
     START_MAINTENANCE,
     FINISH_MAINTENANCE
 }
@@ -15,6 +14,8 @@ data class RoomStatusUiState(
     val selectedRoomForAction: StaffRoomItem? = null,
     val actionType: RoomActionType? = null,
     val isLoading: Boolean = false,
+    val isSubmitting: Boolean = false,
+    val errorMessage: String? = null,
     val successMessage: String? = null
 ) {
     val filteredRooms: List<StaffRoomItem>

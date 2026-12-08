@@ -39,7 +39,7 @@ fun StaffRequestsSummaryHeader(
             SummaryItem(label = "Chờ nhận", count = newCount, color = MaterialTheme.colorScheme.tertiary)
             SummaryItem(label = "Đang xử lý", count = inProgressCount, color = MaterialTheme.colorScheme.secondary)
             SummaryItem(label = "Đã xong", count = doneCount, color = MaterialTheme.colorScheme.primary)
-            SummaryItem(label = "Đã hủy", count = cancelledCount, color = MaterialTheme.colorScheme.error)
+            SummaryItem(label = "Hủy/từ chối", count = cancelledCount, color = MaterialTheme.colorScheme.error)
         }
     }
 }

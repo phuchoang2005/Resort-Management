@@ -11,6 +11,7 @@ import org.mobile.resort.staff.ui.model.StaffServiceItem
 
 /** Hợp đồng dữ liệu cho các luồng vận hành của nhân viên resort. */
 interface StaffRepository {
+    fun clear() {}
     val bookings: StateFlow<List<StaffBookingItem>>
     val rooms: StateFlow<List<StaffRoomItem>>
     val serviceBookings: StateFlow<List<StaffServiceItem>>
@@ -30,7 +31,9 @@ interface StaffRepository {
     suspend fun recordPayment(bookingId: String, method: String): Result<StaffInvoiceItem>
     suspend fun checkOut(bookingId: String): Result<StaffCheckOutItem>
     suspend fun completeService(serviceBookingId: String): Result<StaffServiceItem>
+    suspend fun cancelService(serviceBookingId: String, reason: String): Result<StaffServiceItem>
     suspend fun claimRequest(requestId: String, staffName: String): Result<StaffRequestItem>
     suspend fun completeRequest(requestId: String): Result<StaffRequestItem>
+    suspend fun declineRequest(requestId: String, reason: String): Result<StaffRequestItem>
     suspend fun changeRoomStatus(roomId: String, newStatus: RoomStatus): Result<StaffRoomItem>
 }

@@ -64,6 +64,7 @@ internal fun RequestType.displayName(): String = when (this) {
     RequestType.HOUSEKEEPING -> "Dọn phòng"
     RequestType.AMENITY -> "Tiện nghi"
     RequestType.MAINTENANCE -> "Bảo trì"
+    RequestType.TRANSFER -> "Xe đưa đón"
     RequestType.OTHER -> "Khác"
 }
 
@@ -71,5 +72,6 @@ internal fun RequestStatus.displayName(): String = when (this) {
     RequestStatus.NEW -> "Mới"
     RequestStatus.IN_PROGRESS -> "Đang xử lý"
     RequestStatus.DONE -> "Hoàn tất"
+    RequestStatus.DECLINED -> "Đã từ chối"
     RequestStatus.CANCELLED -> "Đã hủy"
 }
