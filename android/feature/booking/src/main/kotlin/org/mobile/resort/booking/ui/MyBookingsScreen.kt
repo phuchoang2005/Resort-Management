@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -34,7 +35,13 @@ import org.mobile.resort.core.ui.Loading
 import org.mobile.resort.core.ui.LoadingView
 
 @Composable
-fun MyBookingsScreen(state: MyBookingsUiState, onRetry: () -> Unit, modifier: Modifier = Modifier) {
+fun MyBookingsScreen(
+    state: MyBookingsUiState,
+    onRetry: () -> Unit,
+    onSearchRooms: () -> Unit,
+    onOpenBooking: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     Column(
         modifier.fillMaxSize().safeDrawingPadding().padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -46,17 +53,18 @@ fun MyBookingsScreen(state: MyBookingsUiState, onRetry: () -> Unit, modifier: Mo
                 Empty -> EmptyView("Bạn chưa đặt phòng nào")
                 is Error -> ErrorView(bookings, onRetry = onRetry)
                 is Content -> LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    items(bookings.data, key = { it.id }) { BookingCard(it) }
+                    items(bookings.data, key = { it.id }) { BookingCard(it, onClick = { onOpenBooking(it.id) }) }
                 }
             }
         }
+        Button(onClick = onSearchRooms, modifier = Modifier.fillMaxWidth()) { Text("Tìm phòng mới") }
     }
 }
 
 @Composable
-private fun BookingCard(booking: BookingSummary, modifier: Modifier = Modifier) {
+private fun BookingCard(booking: BookingSummary, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val nights = ChronoUnit.DAYS.between(booking.checkIn, booking.checkOut)
-    Card(modifier.fillMaxWidth()) {
+    Card(onClick = onClick, modifier = modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(booking.code, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
@@ -114,7 +122,13 @@ private val previewBookings = listOf(
 @Composable
 private fun MyBookingsDemoPreview() {
     MaterialTheme {
-        Surface { MyBookingsRoute(viewModel { MyBookingsViewModel(FakeBookingRepository()) }) }
+        Surface {
+            MyBookingsRoute(
+                viewModel { MyBookingsViewModel(FakeBookingRepository()) },
+                onSearchRooms = {},
+                onOpenBooking = {},
+            )
+        }
     }
 }
 
@@ -122,7 +136,7 @@ private fun MyBookingsDemoPreview() {
 @Composable
 private fun MyBookingsContentPreview() {
     MaterialTheme {
-        Surface { MyBookingsScreen(MyBookingsUiState(Content(previewBookings)), onRetry = {}) }
+        Surface { MyBookingsScreen(MyBookingsUiState(Content(previewBookings)), {}, {}, {}) }
     }
 }
 
@@ -130,6 +144,6 @@ private fun MyBookingsContentPreview() {
 @Composable
 private fun MyBookingsEmptyPreview() {
     MaterialTheme {
-        Surface { MyBookingsScreen(MyBookingsUiState(Empty), onRetry = {}) }
+        Surface { MyBookingsScreen(MyBookingsUiState(Empty), {}, {}, {}) }
     }
 }

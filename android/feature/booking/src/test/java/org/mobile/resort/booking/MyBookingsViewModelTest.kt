@@ -16,6 +16,7 @@ import org.mobile.resort.booking.data.BookingRepository
 import org.mobile.resort.booking.data.fake.FakeBookingRepository
 import org.mobile.resort.booking.model.AvailableRoom
 import org.mobile.resort.booking.model.BookingSummary
+import org.mobile.resort.booking.model.Invoice
 import org.mobile.resort.booking.ui.MyBookingsViewModel
 import org.mobile.resort.core.ui.Content
 import org.mobile.resort.core.ui.Empty
@@ -73,5 +74,7 @@ class MyBookingsViewModelTest {
         override suspend fun getBooking(id: String) = Result.failure<BookingSummary>(UnsupportedOperationException())
 
         override suspend fun cancelBooking(id: String) = Result.failure<BookingSummary>(UnsupportedOperationException())
+
+        override suspend fun getInvoice(bookingId: String) = Result.failure<Invoice>(UnsupportedOperationException())
     }
 }

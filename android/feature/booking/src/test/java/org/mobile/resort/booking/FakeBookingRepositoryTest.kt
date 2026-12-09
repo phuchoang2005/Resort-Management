@@ -6,8 +6,10 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.mobile.resort.booking.data.InvalidBookingStateException
+import org.mobile.resort.booking.data.InvoiceNotReadyException
 import org.mobile.resort.booking.data.RoomUnavailableException
 import org.mobile.resort.booking.data.fake.FakeBookingRepository
+import org.mobile.resort.booking.model.InvoiceItemType
 import org.mobile.resort.core.model.BookingStatus
 
 class FakeBookingRepositoryTest {
@@ -87,5 +89,22 @@ class FakeBookingRepositoryTest {
     fun checkedInBookingCannotBeCancelled() = runTest {
         val result = repository.cancelBooking("88888888-8888-4888-8888-888888888888")
         assertTrue(result.exceptionOrNull() is InvalidBookingStateException)
+    }
+
+    @Test
+    fun invoiceTotalSkipsCancelledServices() = runTest {
+        val invoice = repository.getInvoice("88888888-8888-4888-8888-888888888888").getOrThrow()
+        assertEquals(InvoiceItemType.ROOM, invoice.items.first().type)
+        assertEquals(3, invoice.items.size)
+        assertEquals(3_200_000L, invoice.totalVnd)
+        assertEquals(0L, invoice.paidVnd)
+        assertEquals(3_200_000L, invoice.balanceVnd)
+    }
+
+    @Test
+    fun confirmedBookingHasNoInvoiceYet() = runTest {
+        val created = repository.createBooking("r-101", checkIn, checkOut, 1).getOrThrow()
+        val result = repository.getInvoice(created.id)
+        assertTrue(result.exceptionOrNull() is InvoiceNotReadyException)
     }
 }

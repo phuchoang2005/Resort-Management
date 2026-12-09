@@ -3,6 +3,7 @@ package org.mobile.resort.booking.data
 import java.time.LocalDate
 import org.mobile.resort.booking.model.AvailableRoom
 import org.mobile.resort.booking.model.BookingSummary
+import org.mobile.resort.booking.model.Invoice
 
 interface BookingRepository {
     suspend fun searchAvailable(checkIn: LocalDate, checkOut: LocalDate, guests: Int): Result<List<AvailableRoom>>
@@ -14,8 +15,12 @@ interface BookingRepository {
     suspend fun getBooking(id: String): Result<BookingSummary>
 
     suspend fun cancelBooking(id: String): Result<BookingSummary>
+
+    suspend fun getInvoice(bookingId: String): Result<Invoice>
 }
 
 class RoomUnavailableException : Exception("Phòng không còn trống trong khoảng ngày đã chọn")
 
 class InvalidBookingStateException : Exception("Đơn này không thể hủy")
+
+class InvoiceNotReadyException : Exception("Hóa đơn sẽ có sau khi nhận phòng")

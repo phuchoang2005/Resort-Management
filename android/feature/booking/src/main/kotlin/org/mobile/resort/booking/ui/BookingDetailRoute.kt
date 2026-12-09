@@ -6,7 +6,11 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 @Composable
-fun BookingDetailRoute(viewModel: BookingDetailViewModel, modifier: Modifier = Modifier) {
+fun BookingDetailRoute(
+    viewModel: BookingDetailViewModel,
+    onOpenInvoice: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     BookingDetailScreen(
         state = state,
@@ -14,6 +18,7 @@ fun BookingDetailRoute(viewModel: BookingDetailViewModel, modifier: Modifier = M
         onCancelClick = viewModel::onCancelClick,
         onCancelConfirm = viewModel::cancel,
         onCancelDismissed = viewModel::onCancelDismissed,
+        onOpenInvoice = onOpenInvoice,
         modifier = modifier,
     )
 }
