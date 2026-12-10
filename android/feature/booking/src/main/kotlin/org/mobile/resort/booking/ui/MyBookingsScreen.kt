@@ -15,6 +15,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -47,6 +48,17 @@ fun MyBookingsScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Text("Phòng đã đặt", style = MaterialTheme.typography.headlineSmall)
+        state.refreshError?.let { message ->
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    "Đang xem dữ liệu đã lưu. $message",
+                    Modifier.weight(1f),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.error,
+                )
+                TextButton(onClick = onRetry) { Text("Thử lại") }
+            }
+        }
         Box(Modifier.weight(1f).fillMaxWidth()) {
             when (val bookings = state.bookings) {
                 Loading -> LoadingView()
@@ -145,5 +157,20 @@ private fun MyBookingsContentPreview() {
 private fun MyBookingsEmptyPreview() {
     MaterialTheme {
         Surface { MyBookingsScreen(MyBookingsUiState(Empty), {}, {}, {}) }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun MyBookingsOfflinePreview() {
+    MaterialTheme {
+        Surface {
+            MyBookingsScreen(
+                MyBookingsUiState(Content(previewBookings), refreshError = "Không kết nối được máy chủ"),
+                {},
+                {},
+                {},
+            )
+        }
     }
 }
