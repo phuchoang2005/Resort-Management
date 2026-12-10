@@ -4,6 +4,8 @@ import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 import java.util.UUID
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import org.mobile.resort.booking.data.BookingRepository
 import org.mobile.resort.booking.data.InvalidBookingStateException
 import org.mobile.resort.booking.data.InvoiceNotReadyException
@@ -44,6 +46,7 @@ class FakeBookingRepository(private val latencyMs: Long = 500) : BookingReposito
             totalAmountVnd = 2_700_000,
         ),
     )
+    private val mine = MutableStateFlow<List<BookingSummary>>(emptyList())
     private val serviceItems = mapOf(
         "88888888-8888-4888-8888-888888888888" to listOf(
             InvoiceItem("ii-spa", InvoiceItemType.SERVICE, "sb-spa", 500_000, active = true),
@@ -87,12 +90,21 @@ class FakeBookingRepository(private val latencyMs: Long = 500) : BookingReposito
             totalAmountVnd = room.price * nights,
         )
         bookings.add(0, booking)
+        mine.value = bookings.toList()
         return Result.success(booking)
     }
 
     override suspend fun getMyBookings(): Result<List<BookingSummary>> {
         delay(latencyMs)
         return Result.success(bookings.toList())
+    }
+
+    override fun observeMyBookings(): Flow<List<BookingSummary>> = mine
+
+    override suspend fun refreshMyBookings(): Result<Unit> {
+        delay(latencyMs)
+        mine.value = bookings.toList()
+        return Result.success(Unit)
     }
 
     override suspend fun getBooking(id: String): Result<BookingSummary> {
@@ -109,6 +121,7 @@ class FakeBookingRepository(private val latencyMs: Long = 500) : BookingReposito
         if (bookings[index].status != BookingStatus.CONFIRMED) return Result.failure(InvalidBookingStateException())
         val cancelled = bookings[index].copy(status = BookingStatus.CANCELLED)
         bookings[index] = cancelled
+        mine.value = bookings.toList()
         return Result.success(cancelled)
     }
 

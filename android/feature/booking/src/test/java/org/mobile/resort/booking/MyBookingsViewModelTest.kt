@@ -3,6 +3,7 @@ package org.mobile.resort.booking
 import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
@@ -70,6 +71,10 @@ class MyBookingsViewModelTest {
             Result.failure<BookingSummary>(UnsupportedOperationException())
 
         override suspend fun getMyBookings() = result
+
+        override fun observeMyBookings() = emptyFlow<List<BookingSummary>>()
+
+        override suspend fun refreshMyBookings() = Result.success(Unit)
 
         override suspend fun getBooking(id: String) = Result.failure<BookingSummary>(UnsupportedOperationException())
 

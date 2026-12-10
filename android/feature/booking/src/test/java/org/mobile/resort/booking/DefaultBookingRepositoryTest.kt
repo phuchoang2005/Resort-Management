@@ -2,6 +2,10 @@ package org.mobile.resort.booking
 
 import java.io.IOException
 import java.time.LocalDate
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -45,19 +49,20 @@ class DefaultBookingRepositoryTest {
     }
 
     private class FakeBookingDao : BookingDao {
-        val rows = linkedMapOf<String, CachedBookingEntity>()
+        private val table = MutableStateFlow(mapOf<String, CachedBookingEntity>())
+        val rows get() = table.value
+
+        override fun observeMine(guestId: String) = table.map { all -> all.values.filter { it.guestId == guestId } }
 
         override suspend fun getMine(guestId: String) = rows.values.filter { it.guestId == guestId }
 
         override suspend fun getMineById(guestId: String, id: String) = rows[id]?.takeIf { it.guestId == guestId }
 
-        override suspend fun upsert(bookings: List<CachedBookingEntity>) = bookings.forEach { rows[it.id] = it }
+        override suspend fun upsert(bookings: List<CachedBookingEntity>) = table.update { it + bookings.associateBy { row -> row.id } }
 
-        override suspend fun deleteMine(guestId: String) {
-            rows.values.removeAll { it.guestId == guestId }
-        }
+        override suspend fun deleteMine(guestId: String) = table.update { all -> all.filterValues { it.guestId != guestId } }
 
-        override suspend fun clear() = rows.clear()
+        override suspend fun clear() = table.update { emptyMap() }
     }
 
     private val dao = FakeBookingDao()
@@ -198,5 +203,32 @@ class DefaultBookingRepositoryTest {
         repository(FakeApi(booking = booking)).cancelBooking("b-1")
 
         assertEquals("CANCELLED", dao.rows.getValue("b-1").status)
+    }
+
+    @Test
+    fun refreshFillsObservedBookings() = runTest {
+        val repository = repository(FakeApi(booking = booking))
+
+        repository.refreshMyBookings()
+
+        assertEquals(listOf("BK-1"), repository.observeMyBookings().first().map { it.code })
+    }
+
+    @Test
+    fun observedBookingsComeFromCacheWhenOffline() = runTest {
+        dao.upsert(listOf(booking.toEntity()))
+        val repository = repository(FakeApi(IOException("timeout"), booking))
+
+        val refresh = repository.refreshMyBookings()
+
+        assertEquals("Không kết nối được máy chủ", refresh.exceptionOrNull()?.message)
+        assertEquals(listOf("BK-1"), repository.observeMyBookings().first().map { it.code })
+    }
+
+    @Test
+    fun noSignedInGuestObservesNothing() = runTest {
+        dao.upsert(listOf(booking.toEntity()))
+
+        assertTrue(repository(FakeApi(booking = booking), guestId = null).observeMyBookings().first().isEmpty())
     }
 }

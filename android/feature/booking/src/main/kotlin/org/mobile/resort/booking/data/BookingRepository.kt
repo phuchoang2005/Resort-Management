@@ -1,6 +1,7 @@
 package org.mobile.resort.booking.data
 
 import java.time.LocalDate
+import kotlinx.coroutines.flow.Flow
 import org.mobile.resort.booking.model.AvailableRoom
 import org.mobile.resort.booking.model.BookingSummary
 import org.mobile.resort.booking.model.Invoice
@@ -11,6 +12,10 @@ interface BookingRepository {
     suspend fun createBooking(roomId: String, checkIn: LocalDate, checkOut: LocalDate, guests: Int): Result<BookingSummary>
 
     suspend fun getMyBookings(): Result<List<BookingSummary>>
+
+    fun observeMyBookings(): Flow<List<BookingSummary>>
+
+    suspend fun refreshMyBookings(): Result<Unit>
 
     suspend fun getBooking(id: String): Result<BookingSummary>
 

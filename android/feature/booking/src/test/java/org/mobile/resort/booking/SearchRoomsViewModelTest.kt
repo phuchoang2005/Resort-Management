@@ -3,6 +3,7 @@ package org.mobile.resort.booking
 import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
@@ -78,6 +79,10 @@ class SearchRoomsViewModelTest {
                 Result.failure<BookingSummary>(IllegalStateException("Mất kết nối"))
 
             override suspend fun getMyBookings() = Result.failure<List<BookingSummary>>(IllegalStateException("Mất kết nối"))
+
+            override fun observeMyBookings() = emptyFlow<List<BookingSummary>>()
+
+            override suspend fun refreshMyBookings() = Result.success(Unit)
 
             override suspend fun getBooking(id: String) = Result.failure<BookingSummary>(IllegalStateException("Mất kết nối"))
 

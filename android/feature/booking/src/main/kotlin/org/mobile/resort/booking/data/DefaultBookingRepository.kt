@@ -4,6 +4,9 @@ import java.io.IOException
 import java.time.LocalDate
 import java.util.UUID
 import kotlin.coroutines.cancellation.CancellationException
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import org.mobile.resort.booking.model.AvailableRoom
 import org.mobile.resort.booking.model.BookingSummary
 import org.mobile.resort.booking.model.Invoice
@@ -40,6 +43,18 @@ class DefaultBookingRepository(
             .onSuccess { items -> guestId?.let { cache.replaceMine(it, items.map { dto -> dto.toEntity() }) } }
             .map { items -> items.map { it.toModel() } }
             .orCached { guestId?.let { cache.getMine(it) }?.takeIf { it.isNotEmpty() }?.map { it.toModel() } }
+    }
+
+    override fun observeMyBookings(): Flow<List<BookingSummary>> {
+        val guestId = currentGuestId() ?: return flowOf(emptyList())
+        return cache.observeMine(guestId).map { rows -> rows.map { it.toModel() } }
+    }
+
+    override suspend fun refreshMyBookings(): Result<Unit> {
+        val guestId = currentGuestId()
+        return call { api.getMyBookings() }
+            .onSuccess { items -> guestId?.let { cache.replaceMine(it, items.map { dto -> dto.toEntity() }) } }
+            .map { }
     }
 
     override suspend fun getBooking(id: String): Result<BookingSummary> {

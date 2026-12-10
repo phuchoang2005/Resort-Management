@@ -4,9 +4,13 @@ import androidx.room.Dao
 import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Upsert
+import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface BookingDao {
+    @Query("SELECT * FROM cached_booking WHERE guest_id = :guestId ORDER BY check_in DESC")
+    fun observeMine(guestId: String): Flow<List<CachedBookingEntity>>
+
     @Query("SELECT * FROM cached_booking WHERE guest_id = :guestId ORDER BY check_in DESC")
     suspend fun getMine(guestId: String): List<CachedBookingEntity>
 
