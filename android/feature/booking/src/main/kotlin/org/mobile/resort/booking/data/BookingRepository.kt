@@ -11,8 +11,6 @@ interface BookingRepository {
 
     suspend fun createBooking(roomId: String, checkIn: LocalDate, checkOut: LocalDate, guests: Int): Result<BookingSummary>
 
-    suspend fun getMyBookings(): Result<List<BookingSummary>>
-
     fun observeMyBookings(): Flow<List<BookingSummary>>
 
     suspend fun refreshMyBookings(): Result<Unit>

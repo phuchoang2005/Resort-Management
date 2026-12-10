@@ -54,8 +54,6 @@ class DefaultBookingRepositoryTest {
 
         override fun observeMine(guestId: String) = table.map { all -> all.values.filter { it.guestId == guestId } }
 
-        override suspend fun getMine(guestId: String) = rows.values.filter { it.guestId == guestId }
-
         override suspend fun getMineById(guestId: String, id: String) = rows[id]?.takeIf { it.guestId == guestId }
 
         override suspend fun upsert(bookings: List<CachedBookingEntity>) = table.update { it + bookings.associateBy { row -> row.id } }
@@ -141,34 +139,25 @@ class DefaultBookingRepositoryTest {
 
     @Test
     fun networkErrorShowsConnectionMessage() = runTest {
-        val result = repository(FakeApi(IOException("timeout"), booking)).getMyBookings()
+        val result = repository(FakeApi(IOException("timeout"), booking)).refreshMyBookings()
 
         assertEquals("Không kết nối được máy chủ", result.exceptionOrNull()?.message)
     }
 
     @Test
     fun myBookingsAreSavedForCurrentGuest() = runTest {
-        repository(FakeApi(booking = booking)).getMyBookings()
+        repository(FakeApi(booking = booking)).refreshMyBookings()
 
         assertEquals(listOf("b-1"), dao.rows.keys.toList())
-    }
-
-    @Test
-    fun offlineMyBookingsComeFromCache() = runTest {
-        dao.upsert(listOf(booking.toEntity()))
-
-        val result = repository(FakeApi(IOException("timeout"), booking)).getMyBookings()
-
-        assertEquals("BK-1", result.getOrThrow().single().code)
     }
 
     @Test
     fun offlineDoesNotShowAnotherGuestsBookings() = runTest {
         dao.upsert(listOf(booking.toEntity()))
 
-        val result = repository(FakeApi(IOException("timeout"), booking), guestId = "g-2").getMyBookings()
+        val bookings = repository(FakeApi(IOException("timeout"), booking), guestId = "g-2").observeMyBookings().first()
 
-        assertEquals("Không kết nối được máy chủ", result.exceptionOrNull()?.message)
+        assertTrue(bookings.isEmpty())
     }
 
     @Test
@@ -193,7 +182,7 @@ class DefaultBookingRepositoryTest {
     fun refreshDropsBookingsNoLongerOnServer() = runTest {
         dao.upsert(listOf(booking.copy(id = "b-old").toEntity()))
 
-        repository(FakeApi(booking = booking)).getMyBookings()
+        repository(FakeApi(booking = booking)).refreshMyBookings()
 
         assertEquals(listOf("b-1"), dao.rows.keys.toList())
     }

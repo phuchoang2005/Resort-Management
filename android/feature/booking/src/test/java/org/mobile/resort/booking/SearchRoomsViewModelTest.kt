@@ -78,8 +78,6 @@ class SearchRoomsViewModelTest {
             override suspend fun createBooking(roomId: String, checkIn: LocalDate, checkOut: LocalDate, guests: Int) =
                 Result.failure<BookingSummary>(IllegalStateException("Mất kết nối"))
 
-            override suspend fun getMyBookings() = Result.failure<List<BookingSummary>>(IllegalStateException("Mất kết nối"))
-
             override fun observeMyBookings() = emptyFlow<List<BookingSummary>>()
 
             override suspend fun refreshMyBookings() = Result.success(Unit)

@@ -11,9 +11,6 @@ interface BookingDao {
     @Query("SELECT * FROM cached_booking WHERE guest_id = :guestId ORDER BY check_in DESC")
     fun observeMine(guestId: String): Flow<List<CachedBookingEntity>>
 
-    @Query("SELECT * FROM cached_booking WHERE guest_id = :guestId ORDER BY check_in DESC")
-    suspend fun getMine(guestId: String): List<CachedBookingEntity>
-
     @Query("SELECT * FROM cached_booking WHERE id = :id AND guest_id = :guestId")
     suspend fun getMineById(guestId: String, id: String): CachedBookingEntity?
 

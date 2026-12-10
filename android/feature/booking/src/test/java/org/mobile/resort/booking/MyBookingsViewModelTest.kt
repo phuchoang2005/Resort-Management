@@ -106,8 +106,6 @@ class MyBookingsViewModelTest {
         override suspend fun createBooking(roomId: String, checkIn: LocalDate, checkOut: LocalDate, guests: Int) =
             Result.failure<BookingSummary>(UnsupportedOperationException())
 
-        override suspend fun getMyBookings() = result
-
         override fun observeMyBookings() = mine
 
         override suspend fun refreshMyBookings(): Result<Unit> {

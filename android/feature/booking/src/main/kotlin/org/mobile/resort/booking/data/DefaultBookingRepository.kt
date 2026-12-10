@@ -37,14 +37,6 @@ class DefaultBookingRepository(
             .saved()
     }
 
-    override suspend fun getMyBookings(): Result<List<BookingSummary>> {
-        val guestId = currentGuestId()
-        return call { api.getMyBookings() }
-            .onSuccess { items -> guestId?.let { cache.replaceMine(it, items.map { dto -> dto.toEntity() }) } }
-            .map { items -> items.map { it.toModel() } }
-            .orCached { guestId?.let { cache.getMine(it) }?.takeIf { it.isNotEmpty() }?.map { it.toModel() } }
-    }
-
     override fun observeMyBookings(): Flow<List<BookingSummary>> {
         val guestId = currentGuestId() ?: return flowOf(emptyList())
         return cache.observeMine(guestId).map { rows -> rows.map { it.toModel() } }

@@ -1,6 +1,7 @@
 package org.mobile.resort.booking
 
 import java.time.LocalDate
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -54,7 +55,8 @@ class FakeBookingRepositoryTest {
 
     @Test
     fun myBookingsStartWithSharedSample() = runTest {
-        val bookings = repository.getMyBookings().getOrThrow()
+        repository.refreshMyBookings().getOrThrow()
+        val bookings = repository.observeMyBookings().first()
         assertEquals(listOf("BK-0001"), bookings.map { it.code })
         assertEquals(BookingStatus.CHECKED_IN, bookings.single().status)
     }
@@ -62,7 +64,7 @@ class FakeBookingRepositoryTest {
     @Test
     fun newBookingShowsFirstInMyBookings() = runTest {
         repository.createBooking("r-101", checkIn, checkOut, 1).getOrThrow()
-        val bookings = repository.getMyBookings().getOrThrow()
+        val bookings = repository.observeMyBookings().first()
         assertEquals(listOf("BK-0002", "BK-0001"), bookings.map { it.code })
     }
 

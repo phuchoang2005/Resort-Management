@@ -94,11 +94,6 @@ class FakeBookingRepository(private val latencyMs: Long = 500) : BookingReposito
         return Result.success(booking)
     }
 
-    override suspend fun getMyBookings(): Result<List<BookingSummary>> {
-        delay(latencyMs)
-        return Result.success(bookings.toList())
-    }
-
     override fun observeMyBookings(): Flow<List<BookingSummary>> = mine
 
     override suspend fun refreshMyBookings(): Result<Unit> {
