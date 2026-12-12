@@ -78,7 +78,7 @@ export function CatalogClient({ resource }: { resource: AdminResource }) {
   );
 }
 
-function CatalogPage({
+export function CatalogPage({
   resource,
   catalog,
   loading,
