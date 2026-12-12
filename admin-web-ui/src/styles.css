@@ -27,12 +27,15 @@ body { margin: 0; min-width: 320px; }
 .admin-brand { padding: 24px 20px; }
 
 .admin-side-footer { margin-top: auto; padding: 16px; }
+.admin-nav { display: grid; gap: 4px; padding: 0 12px; }
+.admin-nav a { color: #172b4d; padding: 10px 12px; border-radius: 8px; text-decoration: none; }
+.admin-nav a:hover, .admin-nav a.active { color: #0f766e; background: #e6f5f2; }
 
 .admin-content { max-width: 1200px; width: 100%; margin: 0 auto; padding: 28px 24px 48px; }
 
-.catalog-page { margin-top: 28px; }
+.catalog-page { margin-top: 16px; }
 
-.catalog-heading { margin-bottom: 20px; }
+.catalog-heading { margin: 28px 0 20px; }
 
 .catalog-heading .ant-typography { margin-bottom: 0; }
 
