@@ -1,0 +1,35 @@
+'use client';
+import { Alert, Form, Modal, message } from 'antd';
+import { useEffect, useState } from 'react';
+import { emptyDraft, recordDraft, resourceLabels, type AdminApi, type AdminCatalog, type AdminDraft, type AdminResource } from '../../lib/admin-api';
+import { Fields } from './record-fields';
+export type EditState = { resource: AdminResource; record?: { id: string } };
+export function RecordModal({ api, editState, catalog, onClose, onSaved }: {
+  api: AdminApi; editState: EditState | undefined; catalog: AdminCatalog; onClose: () => void; onSaved: () => Promise<void>;
+}) {
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string>();
+  const [form] = Form.useForm<AdminDraft>();
+  const resource = editState?.resource;
+  const record = resource && editState.record ? catalog[resource].find((item) => item.id === editState.record?.id) : undefined;
+  useEffect(() => {
+    if (resource) { form.setFieldsValue(record ? recordDraft(record) : emptyDraft(resource)); setSaveError(undefined); }
+  }, [form, record, resource]);
+  if (!resource) return null;
+  const submit = async () => {
+    try {
+      const values = await form.validateFields();
+      setSaving(true); setSaveError(undefined);
+      await api.save(resource, values, record?.id);
+      message.success(resource === 'roomTypes' || resource === 'rooms' ? 'Đã lưu vào PostgreSQL.' : 'Đã lưu bản xem trước.');
+      await onSaved();
+    } catch (reason) {
+      if (reason instanceof Error) setSaveError(reason.message);
+    } finally { setSaving(false); }
+  };
+  return <Modal open title={`${record ? 'Sửa' : 'Thêm'} ${resourceLabels[resource].toLowerCase()}`} okText="Lưu" cancelText="Hủy" onCancel={onClose} onOk={() => void submit()} confirmLoading={saving} destroyOnHidden>
+    {saveError && <Alert type="error" showIcon message={saveError} style={{ marginBottom: 16 }} />}
+    <Form form={form} layout="vertical" preserve={false}><Fields resource={resource} catalog={catalog} /></Form>
+  </Modal>;
+}
+

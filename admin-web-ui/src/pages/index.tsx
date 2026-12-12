@@ -1,7 +1,7 @@
-import { AdminSpikeShell } from '../components/admin-spike-shell';
+import { HomeRedirect } from '../components/admin/home-redirect';
 
 export default async function HomePage() {
-  return <AdminSpikeShell />;
+  return <HomeRedirect />;
 }
 
 export const getConfig = async () => {
