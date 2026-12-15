@@ -9,6 +9,9 @@ const val STAFF = "staff"
 const val ADMIN = "admin"
 internal const val GUEST_EXPLORE = "guest_explore"
 internal const val GUEST_STAYS = "guest_stays"
+internal const val GUEST_STAY_SEARCH = "guest_stays/search"
+internal const val GUEST_STAY_DETAIL = "guest_stays/{bookingId}"
+internal const val GUEST_STAY_INVOICE = "guest_stays/{bookingId}/invoice"
 internal const val GUEST_SERVICES = "guest_services"
 internal const val GUEST_REQUESTS = "guest_requests"
 internal const val GUEST_SUPPORT = GUEST_REQUESTS
@@ -39,6 +42,8 @@ fun graphFor(session: Session?): String = when (session?.role) {
 }
 
 internal fun guestRequest(id: String) = "guest_requests/$id"
+internal fun stayDetail(id: String) = "guest_stays/$id"
+internal fun stayInvoice(id: String) = "guest_stays/$id/invoice"
 internal fun staffCheckIn(id: String) = "staff/bookings/$id/check-in"
 internal fun staffInvoice(id: String) = "staff/bookings/$id/invoice"
 internal fun staffCheckOut(id: String) = "staff/bookings/$id/check-out"
