@@ -4,7 +4,7 @@ import android.app.Application
 import org.mobile.resort.core.network.ApiClientFactory
 
 class ResortApplication : Application() {
-    val container = AppContainer()
+    val container = AppContainer(this)
 
     override fun onCreate() {
         super.onCreate()
