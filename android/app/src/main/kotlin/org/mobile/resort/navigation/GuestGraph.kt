@@ -10,6 +10,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.navigation
 import androidx.navigation.navArgument
 import org.mobile.resort.AppContainer
+import org.mobile.resort.services.ui.ServiceCatalogRoute
 import org.mobile.resort.requests.ui.CreateRequestRoute
 import org.mobile.resort.requests.ui.CreateRequestViewModel
 import org.mobile.resort.requests.ui.MyRequestsRoute
@@ -20,21 +21,11 @@ import org.mobile.resort.requests.ui.RequestDetailViewModel
 fun NavGraphBuilder.guestGraph(
     navController: NavController,
     container: AppContainer,
-    name: String,
-    logout: () -> Unit,
 ) {
-    navigation(startDestination = GUEST_HOME, route = GUEST) {
-        composable(GUEST_HOME) {
-            RoleHome(
-                title = "Trang khách",
-                fullName = name,
-                onLogout = logout,
-                primaryActionLabel = "Yêu cầu hỗ trợ",
-                onPrimaryAction = { navController.navigate(GUEST_REQUESTS) },
-                secondaryActionLabel = "Tin nhắn",
-                onSecondaryAction = { navController.navigate(MESSAGING_INBOX) },
-            )
-        }
+    navigation(startDestination = GUEST_EXPLORE, route = GUEST) {
+        composable(GUEST_EXPLORE) { ComingSoon() }
+        composable(GUEST_STAYS) { ComingSoon() }
+        composable(GUEST_SERVICES) { ServiceCatalogRoute() }
         composable(GUEST_REQUESTS) {
             val vm: MyRequestsViewModel = viewModel(factory = viewModelFactory {
                 initializer { MyRequestsViewModel(container.requestFeatureFactory.repository) }
