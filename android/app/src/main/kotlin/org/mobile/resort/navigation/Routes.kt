@@ -1,0 +1,42 @@
+package org.mobile.resort.navigation
+
+import org.mobile.resort.core.model.Role
+import org.mobile.resort.core.session.Session
+
+const val LOGIN = "login"
+const val GUEST = "guest"
+const val STAFF = "staff"
+const val ADMIN = "admin"
+internal const val GUEST_HOME = "guest_home"
+internal const val GUEST_REQUESTS = "guest_requests"
+internal const val GUEST_REQUEST_CREATE = "guest_requests/create"
+internal const val GUEST_REQUEST_DETAIL = "guest_requests/{requestId}"
+internal const val STAFF_HOME = "staff_home"
+internal const val STAFF_BOOKINGS = "staff/bookings"
+internal const val STAFF_SERVICES = "staff/services"
+internal const val STAFF_REQUESTS = "staff/requests"
+internal const val STAFF_ROOMS = "staff/rooms"
+internal const val STAFF_CHECK_IN = "staff/bookings/{bookingId}/check-in"
+internal const val STAFF_INVOICE = "staff/bookings/{bookingId}/invoice"
+internal const val STAFF_CHECK_OUT = "staff/bookings/{bookingId}/check-out"
+internal const val ADMIN_HOME = "admin_home"
+internal const val ADMIN_ROOM_TYPES = "admin/room-types"
+internal const val ADMIN_ROOMS = "admin/rooms"
+internal const val ADMIN_SERVICES = "admin/services"
+internal const val ADMIN_SERVICE_SLOTS = "admin/service-slots"
+internal const val ADMIN_STAFF = "admin/staff"
+internal const val MESSAGING_INBOX = "messaging"
+internal const val MESSAGING_THREAD = "messaging/{conversationId}"
+
+fun graphFor(session: Session?): String = when (session?.role) {
+    null -> LOGIN
+    Role.GUEST -> GUEST
+    Role.STAFF -> STAFF
+    Role.ADMIN -> ADMIN
+}
+
+internal fun guestRequest(id: String) = "guest_requests/$id"
+internal fun staffCheckIn(id: String) = "staff/bookings/$id/check-in"
+internal fun staffInvoice(id: String) = "staff/bookings/$id/invoice"
+internal fun staffCheckOut(id: String) = "staff/bookings/$id/check-out"
+internal fun messagingThread(id: String) = "messaging/$id"

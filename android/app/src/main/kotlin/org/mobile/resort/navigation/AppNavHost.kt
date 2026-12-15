@@ -31,8 +31,6 @@ import org.mobile.resort.admin.ui.ServicesRoute
 import org.mobile.resort.admin.ui.ServicesViewModel
 import org.mobile.resort.admin.ui.StaffAccountsRoute
 import org.mobile.resort.core.model.BookingStatus
-import org.mobile.resort.core.model.Role
-import org.mobile.resort.core.session.Session
 import org.mobile.resort.requests.ui.CreateRequestRoute
 import org.mobile.resort.requests.ui.CreateRequestViewModel
 import org.mobile.resort.requests.ui.MyRequestsRoute
@@ -54,37 +52,6 @@ import org.mobile.resort.staff.ui.StaffRequestsViewModel
 import org.mobile.resort.staff.ui.StaffServicesRoute
 import org.mobile.resort.staff.ui.StaffServicesViewModel
 
-const val LOGIN = "login"
-const val GUEST = "guest"
-const val STAFF = "staff"
-const val ADMIN = "admin"
-private const val GUEST_HOME = "guest_home"
-private const val GUEST_REQUESTS = "guest_requests"
-private const val GUEST_REQUEST_CREATE = "guest_requests/create"
-private const val GUEST_REQUEST_DETAIL = "guest_requests/{requestId}"
-private const val STAFF_HOME = "staff_home"
-private const val STAFF_BOOKINGS = "staff/bookings"
-private const val STAFF_SERVICES = "staff/services"
-private const val STAFF_REQUESTS = "staff/requests"
-private const val STAFF_ROOMS = "staff/rooms"
-private const val STAFF_CHECK_IN = "staff/bookings/{bookingId}/check-in"
-private const val STAFF_INVOICE = "staff/bookings/{bookingId}/invoice"
-private const val STAFF_CHECK_OUT = "staff/bookings/{bookingId}/check-out"
-private const val ADMIN_HOME = "admin_home"
-private const val ADMIN_ROOM_TYPES = "admin/room-types"
-private const val ADMIN_ROOMS = "admin/rooms"
-private const val ADMIN_SERVICES = "admin/services"
-private const val ADMIN_SERVICE_SLOTS = "admin/service-slots"
-private const val ADMIN_STAFF = "admin/staff"
-private const val MESSAGING_INBOX = "messaging"
-private const val MESSAGING_THREAD = "messaging/{conversationId}"
-
-fun graphFor(session: Session?): String = when (session?.role) {
-    null -> LOGIN
-    Role.GUEST -> GUEST
-    Role.STAFF -> STAFF
-    Role.ADMIN -> ADMIN
-}
 
 @Composable
 fun AppNavHost(container: AppContainer) {
@@ -134,7 +101,7 @@ fun AppNavHost(container: AppContainer) {
                 MyRequestsRoute(
                     viewModel = vm,
                     onCreateRequest = { navController.navigate(GUEST_REQUEST_CREATE) },
-                    onOpenRequest = { id -> navController.navigate("guest_requests/$id") },
+                    onOpenRequest = { id -> navController.navigate(guestRequest(id)) },
                 )
             }
             composable(GUEST_REQUEST_CREATE) {
@@ -142,7 +109,7 @@ fun AppNavHost(container: AppContainer) {
                     initializer { CreateRequestViewModel(container.requestFeatureFactory.repository) }
                 })
                 CreateRequestRoute(vm) { id ->
-                    navController.navigate("guest_requests/$id") {
+                    navController.navigate(guestRequest(id)) {
                         popUpTo(GUEST_REQUEST_CREATE) { inclusive = true }
                     }
                 }
@@ -177,12 +144,12 @@ fun AppNavHost(container: AppContainer) {
                 })
                 StaffBookingsRoute(
                     viewModel = vm,
-                    onCheckInClick = { id -> navController.navigate("staff/bookings/$id/check-in") },
+                    onCheckInClick = { id -> navController.navigate(staffCheckIn(id)) },
                     onBookingClick = { booking ->
                         val route = if (booking.status == BookingStatus.CONFIRMED) {
-                            "staff/bookings/${booking.id}/check-in"
+                            staffCheckIn(booking.id)
                         } else {
-                            "staff/bookings/${booking.id}/invoice"
+                            staffInvoice(booking.id)
                         }
                         navController.navigate(route)
                     },
@@ -214,7 +181,7 @@ fun AppNavHost(container: AppContainer) {
                 CheckInRoute(
                     viewModel = vm,
                     onBack = { navController.popBackStack() },
-                    onNavigateToInvoice = { navController.navigate("staff/bookings/$id/invoice") },
+                    onNavigateToInvoice = { navController.navigate(staffInvoice(id)) },
                 )
             }
             composable(STAFF_INVOICE, arguments = listOf(navArgument("bookingId") { type = NavType.StringType })) { entry ->
@@ -224,7 +191,7 @@ fun AppNavHost(container: AppContainer) {
                 })
                 InvoiceRoute(
                     viewModel = vm,
-                    onCheckOut = { navController.navigate("staff/bookings/$id/check-out") },
+                    onCheckOut = { navController.navigate(staffCheckOut(id)) },
                     onBack = { navController.popBackStack() },
                 )
             }
@@ -290,7 +257,7 @@ fun AppNavHost(container: AppContainer) {
                 api = messagingApi,
                 userId = session?.userId.orEmpty(),
                 role = session?.role,
-                onOpenThread = { id -> navController.navigate("messaging/$id") },
+                onOpenThread = { id -> navController.navigate(messagingThread(id)) },
                 onBack = { navController.popBackStack() },
             )
         }
