@@ -1,9 +1,11 @@
 package org.mobile.resort.navigation
 
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -40,32 +42,34 @@ fun AppNavHost(container: AppContainer) {
     val name = session?.fullName.orEmpty()
     val messagingApi = remember(container.sessionManager) { MessagingApi(container.sessionManager) }
 
-    NavHost(navController, startDestination = start) {
-        composable(LOGIN) {
-            val vm: LoginViewModel = viewModel(factory = viewModelFactory {
-                initializer { LoginViewModel(container.authRepository, container.sessionManager) }
-            })
-            LoginRoute(vm)
-        }
-        guestGraph(navController, container, name, logout)
-        staffGraph(navController, container, name, session?.userId, logout)
-        adminGraph(navController, container, logout)
-        composable(MESSAGING_INBOX) {
-            MessagingInbox(
-                api = messagingApi,
-                userId = session?.userId.orEmpty(),
-                role = session?.role,
-                onOpenThread = { id -> navController.navigate(messagingThread(id)) },
-                onBack = { navController.popBackStack() },
-            )
-        }
-        composable(MESSAGING_THREAD, arguments = listOf(navArgument("conversationId") { type = NavType.StringType })) { entry ->
-            MessagingThread(
-                api = messagingApi,
-                conversationId = entry.arguments?.getString("conversationId").orEmpty(),
-                userId = session?.userId.orEmpty(),
-                onBack = { navController.popBackStack() },
-            )
+    AppShell(navController, logout) { padding ->
+        NavHost(navController, startDestination = start, modifier = Modifier.padding(padding)) {
+            composable(LOGIN) {
+                val vm: LoginViewModel = viewModel(factory = viewModelFactory {
+                    initializer { LoginViewModel(container.authRepository, container.sessionManager) }
+                })
+                LoginRoute(vm)
+            }
+            guestGraph(navController, container)
+            staffGraph(navController, container, name, session?.userId, logout)
+            adminGraph(navController, container, logout)
+            composable(MESSAGING_INBOX) {
+                MessagingInbox(
+                    api = messagingApi,
+                    userId = session?.userId.orEmpty(),
+                    role = session?.role,
+                    onOpenThread = { id -> navController.navigate(messagingThread(id)) },
+                    onBack = { navController.popBackStack() },
+                )
+            }
+            composable(MESSAGING_THREAD, arguments = listOf(navArgument("conversationId") { type = NavType.StringType })) { entry ->
+                MessagingThread(
+                    api = messagingApi,
+                    conversationId = entry.arguments?.getString("conversationId").orEmpty(),
+                    userId = session?.userId.orEmpty(),
+                    onBack = { navController.popBackStack() },
+                )
+            }
         }
     }
 }
