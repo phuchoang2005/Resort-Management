@@ -1,0 +1,31 @@
+version: '3'
+
+tasks:
+  install:
+    desc: Install locked web dependencies
+    cmds: [npm ci]
+  dev:
+    desc: Run Waku on port 3001
+    cmds: [npm run dev -- --port 3001]
+  build:
+    desc: Validate fixtures, type-check and build Waku
+    aliases: [check]
+    cmds: [npm run build]
+  start:
+    desc: Serve the production build
+    cmds: [npm run start -- --port 3001]
+  typecheck:
+    desc: Check TypeScript
+    cmds: [npm run typecheck]
+  fixtures:
+    desc: Validate shared API fixtures
+    cmds: [npm run check:fixtures]
+  storybook:
+    desc: Run Storybook on port 6006
+    cmds: [npm run storybook]
+  storybook:build:
+    desc: Build static Storybook
+    cmds: [npm run build:storybook]
+  clean:
+    desc: Remove generated web builds
+    cmds: [rm -rf dist storybook-static]

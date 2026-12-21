@@ -1,0 +1,21 @@
+version: '3'
+
+tasks:
+  build:
+    desc: Assemble the debug APK
+    cmds: ['./gradlew assembleDebug {{.CLI_ARGS}}']
+  install:
+    desc: Install the debug APK on a connected device
+    cmds: ['./gradlew installDebug {{.CLI_ARGS}}']
+  test:
+    desc: Run debug unit tests
+    cmds: [./gradlew testDebugUnitTest]
+  lint:
+    desc: Run Android lint
+    cmds: [./gradlew lintDebug]
+  check:
+    desc: Test, lint and assemble the debug APK
+    cmds: [./gradlew --no-daemon testDebugUnitTest lintDebug assembleDebug]
+  clean:
+    desc: Clean Gradle build outputs
+    cmds: [./gradlew clean]

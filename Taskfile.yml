@@ -1,0 +1,107 @@
+version: '3'
+
+includes:
+  web:
+    taskfile: ./apps/admin-web-ui/Taskfile.yml
+    dir: ./apps/admin-web-ui
+  server:
+    taskfile: ./apps/server/Taskfile.yml
+    dir: ./apps/server
+  android:
+    taskfile: ./apps/android/Taskfile.yml
+    dir: ./apps/android
+
+tasks:
+  default:
+    desc: List available tasks
+    cmds: ['"{{.TASK_EXE}}" --list']
+    silent: true
+  doctor:
+    desc: Check local development prerequisites
+    cmds:
+      - node -e "console.log(process.version); if (process.versions.node.split('.')[0] !== '24') process.exit(1)"
+      - npm --version
+      - docker compose version
+      - docker info > /dev/null
+      - |
+        java -version
+        java -version 2>&1 | grep -Eq 'version "(1[7-9]|[2-9][0-9])[."]' || { echo "Install JDK 17 or newer"; exit 1; }
+        sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+        for component in platforms/android-37.0 build-tools/36.0.0 platform-tools; do
+          test -d "$sdk/$component" || { echo "Check ANDROID_HOME and install $component"; exit 1; }
+        done
+      - test -x apps/android/gradlew
+  install:
+    desc: Install both Node applications
+    deps: [web:install, server:install]
+  setup:
+    desc: Prepare local dependencies and seed PostgreSQL
+    cmds:
+      - task: server:env
+      - task: install
+      - task: db:up
+      - task: db:migrate
+      - task: db:seed
+  dev:
+    desc: Start PostgreSQL, NestJS and Waku
+    cmds:
+      - task: db:up
+      - task: dev-apps
+  dev-apps:
+    internal: true
+    deps: [server:dev, web:dev]
+  build:
+    desc: Build all three applications
+    deps: [server:build, web:build, android:build]
+  test:
+    desc: Run server tests, fixture validation and Android unit tests
+    deps: [server:test, server:test:e2e, web:fixtures, android:test]
+  lint:
+    desc: Lint server and Android and type-check web
+    deps: [server:lint, web:typecheck, android:lint]
+  check:
+    desc: Run standard checks and builds without database integration tests
+    deps: [web:check, server:check, android:check]
+  clean:
+    desc: Clean generated outputs for all applications
+    deps: [web:clean, server:clean, android:clean]
+  db:up:
+    desc: Start PostgreSQL and wait for readiness
+    cmds:
+      - task: server:db:up
+  db:down:
+    desc: Stop local PostgreSQL and retain data
+    cmds:
+      - task: server:db:down
+  db:logs:
+    desc: Follow PostgreSQL logs
+    cmds:
+      - task: server:db:logs
+  db:generate:
+    desc: Generate Prisma Client
+    cmds:
+      - task: server:db:generate
+  db:validate:
+    desc: Validate the Prisma schema
+    cmds:
+      - task: server:db:validate
+  db:migrate:
+    desc: Apply committed migrations
+    cmds:
+      - task: server:db:migrate
+  db:migrate:dev:
+    desc: Create and apply a development migration
+    cmds:
+      - task: server:db:migrate:dev
+  db:seed:
+    desc: Seed local demo data
+    cmds:
+      - task: server:db:seed
+  db:studio:
+    desc: Launch Prisma Studio
+    cmds:
+      - task: server:db:studio
+  db:status:
+    desc: Check migration status
+    cmds:
+      - task: server:db:status
