@@ -86,6 +86,7 @@ model Booking {
   totalAmountVnd          BigInt        @map("total_amount_vnd")
   createdAt               DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
   bookingKey              BookingKey?
+  invoice                 Invoice?
 
   @@index([roomId, checkInDate, checkOutDate])
   @@index([guestId, createdAt])
@@ -105,6 +106,33 @@ model BookingKey {
   @@map("booking_keys")
 }
 
+enum InvoiceItemType {
+  ROOM
+  SERVICE
+}
+
+model Invoice {
+  id        String        @id @default(uuid()) @db.Uuid
+  bookingId String        @unique @map("booking_id") @db.Uuid
+  booking   Booking       @relation(fields: [bookingId], references: [id])
+  items     InvoiceItem[]
+
+  @@map("invoices")
+}
+
+model InvoiceItem {
+  id          String          @id @default(uuid()) @db.Uuid
+  invoiceId   String          @map("invoice_id") @db.Uuid
+  invoice     Invoice         @relation(fields: [invoiceId], references: [id])
+  type        InvoiceItemType
+  referenceId String          @map("reference_id") @db.Uuid
+  amountVnd   BigInt          @map("amount_vnd")
+  active      Boolean         @default(true)
+
+  @@index([invoiceId])
+  @@map("invoice_items")
+}
+
 model Service {
   id               String          @id @default(uuid()) @db.Uuid
   name             String
@@ -112,11 +140,28 @@ model Service {
   priceVnd         BigInt          @map("price_vnd")
   category         ServiceCategory @default(STANDARD)
   meetingPlaceId   String?         @map("meeting_place_id") @db.Uuid
+  meetingPlace     ResortPlace?    @relation(fields: [meetingPlaceId], references: [id], onDelete: Restrict)
   maxParticipants  Int             @map("max_participants")
   active           Boolean         @default(true)
   slots            ServiceSlot[]
 
+  @@index([meetingPlaceId])
   @@map("services")
+}
+
+model ResortPlace {
+  id           String    @id @default(uuid()) @db.Uuid
+  name         String
+  category     String
+  description  String
+  address      String
+  openingHours String    @map("opening_hours")
+  latitude     Float?
+  longitude    Float?
+  active       Boolean   @default(true)
+  services     Service[]
+
+  @@map("resort_places")
 }
 
 model ServiceSlot {
