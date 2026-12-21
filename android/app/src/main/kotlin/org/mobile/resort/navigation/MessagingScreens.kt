@@ -60,10 +60,11 @@ fun MessagingInbox(
     role: Role?,
     onOpenThread: (String) -> Unit,
     onBack: () -> Unit,
+    initialBookingId: String? = null,
 ) {
     val scope = rememberCoroutineScope()
     var stays by remember { mutableStateOf<List<ChatStay>>(emptyList()) }
-    var selectedStay by remember { mutableStateOf<String?>(null) }
+    var selectedStay by remember(initialBookingId) { mutableStateOf(initialBookingId) }
     var contacts by remember { mutableStateOf<List<MessageContact>>(emptyList()) }
     var conversations by remember { mutableStateOf<List<ConversationPreview>>(emptyList()) }
     var loading by remember { mutableStateOf(true) }
@@ -74,7 +75,7 @@ fun MessagingInbox(
         loading = true
         try {
             stays = api.stays()
-            selectedStay = stays.firstOrNull()?.id
+            if (selectedStay == null && role == Role.GUEST) selectedStay = stays.firstOrNull()?.id
         } catch (cause: CancellationException) { throw cause }
         catch (cause: Exception) { error = cause.message ?: "Không thể tải kỳ ở" }
         try {
@@ -84,6 +85,7 @@ fun MessagingInbox(
         loading = false
     }
     LaunchedEffect(api, selectedStay) {
+        contacts = emptyList()
         try {
             contacts = if (selectedStay != null) api.contacts(selectedStay) else if (role != Role.GUEST) api.contacts() else emptyList()
         } catch (cause: CancellationException) { throw cause }
@@ -135,6 +137,7 @@ fun MessagingInbox(
                             opening = contact.id
                             scope.launch {
                                 try { onOpenThread(api.open(contact.id, selectedStay).id) }
+                                catch (cause: CancellationException) { throw cause }
                                 catch (cause: Exception) { error = cause.message ?: "Không thể mở hội thoại" }
                                 finally { opening = null }
                             }
@@ -153,7 +156,8 @@ private data class PendingMessage(val body: String?, val mediaUri: Uri?, val upl
 fun MessagingThread(api: MessagingApi, conversationId: String, userId: String, onBack: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    var messages by remember(conversationId) { mutableStateOf<List<ChatMessage>>(emptyList()) }
+    var timeline by remember(conversationId) { mutableStateOf(MessageTimeline()) }
+    val messages = timeline.messages
     var body by remember(conversationId) { mutableStateOf("") }
     var selectedMedia by remember(conversationId) { mutableStateOf<Uri?>(null) }
     var pending by remember(conversationId) { mutableStateOf<PendingMessage?>(null) }
@@ -171,26 +175,35 @@ fun MessagingThread(api: MessagingApi, conversationId: String, userId: String, o
         pending = null
     }
     fun merge(incoming: List<ChatMessage>) {
-        messages = (messages + incoming).distinctBy { it.id }.sortedBy { it.seq }
+        timeline = timeline.merge(incoming)
     }
     suspend fun catchUp() {
-        var cursor = messages.maxOfOrNull { it.seq }
-        do {
+        if (timeline.contiguous == null) {
+            timeline = timeline.withInitialPage(api.messages(conversationId))
+            return
+        }
+        while (true) {
+            val cursor = requireNotNull(timeline.contiguous)
             val page = api.messages(conversationId, afterSeq = cursor)
             merge(page)
-            cursor = page.maxOfOrNull { it.seq } ?: cursor
-        } while (page.size == 50)
+            if (timeline.contiguous == cursor || page.size < 50) return
+        }
     }
     LaunchedEffect(api, conversationId) {
         while (isActive) {
             try {
                 api.live(onConnected = { catchUp(); error = null }, onMessage = { event ->
-                    if (event.conversationId == conversationId) merge(listOf(event))
+                    if (event.conversationId == conversationId) {
+                        merge(listOf(event))
+                        if (timeline.hasGap) catchUp()
+                    }
                 })
             } catch (cause: CancellationException) { throw cause }
             catch (cause: Exception) {
                 error = "Kết nối tức thì gián đoạn, đang thử lại."
-                runCatching { catchUp() }.onFailure { error = it.message ?: "Không thể tải tin nhắn" }
+                try { catchUp() }
+                catch (cancelled: CancellationException) { throw cancelled }
+                catch (failure: Exception) { error = failure.message ?: "Không thể tải tin nhắn" }
             }
             delay(2000)
         }
@@ -200,11 +213,12 @@ fun MessagingThread(api: MessagingApi, conversationId: String, userId: String, o
         loadingOld = true
         scope.launch {
             try {
-                val page = api.messages(conversationId, beforeSeq = messages.minOfOrNull { it.seq })
+                val page = api.messages(conversationId, beforeSeq = timeline.messages.minOfOrNull { it.seq })
                 merge(page)
                 hasOlder = page.size == 50
                 error = null
-            } catch (cause: Exception) { error = cause.message ?: "Không thể tải tin cũ" }
+            } catch (cause: CancellationException) { throw cause }
+            catch (cause: Exception) { error = cause.message ?: "Không thể tải tin cũ" }
             finally { loadingOld = false }
         }
     }
@@ -234,7 +248,8 @@ fun MessagingThread(api: MessagingApi, conversationId: String, userId: String, o
                 selectedMedia = null
                 body = ""
                 error = null
-            } catch (cause: Exception) { error = cause.message ?: "Không thể gửi tin. Bấm gửi lại để thử tiếp." }
+            } catch (cause: CancellationException) { throw cause }
+            catch (cause: Exception) { error = cause.message ?: "Không thể gửi tin. Bấm gửi lại để thử tiếp." }
             finally { sending = false }
         }
     }

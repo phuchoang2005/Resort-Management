@@ -28,6 +28,7 @@ import org.mobile.resort.core.network.ApiClientFactory
 import org.mobile.resort.core.network.ApiErrorMapper
 import org.mobile.resort.core.session.SessionManager
 import org.mobile.resort.core.model.Role
+import kotlinx.coroutines.CancellationException
 import java.util.UUID
 
 data class MessageContact(val id: String, val fullName: String, val role: String)
@@ -43,7 +44,22 @@ class MessagingApi(
 ) {
     private val json = Json { ignoreUnknownKeys = true }
     private val socketClient = HttpClient(OkHttp) { install(WebSockets) }
-    private fun token(): String = session.session.value?.accessToken ?: error("Chưa đăng nhập")
+    private val owner = session.session.value
+    fun close() = socketClient.close()
+
+    private fun checkAccount() {
+        if (session.session.value != owner) throw CancellationException("Phiên đăng nhập đã thay đổi.")
+    }
+
+    private fun token(): String {
+        checkAccount()
+        return owner?.accessToken ?: error("Chưa đăng nhập")
+    }
+
+    private fun validateSession(status: Int) {
+        if (status == 401 && owner != null) session.logoutIfCurrent(owner)
+        checkAccount()
+    }
 
     private suspend fun request(path: String, method: String = "GET", payload: JsonObject? = null, key: String? = null): JsonObject {
         val url = "${endpoint()}/$path"
@@ -58,7 +74,7 @@ class MessagingApi(
             else -> client.get(url) { header(HttpHeaders.Authorization, "Bearer $accessToken") }
         }
         val text = response.bodyAsText()
-        if (response.status.value == 401) session.logout()
+        validateSession(response.status.value)
         if (response.status.value !in 200..299) throw ApiErrorMapper.parse(response.status.value, text)
         return json.parseToJsonElement(text).jsonObject
     }
@@ -104,7 +120,7 @@ class MessagingApi(
             }))
         }
         val text = response.bodyAsText()
-        if (response.status.value == 401) session.logout()
+        validateSession(response.status.value)
         if (response.status.value !in 200..299) throw ApiErrorMapper.parse(response.status.value, text)
         return json.parseToJsonElement(text).jsonObject.attachment()
     }
@@ -113,17 +129,19 @@ class MessagingApi(
         val response = client.get("${endpoint()}/conversations/$conversationId/attachments/$attachmentId/content") {
             header(HttpHeaders.Authorization, "Bearer ${token()}")
         }
-        if (response.status.value == 401) session.logout()
+        validateSession(response.status.value)
         if (response.status.value !in 200..299) throw ApiErrorMapper.parse(response.status.value, response.bodyAsText())
-        return response.body()
+        return response.body<ByteArray>().also { checkAccount() }
     }
 
     suspend fun live(onConnected: suspend () -> Unit, onMessage: suspend (ChatMessage) -> Unit) {
         val accessToken = token()
         val socketUrl = endpoint().removeSuffix("/api/v1").replaceFirst("http", "ws") + "/ws/messages"
         socketClient.webSocket(urlString = socketUrl, request = { header(HttpHeaders.Authorization, "Bearer $accessToken") }) {
+            checkAccount()
             onConnected()
             for (frame in incoming) {
+                checkAccount()
                 if (frame is Frame.Text) {
                     val event = runCatching { json.parseToJsonElement(frame.data.decodeToString()).jsonObject }.getOrNull()
                     if (event?.get("event")?.jsonPrimitive?.content == "message.created") {

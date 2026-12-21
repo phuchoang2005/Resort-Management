@@ -1,5 +1,6 @@
 package org.mobile.resort.navigation
 
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
@@ -10,6 +11,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.navigation
 import androidx.navigation.navArgument
 import org.mobile.resort.AppContainer
+import org.mobile.resort.core.model.RequestType
 import org.mobile.resort.services.ui.ServiceCatalogRoute
 import org.mobile.resort.booking.ui.BookingDetailRoute
 import org.mobile.resort.booking.ui.BookingDetailViewModel
@@ -65,33 +67,53 @@ fun NavGraphBuilder.guestGraph(
         composable(GUEST_SERVICES) { ServiceCatalogRoute() }
         composable(GUEST_REQUESTS) {
             val vm: MyRequestsViewModel = viewModel(factory = viewModelFactory {
-                initializer { MyRequestsViewModel(container.requestFeatureFactory.repository) }
+                initializer { MyRequestsViewModel(container.requestFeatureFactory.repository, createSavedStateHandle()) }
             })
             MyRequestsRoute(
                 viewModel = vm,
-                onCreateRequest = { navController.navigate(GUEST_REQUEST_CREATE) },
-                onOpenRequest = { id -> navController.navigate(guestRequest(id)) },
+                onCreateRequest = { bookingId, transfer -> navController.navigate(createGuestRequest(bookingId, transfer)) },
+                onOpenRequest = { bookingId, requestId -> navController.navigate(guestRequest(bookingId, requestId)) },
+                onMessage = { bookingId -> navController.navigate(bookingId?.let(::stayMessagingInbox) ?: MESSAGING_INBOX) },
             )
         }
-        composable(GUEST_REQUEST_CREATE) {
+        composable(
+            GUEST_REQUEST_CREATE,
+            arguments = listOf(
+                navArgument("bookingId") { type = NavType.StringType },
+                navArgument("transfer") { type = NavType.BoolType; defaultValue = false },
+            ),
+        ) { entry ->
             val vm: CreateRequestViewModel = viewModel(factory = viewModelFactory {
-                initializer { CreateRequestViewModel(container.requestFeatureFactory.repository) }
+                initializer {
+                    CreateRequestViewModel(
+                        container.requestFeatureFactory.repository,
+                        entry.arguments?.getString("bookingId"),
+                        if (entry.arguments?.getBoolean("transfer") == true) RequestType.TRANSFER else RequestType.HOUSEKEEPING,
+                    )
+                }
             })
-            CreateRequestRoute(vm) { id ->
-                navController.navigate(guestRequest(id)) {
+            CreateRequestRoute(vm, onBack = { navController.popBackStack() }) { bookingId, requestId ->
+                navController.navigate(guestRequest(bookingId, requestId)) {
                     popUpTo(GUEST_REQUEST_CREATE) { inclusive = true }
                 }
             }
         }
         composable(
             route = GUEST_REQUEST_DETAIL,
-            arguments = listOf(navArgument("requestId") { type = NavType.StringType }),
+            arguments = listOf(
+                navArgument("bookingId") { type = NavType.StringType },
+                navArgument("requestId") { type = NavType.StringType },
+            ),
         ) { entry ->
-            val requestId = entry.arguments?.getString("requestId").orEmpty()
-            val vm: RequestDetailViewModel = viewModel(key = "request-$requestId", factory = viewModelFactory {
-                initializer { RequestDetailViewModel(requestId, container.requestFeatureFactory.repository) }
+            val bookingId = requireNotNull(entry.arguments?.getString("bookingId"))
+            val requestId = requireNotNull(entry.arguments?.getString("requestId"))
+            val vm: RequestDetailViewModel = viewModel(factory = viewModelFactory {
+                initializer {
+                    RequestDetailViewModel(bookingId, requestId, container.sessionManager.session.value?.userId.orEmpty(),
+                        container.requestFeatureFactory.repository)
+                }
             })
-            RequestDetailRoute(vm, onBack = navController::popBackStack)
+            RequestDetailRoute(vm, onBack = { navController.popBackStack() })
         }
     }
 }

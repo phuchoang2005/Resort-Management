@@ -11,6 +11,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -23,43 +25,49 @@ import androidx.compose.ui.unit.dp
 fun MyRequestsScreen(
     uiState: MyRequestsUiState,
     onRefresh: () -> Unit,
-    onCreateRequest: () -> Unit,
-    onOpenRequest: (String) -> Unit,
+    onSelectBooking: (String) -> Unit,
+    onCreateRequest: (String, Boolean) -> Unit,
+    onOpenRequest: (String, String) -> Unit,
+    onMessage: (String?) -> Unit,
 ) {
-    when {
-        uiState.isLoading -> LoadingRequestContent()
-        uiState.errorMessage != null -> ErrorRequestContent(uiState.errorMessage, onRefresh)
-        uiState.booking == null -> EmptyRequestContent(
-            title = "Chưa có booking đang lưu trú",
-            detail = "Bạn có thể gửi yêu cầu hỗ trợ sau khi check-in.",
-            actionLabel = "Tải lại",
-            onAction = onRefresh,
-        )
-        uiState.requests.isEmpty() -> EmptyRequestContent(
-            title = "Chưa có yêu cầu hỗ trợ",
-            detail = "Gửi yêu cầu cho phòng ${uiState.booking.roomNumber} khi bạn cần hỗ trợ.",
-            actionLabel = "Tạo yêu cầu",
-            onAction = onCreateRequest,
-        )
-        else -> LazyColumn(
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            item {
-                Text("Yêu cầu hỗ trợ", style = MaterialTheme.typography.headlineSmall)
-                Text("${uiState.booking.code} · Phòng ${uiState.booking.roomNumber}", style = MaterialTheme.typography.bodyMedium)
-                Button(onClick = onCreateRequest, modifier = Modifier.padding(top = 12.dp)) { Text("Tạo yêu cầu") }
+    if (uiState.isLoading) {
+        LoadingRequestContent()
+        return
+    }
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        item {
+            Text("Yêu cầu hỗ trợ", style = MaterialTheme.typography.headlineSmall)
+            TextButton(onClick = onRefresh) { Text("Tải lại") }
+            uiState.errorMessage?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+            if (uiState.fromCache) Text("Đang xem dữ liệu đã lưu. Chưa tải được trạng thái và chi tiết xe mới nhất.")
+        }
+        items(uiState.bookings, key = { "booking-${it.id}" }) { booking ->
+            FilterChip(selected = booking.id == uiState.booking?.id, onClick = { onSelectBooking(booking.id) },
+                label = { Text(booking.label) })
+        }
+        item {
+            val booking = uiState.booking
+            TextButton(onClick = { onMessage(booking?.id) }) {
+                Text(if (booking == null) "Xem tin nhắn" else "Nhắn nhân viên")
             }
-            items(uiState.requests, key = { it.id }) { request ->
-                Card(
-                    modifier = Modifier.fillMaxWidth().clickable { onOpenRequest(request.id) },
-                ) {
-                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text(request.type.displayName(), style = MaterialTheme.typography.titleMedium)
-                        Text(request.description, maxLines = 2)
-                        Text("Trạng thái: ${request.status.displayName()}", style = MaterialTheme.typography.labelLarge)
-                    }
+            if (booking == null && uiState.errorMessage == null && !uiState.fromCache) {
+                Text("Bạn có thể gửi yêu cầu hỗ trợ sau khi check-in.")
+            } else if (booking != null && !uiState.fromCache) {
+                Button(onClick = { onCreateRequest(booking.id, false) }) { Text("Tạo yêu cầu") }
+                TextButton(onClick = { onCreateRequest(booking.id, true) }) { Text("Xe đưa đón") }
+                if (uiState.requests.isEmpty() && uiState.errorMessage == null) Text("Chưa có yêu cầu hỗ trợ.")
+            }
+        }
+        items(uiState.requests, key = { it.id }) { request ->
+            Card(modifier = Modifier.fillMaxWidth().clickable { onOpenRequest(request.bookingId, request.id) }) {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(request.type.displayName(), style = MaterialTheme.typography.titleMedium)
+                    Text(request.description, maxLines = 2)
+                    Text(request.status.summary(request.type), style = MaterialTheme.typography.labelLarge)
                 }
             }
         }
@@ -71,11 +79,6 @@ internal fun LoadingRequestContent() {
     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
         CircularProgressIndicator()
     }
-}
-
-@Composable
-private fun ErrorRequestContent(message: String, onRetry: () -> Unit) {
-    EmptyRequestContent("Không thể tải yêu cầu", message, "Thử lại", onRetry)
 }
 
 @Composable

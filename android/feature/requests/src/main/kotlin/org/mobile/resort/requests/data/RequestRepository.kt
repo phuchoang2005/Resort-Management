@@ -1,16 +1,12 @@
 package org.mobile.resort.requests.data
 
-import org.mobile.resort.core.model.RequestType
+import org.mobile.resort.core.network.dto.CreateSupportRequestDto
 import org.mobile.resort.core.network.dto.SupportRequestDto
 
 interface RequestRepository {
-    fun stayingBookings(): List<StayingBooking>
-
-    fun requestsFor(bookingId: String): List<SupportRequestDto>
-
-    fun request(id: String): SupportRequestDto?
-
-    fun create(bookingId: String, type: RequestType, description: String): SupportRequestDto
-
-    fun cancel(id: String): SupportRequestDto
+    suspend fun stayingBookings(): List<StayingBooking>
+    suspend fun places(): List<RequestPlace>
+    suspend fun requestsFor(bookingId: String): RequestLoad
+    suspend fun create(bookingId: String, key: String, body: CreateSupportRequestDto): SupportRequestDto
+    suspend fun cancel(bookingId: String, id: String): SupportRequestDto
 }
