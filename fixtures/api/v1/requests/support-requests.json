@@ -3,7 +3,10 @@
   "cases": [
     {
       "name": "list request with history",
-      "request": { "method": "GET", "authRole": "GUEST" },
+      "request": {
+        "method": "GET",
+        "authRole": "GUEST"
+      },
       "response": {
         "status": 200,
         "body": {
@@ -27,7 +30,10 @@
                   "actorId": "11111111-1111-4111-8111-111111111111",
                   "changedAt": "2026-10-28T08:30:00+07:00"
                 }
-              ]
+              ],
+              "transfer": null,
+              "resolutionNote": null,
+              "declineReason": null
             }
           ]
         }
@@ -41,6 +47,9 @@
         "body": {
           "type": "AMENITY",
           "description": "Vui lòng mang thêm khăn tắm."
+        },
+        "headers": {
+          "Idempotency-Key": "77ad349b-42c2-462f-8c77-44dccde2701b"
         }
       },
       "response": {
@@ -56,7 +65,18 @@
           "assignedTo": null,
           "createdAt": "2026-10-28T08:30:00+07:00",
           "updatedAt": "2026-10-28T08:30:00+07:00",
-          "history": []
+          "history": [
+            {
+              "id": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+              "fromStatus": null,
+              "toStatus": "NEW",
+              "actorId": "11111111-1111-4111-8111-111111111111",
+              "changedAt": "2026-10-28T08:30:00+07:00"
+            }
+          ],
+          "transfer": null,
+          "resolutionNote": null,
+          "declineReason": null
         }
       }
     },
@@ -65,29 +85,140 @@
       "request": {
         "method": "POST",
         "authRole": "GUEST",
-        "body": { "type": "OTHER", "description": "Mô tả dài hơn 500 ký tự" }
+        "body": {
+          "type": "OTHER",
+          "description": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        },
+        "headers": {
+          "Idempotency-Key": "77ad349b-42c2-462f-8c77-44dccde2701b"
+        }
       },
       "response": {
         "status": 400,
         "body": {
           "error": {
             "code": "VALIDATION_ERROR",
-            "message": "Mô tả yêu cầu không vượt quá 500 ký tự",
-            "details": { "field": "description", "maxLength": 500 }
+            "message": "Dữ liệu văn bản không hợp lệ",
+            "details": {
+              "field": "description",
+              "maxLength": 500
+            }
           }
         }
       }
     },
     {
       "name": "cannot cancel in progress request",
-      "request": { "method": "POST", "authRole": "GUEST" },
+      "request": {
+        "method": "POST",
+        "authRole": "GUEST",
+        "path": "/api/v1/requests/{id}/cancel"
+      },
       "response": {
         "status": 409,
         "body": {
           "error": {
             "code": "INVALID_STATE",
-            "message": "Chỉ có thể hủy yêu cầu ở trạng thái NEW",
-            "details": { "status": "IN_PROGRESS" }
+            "message": "Không thể thực hiện thao tác ở trạng thái hiện tại",
+            "details": {
+              "status": "IN_PROGRESS"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "create transfer from Spa Sen to Nhà hàng Biển",
+      "request": {
+        "method": "POST",
+        "authRole": "GUEST",
+        "headers": {
+          "Idempotency-Key": "87bc01eb-908f-42e7-9842-982e8335a3b4"
+        },
+        "body": {
+          "type": "TRANSFER",
+          "description": "Đón ở Spa Sen và đưa đến Nhà hàng Biển.",
+          "transfer": {
+            "fromPlaceId": "c1000000-0000-4000-8000-000000000001",
+            "toPlaceId": "c1000000-0000-4000-8000-000000000002",
+            "requestedAt": "2027-01-15T10:30:00+07:00",
+            "passengers": 2,
+            "luggageNote": "Hai vali"
+          }
+        }
+      },
+      "response": {
+        "status": 201,
+        "body": {
+          "id": "a8fec34f-d760-432f-ae28-6740fd652f57",
+          "bookingId": "88888888-8888-4888-8888-888888888888",
+          "roomId": "55555555-5555-4555-8555-555555555555",
+          "type": "TRANSFER",
+          "source": "GUEST",
+          "description": "Đón ở Spa Sen và đưa đến Nhà hàng Biển.",
+          "status": "NEW",
+          "assignedTo": null,
+          "createdAt": "2027-01-15T02:30:00.000Z",
+          "updatedAt": "2027-01-15T02:30:00.000Z",
+          "history": [
+            {
+              "id": "610faa63-8fee-4f53-a588-124df847c858",
+              "fromStatus": null,
+              "toStatus": "NEW",
+              "actorId": "11111111-1111-4111-8111-111111111111",
+              "changedAt": "2027-01-15T02:30:00.000Z"
+            }
+          ],
+          "transfer": {
+            "fromPlaceId": "c1000000-0000-4000-8000-000000000001",
+            "toPlaceId": "c1000000-0000-4000-8000-000000000002",
+            "requestedAt": "2027-01-15T03:30:00.000Z",
+            "passengers": 2,
+            "luggageNote": "Hai vali"
+          },
+          "resolutionNote": null,
+          "declineReason": null
+        }
+      }
+    },
+    {
+      "name": "another guest cannot list booking requests",
+      "request": {
+        "method": "GET",
+        "authRole": "GUEST",
+        "actorContext": "another guest"
+      },
+      "response": {
+        "status": 403,
+        "body": {
+          "error": {
+            "code": "FORBIDDEN",
+            "message": "Không có quyền truy cập",
+            "details": {}
+          }
+        }
+      }
+    },
+    {
+      "name": "reuse key with different description",
+      "request": {
+        "method": "POST",
+        "authRole": "GUEST",
+        "headers": {
+          "Idempotency-Key": "77ad349b-42c2-462f-8c77-44dccde2701b"
+        },
+        "body": {
+          "type": "AMENITY",
+          "description": "Cho tôi thêm nước uống."
+        }
+      },
+      "response": {
+        "status": 409,
+        "body": {
+          "error": {
+            "code": "IDEMPOTENCY_KEY_REUSED",
+            "message": "Khóa gửi lại đã được dùng với dữ liệu khác",
+            "details": {}
           }
         }
       }
