@@ -3,6 +3,7 @@ import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { AppModule } from '../src/app.module.js';
+import { configureMessagingWebSocket } from '../src/messaging/message.gateway.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
 
 const path = '/api/v1/resort/places';
@@ -14,6 +15,7 @@ describe('public resort places API against PostgreSQL', () => {
     vi.stubEnv('JWT_SECRET', 'phase-one-test-secret-more-than-32-bytes');
     const module = await Test.createTestingModule({ imports: [AppModule] }).compile();
     app = module.createNestApplication();
+    configureMessagingWebSocket(app);
     app.setGlobalPrefix('api/v1');
     await app.init();
   });

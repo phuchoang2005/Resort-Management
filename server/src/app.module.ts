@@ -4,9 +4,11 @@ import { PrismaModule } from './prisma/prisma.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { CatalogModule } from './catalog/catalog.module.js';
 import { BookingsModule } from './bookings/bookings.module.js';
+import { MessagingModule } from './messaging/messaging.module.js';
+import { PushModule } from './push/push.module.js';
 
 @Module({
-  imports: [PrismaModule, AuthModule, CatalogModule, BookingsModule],
+  imports: [PrismaModule, AuthModule, CatalogModule, BookingsModule, MessagingModule, PushModule],
   controllers: [HealthController],
 })
 export class AppModule {}

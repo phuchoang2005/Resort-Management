@@ -7,6 +7,7 @@ import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { AppModule } from '../src/app.module.js';
 import { TokenService } from '../src/auth/token.service.js';
+import { configureMessagingWebSocket } from '../src/messaging/message.gateway.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
 
 const guestId = '11111111-1111-4111-8111-111111111111';
@@ -31,6 +32,7 @@ describe('staff check-in and invoice API against PostgreSQL', () => {
     vi.stubEnv('JWT_SECRET', 'phase-one-test-secret-more-than-32-bytes');
     const module = await Test.createTestingModule({ imports: [AppModule] }).compile();
     app = module.createNestApplication({ logger: false });
+    configureMessagingWebSocket(app);
     app.setGlobalPrefix('api/v1');
     await app.init();
     prisma = app.get(PrismaService);
