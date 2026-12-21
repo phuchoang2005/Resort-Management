@@ -40,6 +40,10 @@ model User {
   messages       Message[]
   attachments    Attachment[]
   pushDevices    PushDevice[]
+  createdRequests SupportRequest[] @relation("RequestCreator")
+  assignedRequests SupportRequest[] @relation("RequestAssignee")
+  requestHistory RequestHistory[]
+  requestKeys    RequestKey[]
 
   @@map("users")
 }
@@ -64,6 +68,7 @@ model Room {
   status     RoomStatus @default(AVAILABLE)
   active     Boolean    @default(true)
   bookings   Booking[]
+  requests   SupportRequest[]
 
   @@index([roomTypeId])
   @@map("rooms")
@@ -93,6 +98,7 @@ model Booking {
   bookingKey              BookingKey?
   invoice                 Invoice?
   conversations           Conversation[]
+  requests                SupportRequest[]
 
   @@index([roomId, checkInDate, checkOutDate])
   @@index([guestId, createdAt])
@@ -166,6 +172,8 @@ model ResortPlace {
   longitude    Float?
   active       Boolean   @default(true)
   services     Service[]
+  pickups      TransferDetail[] @relation("TransferPickup")
+  dropoffs     TransferDetail[] @relation("TransferDropoff")
 
   @@map("resort_places")
 }
@@ -255,15 +263,118 @@ model PushDevice {
   @@map("push_devices")
 }
 
+enum PushJobStatus {
+  PENDING
+  PROCESSING
+  SENT
+  FAILED
+}
+
 model PushJob {
   messageId      String     @map("message_id") @db.Uuid
   installationId String    @map("installation_id") @db.Uuid
   recipientId    String     @map("recipient_id") @db.Uuid
   createdAt      DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  status         PushJobStatus @default(PENDING)
+  attempts       Int        @default(0)
+  nextAttemptAt  DateTime   @default(now()) @map("next_attempt_at") @db.Timestamptz(3)
+  leaseUntil     DateTime?  @map("lease_until") @db.Timestamptz(3)
+  claimToken     String?    @map("claim_token") @db.Uuid
+  failureCode    String?    @map("failure_code")
   message        Message    @relation(fields: [messageId], references: [id])
   device         PushDevice @relation(fields: [installationId], references: [installationId], onDelete: Cascade)
 
   @@id([messageId, installationId])
   @@index([installationId])
+  @@index([status, nextAttemptAt])
+  @@index([status, leaseUntil])
   @@map("push_jobs")
+}
+
+enum RequestType {
+  HOUSEKEEPING
+  AMENITY
+  MAINTENANCE
+  TRANSFER
+  OTHER
+}
+
+enum RequestSource {
+  GUEST
+  CHECKOUT
+}
+
+enum RequestStatus {
+  NEW
+  IN_PROGRESS
+  DONE
+  DECLINED
+  CANCELLED
+}
+
+model SupportRequest {
+  id             String         @id @default(uuid()) @db.Uuid
+  bookingId      String         @map("booking_id") @db.Uuid
+  roomId         String         @map("room_id") @db.Uuid
+  createdBy      String?        @map("created_by") @db.Uuid
+  assignedTo     String?        @map("assigned_to") @db.Uuid
+  type           RequestType
+  source         RequestSource
+  description    String         @db.VarChar(500)
+  status         RequestStatus  @default(NEW)
+  resolutionNote String?        @map("resolution_note") @db.VarChar(500)
+  declineReason  String?        @map("decline_reason") @db.VarChar(500)
+  createdAt      DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
+  booking        Booking        @relation(fields: [bookingId], references: [id])
+  room           Room           @relation(fields: [roomId], references: [id])
+  creator        User?          @relation("RequestCreator", fields: [createdBy], references: [id], onDelete: Restrict)
+  assignee       User?          @relation("RequestAssignee", fields: [assignedTo], references: [id], onDelete: Restrict)
+  history        RequestHistory[]
+  transfer       TransferDetail?
+  key            RequestKey?
+
+  @@index([bookingId, createdAt])
+  @@index([status, createdAt])
+  @@map("support_requests")
+}
+
+model RequestHistory {
+  id         String          @id @default(uuid()) @db.Uuid
+  requestId  String          @map("request_id") @db.Uuid
+  fromStatus RequestStatus?  @map("from_status")
+  toStatus   RequestStatus   @map("to_status")
+  actorId    String?         @map("actor_id") @db.Uuid
+  changedAt  DateTime        @default(now()) @map("changed_at") @db.Timestamptz(3)
+  request    SupportRequest  @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  actor      User?           @relation(fields: [actorId], references: [id], onDelete: Restrict)
+
+  @@index([requestId, changedAt])
+  @@map("request_history")
+}
+
+model TransferDetail {
+  requestId   String         @id @map("request_id") @db.Uuid
+  fromPlaceId String         @map("from_place_id") @db.Uuid
+  toPlaceId   String         @map("to_place_id") @db.Uuid
+  requestedAt DateTime       @map("requested_at") @db.Timestamptz(3)
+  passengers  Int
+  luggageNote String?        @map("luggage_note") @db.VarChar(200)
+  request     SupportRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  fromPlace   ResortPlace    @relation("TransferPickup", fields: [fromPlaceId], references: [id])
+  toPlace     ResortPlace    @relation("TransferDropoff", fields: [toPlaceId], references: [id])
+
+  @@map("transfer_details")
+}
+
+model RequestKey {
+  guestId    String         @map("guest_id") @db.Uuid
+  key        String         @db.Uuid
+  bodyHash   String         @map("body_hash")
+  requestId  String         @unique @map("request_id") @db.Uuid
+  guest      User           @relation(fields: [guestId], references: [id])
+  request    SupportRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+
+  @@id([guestId, key])
+  @@map("request_keys")
 }
