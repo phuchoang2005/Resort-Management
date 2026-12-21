@@ -1,0 +1,66 @@
+{
+  "endpoint": "/api/v1/resort/places",
+  "cases": [
+    {
+      "name": "active dining places without coordinates",
+      "request": {
+        "method": "GET",
+        "query": {
+          "category": "DINING"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "items": [
+            {
+              "id": "c1000000-0000-4000-8000-000000000002",
+              "name": "Nhà hàng Biển",
+              "category": "DINING",
+              "description": "Nhà hàng bên bờ biển",
+              "address": "Cuối lối đi ven biển",
+              "openingHours": "06:30–22:00",
+              "latitude": null,
+              "longitude": null,
+              "active": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "category with no active places",
+      "request": {
+        "method": "GET",
+        "query": {
+          "category": "RECREATION"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "items": []
+        }
+      }
+    },
+    {
+      "name": "invalid category",
+      "request": {
+        "method": "GET",
+        "query": {
+          "category": "dining"
+        }
+      },
+      "response": {
+        "status": 400,
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "message": "Dữ liệu không hợp lệ",
+            "details": {}
+          }
+        }
+      }
+    }
+  ]
+}

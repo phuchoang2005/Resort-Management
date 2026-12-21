@@ -65,6 +65,16 @@ export class CatalogService {
     const rows = await this.prisma.service.findMany({ where: { active: true }, orderBy: { name: 'asc' } });
     return { items: rows.map((row) => ({ ...row, priceVnd: Number(row.priceVnd) })) };
   }
+  async places(category: unknown) {
+    if (category !== undefined && (typeof category !== 'string' || !/^[A-Z][A-Z0-9_]*$/.test(category))) {
+      throw validationError();
+    }
+    const items = await this.prisma.resortPlace.findMany({
+      where: { active: true, category },
+      orderBy: [{ name: 'asc' }, { id: 'asc' }],
+    });
+    return { items };
+  }
   async rooms() { return { items: await this.prisma.room.findMany({ orderBy: { number: 'asc' } }) }; }
   async createRoomType(input: unknown) { return roomTypeJson(await this.prisma.roomType.create({ data: roomTypeData(input, true) })); }
   async updateRoomType(rawId: string, input: unknown) {
@@ -87,7 +97,19 @@ export class CatalogService {
     if (data.roomTypeId && !await this.prisma.roomType.findUnique({ where: { id: data.roomTypeId } })) throw validationError();
     if (data.status === RoomStatus.MAINTENANCE && (current.status === RoomStatus.OCCUPIED || current.status === RoomStatus.DIRTY)) throw new ConflictException(errorBody('INVALID_STATE', 'Không thể bảo trì phòng đang sử dụng hoặc chưa dọn'));
     if (data.status && data.status !== current.status && !((current.status === RoomStatus.AVAILABLE && data.status === RoomStatus.MAINTENANCE) || (current.status === RoomStatus.MAINTENANCE && data.status === RoomStatus.AVAILABLE))) throw new ConflictException(errorBody('INVALID_STATE', 'Chuyển trạng thái phòng không hợp lệ'));
-    try { return await this.prisma.room.update({ where: { id: rawId }, data }); }
-    catch (error) { if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') throw new ConflictException(errorBody('INVALID_STATE', 'Số phòng đã tồn tại')); throw error; }
+    try {
+      return await this.prisma.room.update({
+        where: { id: rawId, ...(data.status && { status: current.status }) },
+        data,
+      });
+    } catch (error) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+        throw new ConflictException(errorBody('INVALID_STATE', 'Số phòng đã tồn tại'));
+      }
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025') {
+        throw new ConflictException(errorBody('INVALID_STATE', 'Trạng thái phòng đã thay đổi'));
+      }
+      throw error;
+    }
   }
 }

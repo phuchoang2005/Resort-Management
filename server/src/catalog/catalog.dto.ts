@@ -36,3 +36,19 @@ export class ServiceSlotDto {
   @ApiProperty({ minimum: 0 }) remaining!: number;
   @ApiProperty() active!: boolean;
 }
+
+class ResortPlaceDto {
+  @ApiProperty({ format: 'uuid' }) id!: string;
+  @ApiProperty() name!: string;
+  @ApiProperty() category!: string;
+  @ApiProperty() description!: string;
+  @ApiProperty() address!: string;
+  @ApiProperty() openingHours!: string;
+  @ApiProperty({ type: Number, nullable: true }) latitude!: number | null;
+  @ApiProperty({ type: Number, nullable: true }) longitude!: number | null;
+  @ApiProperty() active!: boolean;
+}
+
+export class ResortPlacesDto {
+  @ApiProperty({ type: [ResortPlaceDto] }) items!: ResortPlaceDto[];
+}
