@@ -1,0 +1,272 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 2,
+    "identityHash": "b206376b252345f4686d38b43dab09fc",
+    "entities": [
+      {
+        "tableName": "cached_booking",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `code` TEXT NOT NULL, `guest_id` TEXT NOT NULL, `room_id` TEXT NOT NULL, `check_in` TEXT NOT NULL, `check_out` TEXT NOT NULL, `guests` INTEGER NOT NULL, `status` TEXT NOT NULL, `nightly_price_snapshot_vnd` INTEGER NOT NULL, `total_amount_vnd` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "code",
+            "columnName": "code",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "guestId",
+            "columnName": "guest_id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "roomId",
+            "columnName": "room_id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "checkIn",
+            "columnName": "check_in",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "checkOut",
+            "columnName": "check_out",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "guests",
+            "columnName": "guests",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "status",
+            "columnName": "status",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "nightlyPriceSnapshotVnd",
+            "columnName": "nightly_price_snapshot_vnd",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "totalAmountVnd",
+            "columnName": "total_amount_vnd",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_cached_booking_guest_id_check_in",
+            "unique": false,
+            "columnNames": [
+              "guest_id",
+              "check_in"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_cached_booking_guest_id_check_in` ON `${TABLE_NAME}` (`guest_id`, `check_in`)"
+          }
+        ]
+      },
+      {
+        "tableName": "cached_support_request",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`guestId` TEXT NOT NULL, `id` TEXT NOT NULL, `bookingId` TEXT NOT NULL, `roomId` TEXT NOT NULL, `type` TEXT NOT NULL, `source` TEXT NOT NULL, `description` TEXT NOT NULL, `status` TEXT NOT NULL, `assignedTo` TEXT, `createdAt` TEXT NOT NULL, `updatedAt` TEXT NOT NULL, `resolutionNote` TEXT, `declineReason` TEXT, PRIMARY KEY(`guestId`, `id`))",
+        "fields": [
+          {
+            "fieldPath": "guestId",
+            "columnName": "guestId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "bookingId",
+            "columnName": "bookingId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "roomId",
+            "columnName": "roomId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "type",
+            "columnName": "type",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "source",
+            "columnName": "source",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "description",
+            "columnName": "description",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "status",
+            "columnName": "status",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "assignedTo",
+            "columnName": "assignedTo",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "createdAt",
+            "columnName": "createdAt",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "updatedAt",
+            "columnName": "updatedAt",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "resolutionNote",
+            "columnName": "resolutionNote",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "declineReason",
+            "columnName": "declineReason",
+            "affinity": "TEXT"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "guestId",
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_cached_support_request_guestId_bookingId",
+            "unique": false,
+            "columnNames": [
+              "guestId",
+              "bookingId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_cached_support_request_guestId_bookingId` ON `${TABLE_NAME}` (`guestId`, `bookingId`)"
+          }
+        ]
+      },
+      {
+        "tableName": "cached_request_history",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`guestId` TEXT NOT NULL, `requestId` TEXT NOT NULL, `id` TEXT NOT NULL, `fromStatus` TEXT, `toStatus` TEXT NOT NULL, `actorId` TEXT, `changedAt` TEXT NOT NULL, `position` INTEGER NOT NULL, PRIMARY KEY(`guestId`, `requestId`, `id`), FOREIGN KEY(`guestId`, `requestId`) REFERENCES `cached_support_request`(`guestId`, `id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "guestId",
+            "columnName": "guestId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "requestId",
+            "columnName": "requestId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "fromStatus",
+            "columnName": "fromStatus",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "toStatus",
+            "columnName": "toStatus",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "actorId",
+            "columnName": "actorId",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "changedAt",
+            "columnName": "changedAt",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "position",
+            "columnName": "position",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "guestId",
+            "requestId",
+            "id"
+          ]
+        },
+        "foreignKeys": [
+          {
+            "table": "cached_support_request",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "guestId",
+              "requestId"
+            ],
+            "referencedColumns": [
+              "guestId",
+              "id"
+            ]
+          }
+        ]
+      }
+    ],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'b206376b252345f4686d38b43dab09fc')"
+    ]
+  }
+}

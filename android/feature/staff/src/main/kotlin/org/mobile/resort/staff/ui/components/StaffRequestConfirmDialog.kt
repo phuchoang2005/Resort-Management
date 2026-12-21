@@ -52,8 +52,12 @@ fun StaffRequestConfirmDialog(
         text = {
             Column {
                 Text(text = description, style = MaterialTheme.typography.bodyMedium)
-                if (actionType == StaffRequestActionType.DECLINE) {
-                    OutlinedTextField(value = reason, onValueChange = onReasonChange, label = { Text("Lý do") }, maxLines = 3)
+                if (actionType != StaffRequestActionType.CLAIM) {
+                    OutlinedTextField(
+                        value = reason, onValueChange = onReasonChange, enabled = !isSubmitting,
+                        label = { Text(if (actionType == StaffRequestActionType.COMPLETE) "Ghi chú hoàn thành" else "Lý do") },
+                        maxLines = 3,
+                    )
                 }
             }
         },

@@ -48,7 +48,7 @@ class LiveStaffRepositoryTest {
                 "/api/v1/staff/bookings" -> """{"items":[$booking]}"""
                 "/api/v1/staff/rooms" -> """{"items":[{"id":"room-id","number":"A101","roomType":{"name":"Deluxe","capacity":2},"status":"OCCUPIED"}]}"""
                 "/api/v1/staff/service-bookings" -> """{"items":[{"id":"service-id","bookingId":"booking-id","serviceName":"Spa","guestName":"An","roomNumber":"A101","startsAt":"2027-01-15T09:00:00Z","priceSnapshotVnd":500000,"status":"BOOKED","specialInstructions":"Không dùng dầu thơm"}]}"""
-                "/api/v1/staff/requests" -> """{"items":[{"id":"request-id","type":"TRANSFER","source":"GUEST","status":"IN_PROGRESS","guestName":"An","roomNumber":"A101","description":"Đón tại sảnh","createdAt":"2027-01-15T09:00:00Z","assignedTo":"staff-id","assignedStaffName":"Trần Bình","transfer":{"requestedAt":"2027-01-15T10:00:00Z","passengers":2}}]}"""
+                "/api/v1/staff/requests" -> """{"items":[{"id":"request-id","type":"TRANSFER","source":"GUEST","status":"IN_PROGRESS","guestName":"An","roomNumber":"A101","description":"Đón tại sảnh","createdAt":"2027-01-15T09:00:00Z","assignedTo":"staff-id","assignedStaffName":"Trần Bình","transfer":{"requestedAt":"2027-01-15T10:00:00Z","passengers":2,"fromPlaceName":"Spa Sen","toPlaceName":"Nhà hàng Biển","luggageNote":"Hai vali"}}]}"""
                 else -> error("Unexpected path ${request.url.encodedPath}")
             }
             respond(response, headers = headers)
@@ -62,6 +62,8 @@ class LiveStaffRepositoryTest {
         assertEquals(RequestStatus.IN_PROGRESS, request.status)
         assertEquals("staff-id", request.assignedStaffId)
         assertTrue(request.note.contains("2 khách"))
+        assertTrue(request.note.contains("Spa Sen → Nhà hàng Biển"))
+        assertTrue(request.note.contains("Hai vali"))
         repository.clear()
         assertTrue(repository.requests.value.isEmpty())
     }
@@ -94,6 +96,7 @@ class LiveStaffRepositoryTest {
         val engine = MockEngine { request ->
             when (request.url.encodedPath) {
                 "/api/v1/staff/requests" -> {
+                    if (request.url.parameters["status"] != null) return@MockEngine respond("""{"items":[]}""", headers = headers)
                     loads++
                     val status = if (loads == 1) "NEW" else "IN_PROGRESS"
                     val assignedTo = if (loads == 1) "null" else "\"other-staff\""

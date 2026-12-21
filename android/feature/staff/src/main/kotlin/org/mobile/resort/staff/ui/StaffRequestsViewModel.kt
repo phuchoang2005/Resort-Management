@@ -61,7 +61,7 @@ class StaffRequestsViewModel(
     private fun isMine(request: StaffRequestItem): Boolean =
         if (staffId != null && request.assignedStaffId != null) request.assignedStaffId == staffId else request.assignedStaff == staffName
 
-    fun updateReason(value: String) { _uiState.update { it.copy(reason = value.take(500)) } }
+    fun updateReason(value: String) { _uiState.update { it.copy(reason = if (value.codePoints().count() <= 500L) value else it.reason) } }
 
     fun dismissDialog() {
         if (!_uiState.value.isSubmitting) {
@@ -77,7 +77,7 @@ class StaffRequestsViewModel(
             _uiState.update { it.copy(isSubmitting = true, errorMessage = null) }
             val result = when (action) {
                 StaffRequestActionType.CLAIM -> repository.claimRequest(selected.id, staffName)
-                StaffRequestActionType.COMPLETE -> repository.completeRequest(selected.id)
+                StaffRequestActionType.COMPLETE -> repository.completeRequest(selected.id, _uiState.value.reason)
                 StaffRequestActionType.DECLINE -> {
                     if (_uiState.value.reason.isBlank()) {
                         _uiState.update { it.copy(isSubmitting = false, errorMessage = "Nhập lý do từ chối") }

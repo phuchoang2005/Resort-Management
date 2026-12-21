@@ -6,8 +6,7 @@ import type { TokenClaims } from '../auth/token.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { objectInput, uuid } from '../request-input.js';
 
-function pushEndpoint(input: unknown): string {
-  const { endpoint } = objectInput(input, ['endpoint']);
+export function pushEndpoint(endpoint: unknown): string {
   const origin = process.env.UNIFIED_PUSH_ORIGIN;
   if (!origin) throw new ServiceUnavailableException({
     error: { code: 'PUSH_UNAVAILABLE', message: 'Chưa cấu hình máy chủ thông báo', details: {} },
@@ -28,7 +27,7 @@ export class PushService {
   async put(rawId: string, claims: TokenClaims, input: unknown) {
     const installationId = uuid(rawId);
     const session = requireSession(claims);
-    const endpoint = pushEndpoint(input);
+    const endpoint = pushEndpoint(objectInput(input, ['endpoint']).endpoint);
     const { userId, sessionId } = session;
 
     try {

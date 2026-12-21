@@ -3,7 +3,10 @@
   "cases": [
     {
       "name": "new support requests",
-      "request": { "method": "GET", "authRole": "STAFF" },
+      "request": {
+        "method": "GET",
+        "authRole": "STAFF"
+      },
       "response": {
         "status": 200,
         "body": {
@@ -19,7 +22,56 @@
               "assignedTo": null,
               "createdAt": "2026-10-28T08:30:00+07:00",
               "updatedAt": "2026-10-28T08:30:00+07:00",
-              "history": []
+              "history": [
+                {
+                  "id": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+                  "fromStatus": null,
+                  "toStatus": "NEW",
+                  "actorId": "11111111-1111-4111-8111-111111111111",
+                  "changedAt": "2026-10-28T08:30:00+07:00"
+                }
+              ],
+              "transfer": null,
+              "resolutionNote": null,
+              "declineReason": null,
+              "guestName": "Nguyễn An",
+              "roomNumber": "A101",
+              "assignedStaffName": null
+            },
+            {
+              "id": "a8fec34f-d760-432f-ae28-6740fd652f57",
+              "bookingId": "88888888-8888-4888-8888-888888888888",
+              "roomId": "55555555-5555-4555-8555-555555555555",
+              "type": "TRANSFER",
+              "source": "GUEST",
+              "description": "Đón ở Spa Sen và đưa đến Nhà hàng Biển.",
+              "status": "NEW",
+              "assignedTo": null,
+              "createdAt": "2027-01-15T02:30:00.000Z",
+              "updatedAt": "2027-01-15T02:30:00.000Z",
+              "history": [
+                {
+                  "id": "610faa63-8fee-4f53-a588-124df847c858",
+                  "fromStatus": null,
+                  "toStatus": "NEW",
+                  "actorId": "11111111-1111-4111-8111-111111111111",
+                  "changedAt": "2027-01-15T02:30:00.000Z"
+                }
+              ],
+              "transfer": {
+                "fromPlaceId": "c1000000-0000-4000-8000-000000000001",
+                "toPlaceId": "c1000000-0000-4000-8000-000000000002",
+                "requestedAt": "2027-01-15T03:30:00.000Z",
+                "passengers": 2,
+                "luggageNote": "Hai vali",
+                "fromPlaceName": "Spa Sen",
+                "toPlaceName": "Nhà hàng Biển"
+              },
+              "resolutionNote": null,
+              "declineReason": null,
+              "guestName": "Nguyễn An",
+              "roomNumber": "A101",
+              "assignedStaffName": null
             }
           ]
         }
@@ -27,13 +79,232 @@
     },
     {
       "name": "request was claimed",
-      "request": { "method": "POST", "authRole": "STAFF" },
+      "request": {
+        "method": "POST",
+        "authRole": "STAFF",
+        "path": "/api/v1/staff/requests/{id}/claim"
+      },
       "response": {
         "status": 409,
         "body": {
           "error": {
             "code": "REQUEST_ALREADY_CLAIMED",
             "message": "Yêu cầu đã được nhân viên khác nhận",
+            "details": {}
+          }
+        }
+      }
+    },
+    {
+      "name": "claim transfer",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/staff/requests/{id}/claim",
+        "authRole": "STAFF"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "a8fec34f-d760-432f-ae28-6740fd652f57",
+          "bookingId": "88888888-8888-4888-8888-888888888888",
+          "roomId": "55555555-5555-4555-8555-555555555555",
+          "type": "TRANSFER",
+          "source": "GUEST",
+          "description": "Đón ở Spa Sen và đưa đến Nhà hàng Biển.",
+          "status": "IN_PROGRESS",
+          "assignedTo": "22222222-2222-4222-8222-222222222222",
+          "createdAt": "2027-01-15T02:30:00.000Z",
+          "updatedAt": "2027-01-15T02:31:00.000Z",
+          "history": [
+            {
+              "id": "610faa63-8fee-4f53-a588-124df847c858",
+              "fromStatus": null,
+              "toStatus": "NEW",
+              "actorId": "11111111-1111-4111-8111-111111111111",
+              "changedAt": "2027-01-15T02:30:00.000Z"
+            },
+            {
+              "id": "5d57940b-e122-4003-abcd-f318ceb35747",
+              "fromStatus": "NEW",
+              "toStatus": "IN_PROGRESS",
+              "actorId": "22222222-2222-4222-8222-222222222222",
+              "changedAt": "2027-01-15T02:31:00.000Z"
+            }
+          ],
+          "transfer": {
+            "fromPlaceId": "c1000000-0000-4000-8000-000000000001",
+            "toPlaceId": "c1000000-0000-4000-8000-000000000002",
+            "requestedAt": "2027-01-15T03:30:00.000Z",
+            "passengers": 2,
+            "luggageNote": "Hai vali",
+            "fromPlaceName": "Spa Sen",
+            "toPlaceName": "Nhà hàng Biển"
+          },
+          "resolutionNote": null,
+          "declineReason": null,
+          "guestName": "Nguyễn An",
+          "roomNumber": "A101",
+          "assignedStaffName": "Trần Bình"
+        }
+      }
+    },
+    {
+      "name": "assignee completes transfer",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/staff/requests/{id}/complete",
+        "authRole": "STAFF",
+        "body": {
+          "resolutionNote": "Xe đã đón khách."
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "a8fec34f-d760-432f-ae28-6740fd652f57",
+          "bookingId": "88888888-8888-4888-8888-888888888888",
+          "roomId": "55555555-5555-4555-8555-555555555555",
+          "type": "TRANSFER",
+          "source": "GUEST",
+          "description": "Đón ở Spa Sen và đưa đến Nhà hàng Biển.",
+          "status": "DONE",
+          "assignedTo": "22222222-2222-4222-8222-222222222222",
+          "createdAt": "2027-01-15T02:30:00.000Z",
+          "updatedAt": "2027-01-15T03:32:00.000Z",
+          "history": [
+            {
+              "id": "610faa63-8fee-4f53-a588-124df847c858",
+              "fromStatus": null,
+              "toStatus": "NEW",
+              "actorId": "11111111-1111-4111-8111-111111111111",
+              "changedAt": "2027-01-15T02:30:00.000Z"
+            },
+            {
+              "id": "5d57940b-e122-4003-abcd-f318ceb35747",
+              "fromStatus": "NEW",
+              "toStatus": "IN_PROGRESS",
+              "actorId": "22222222-2222-4222-8222-222222222222",
+              "changedAt": "2027-01-15T02:31:00.000Z"
+            },
+            {
+              "id": "dfabcd58-1348-4bb1-8474-e8b00b18bf61",
+              "fromStatus": "IN_PROGRESS",
+              "toStatus": "DONE",
+              "actorId": "22222222-2222-4222-8222-222222222222",
+              "changedAt": "2027-01-15T03:32:00.000Z"
+            }
+          ],
+          "transfer": {
+            "fromPlaceId": "c1000000-0000-4000-8000-000000000001",
+            "toPlaceId": "c1000000-0000-4000-8000-000000000002",
+            "requestedAt": "2027-01-15T03:30:00.000Z",
+            "passengers": 2,
+            "luggageNote": "Hai vali",
+            "fromPlaceName": "Spa Sen",
+            "toPlaceName": "Nhà hàng Biển"
+          },
+          "resolutionNote": "Xe đã đón khách.",
+          "declineReason": null,
+          "guestName": "Nguyễn An",
+          "roomNumber": "A101",
+          "assignedStaffName": "Trần Bình"
+        }
+      }
+    },
+    {
+      "name": "decline unclaimed transfer",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/staff/requests/{id}/decline",
+        "authRole": "STAFF",
+        "body": {
+          "reason": "Không còn xe vào giờ này."
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "a8fec34f-d760-432f-ae28-6740fd652f57",
+          "bookingId": "88888888-8888-4888-8888-888888888888",
+          "roomId": "55555555-5555-4555-8555-555555555555",
+          "type": "TRANSFER",
+          "source": "GUEST",
+          "description": "Đón ở Spa Sen và đưa đến Nhà hàng Biển.",
+          "status": "DECLINED",
+          "assignedTo": null,
+          "createdAt": "2027-01-15T02:30:00.000Z",
+          "updatedAt": "2027-01-15T02:31:00.000Z",
+          "history": [
+            {
+              "id": "610faa63-8fee-4f53-a588-124df847c858",
+              "fromStatus": null,
+              "toStatus": "NEW",
+              "actorId": "11111111-1111-4111-8111-111111111111",
+              "changedAt": "2027-01-15T02:30:00.000Z"
+            },
+            {
+              "id": "76fd41bf-c273-4550-9408-123456bca3b1",
+              "fromStatus": "NEW",
+              "toStatus": "DECLINED",
+              "actorId": "22222222-2222-4222-8222-222222222222",
+              "changedAt": "2027-01-15T02:31:00.000Z"
+            }
+          ],
+          "transfer": {
+            "fromPlaceId": "c1000000-0000-4000-8000-000000000001",
+            "toPlaceId": "c1000000-0000-4000-8000-000000000002",
+            "requestedAt": "2027-01-15T03:30:00.000Z",
+            "passengers": 2,
+            "luggageNote": "Hai vali",
+            "fromPlaceName": "Spa Sen",
+            "toPlaceName": "Nhà hàng Biển"
+          },
+          "resolutionNote": null,
+          "declineReason": "Không còn xe vào giờ này.",
+          "guestName": "Nguyễn An",
+          "roomNumber": "A101",
+          "assignedStaffName": null
+        }
+      }
+    },
+    {
+      "name": "decline requires a reason",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/staff/requests/{id}/decline",
+        "authRole": "STAFF",
+        "body": {
+          "reason": ""
+        }
+      },
+      "response": {
+        "status": 400,
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "message": "Dữ liệu văn bản không hợp lệ",
+            "details": {
+              "field": "reason",
+              "maxLength": 500
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "different staff member cannot complete",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/staff/requests/{id}/complete",
+        "authRole": "STAFF",
+        "actorContext": "different staff member"
+      },
+      "response": {
+        "status": 403,
+        "body": {
+          "error": {
+            "code": "FORBIDDEN",
+            "message": "Không có quyền truy cập",
             "details": {}
           }
         }

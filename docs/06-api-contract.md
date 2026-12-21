@@ -60,7 +60,7 @@ Trả object trực tiếp hoặc danh sách `{ items: [...] }`. Không bọc nh
 | Khách | `POST /bookings/{id}/custom-service-requests` | `serviceId?`, `description`, `preferredAt`, `participants` | `PENDING_REVIEW`, chưa ghi invoice; `Idempotency-Key` bắt buộc |
 | Khách | `GET /bookings/{id}/custom-service-requests` | — | các yêu cầu và phương án của mình |
 | Nhân viên | `GET /staff/custom-service-requests?status=` | — | hàng đợi và chi tiết tùy chỉnh |
-| Nhân viên | `POST /staff/custom-service-requests/{id}/offer` | `description`, `startsAt`, `priceVnd`, `expiresAt` | `OFFERED`, chỉ một phương án; staff xác nhận khả năng phục vụ trước khi gửi |
+| Nhân viên | `POST /staff/custom-service-requests/{id}/offer` | `description`, `startsAt`, `priceVnd`, `expiresAt` | `OFFERED`, chỉ một phương án; staff xác nhận khả năng phục vụ trước khi gửi; `Idempotency-Key` bắt buộc |
 | Nhân viên | `POST /staff/custom-service-requests/{id}/decline` | `reason` | `DECLINED` khi chưa có phương án được chấp nhận |
 | Khách | `POST /custom-service-requests/{id}/accept` | — | `ACCEPTED`, tạo một service booking + invoice item trong transaction; `Idempotency-Key` bắt buộc |
 | Khách | `POST /custom-service-requests/{id}/decline` | — | `DECLINED` khi còn `OFFERED` |
@@ -101,6 +101,8 @@ Input chứa field không thuộc bảng trên bị từ chối bằng `400 VALI
 
 Các response có thể có thêm field, nhưng không được bỏ hoặc đổi kiểu những field trên khi chưa cập nhật contract. `fromStatus`/`actorId` của history có thể `null` khi hệ thống tạo yêu cầu. Input không chấp nhận `guestId`, `amountVnd`, `status` hay `recordedBy` do client tự chọn cho các thao tác nghiệp vụ: server lấy từ phiên và tự tính. `POST /staff/bookings/{id}/record-payment` không nhận số tiền từ client; server ghi đúng số dư khi chưa thanh toán và từ chối nếu đã thanh toán đủ. `Idempotency-Key` là UUID do client tạo một lần cho một ý định ghi và dùng lại nếu phải retry cùng request.
 
+Các phản hồi yêu cầu từ đường dẫn `/staff/requests` bổ sung `guestName`, `roomNumber`, `assignedStaffName` (có thể `null`), và `fromPlaceName` / `toPlaceName` trong `transfer` khi có chuyến. Danh sách mặc định trả `NEW` và `IN_PROGRESS`. Truyền `status` để đọc từng trạng thái, kể cả trạng thái đã kết thúc.
+
 ### Quy tắc hợp đồng cho phần mở rộng sau Sprint 1
 
 - `specialInstructions`/`description` tự do tối đa 500 ký tự; server trim và giữ nguyên nội dung hợp lệ. Với `TRANSFER`, `fromPlaceId ≠ toPlaceId`, `requestedAt` là thời điểm tương lai có offset, `passengers > 0`; hai địa điểm phải đang hoạt động. `luggageNote` tối đa 200 ký tự. `resolutionNote` của `complete` là field tùy chọn, tối đa 500 ký tự.
@@ -108,6 +110,8 @@ Các response có thể có thêm field, nhưng không được bỏ hoặc đ�
 - `CustomServiceRequest`: `PENDING_REVIEW → OFFERED → ACCEPTED/DECLINED/EXPIRED` hoặc `PENDING_REVIEW → DECLINED`. Server tự chuyển `EXPIRED` khi quá `expiresAt`; `accept` chỉ thành công khi offer còn hạn, booking vẫn `CHECKED_IN`, hóa đơn chưa ghi nhận thanh toán và chưa có `serviceBookingId`. Chấp nhận lặp cùng key trả cùng kết quả; key khác sau khi đã chấp nhận trả 409. Lượt `CUSTOM` không dùng sức chứa slot catalog; nhân viên chịu trách nhiệm xác nhận nguồn lực trước khi báo giá.
 - Chỉ nhân viên đang được giao mới từ chối request `IN_PROGRESS`; request `NEW` có thể được nhân viên từ chối với reason nếu chưa ai nhận, theo cập nhật có điều kiện. `source=CHECKOUT` không được từ chối. `DONE`/`DECLINED` không thể hủy. `ServiceBooking` bị nhân viên hủy phải `BOOKED`, chưa đến giờ bắt đầu và hóa đơn chưa thanh toán; lưu `cancelReason` và vô hiệu invoice item cùng transaction.
 - `ResortPlace` là dữ liệu công khai do seed/server quản lý trong bản 9 tuần; không thêm form Admin nếu chưa hoàn tất luồng chính. App tự tạo `geo:` URI từ tọa độ/nhãn, API không trả URL Intent tùy ý. Các POST tạo yêu cầu, tạo offer và chấp nhận offer mới đều yêu cầu `Idempotency-Key`; các lệnh đổi trạng thái còn lại có điều kiện trạng thái để không ghi lặp.
+
+Chi tiết PB-27 cho Sprint 4 có trong [sơ đồ và quy tắc](pb-27-custom-service.md) và [OpenAPI riêng](pb-27-custom-service.openapi.json).
 
 ### Quyền hội thoại, WebSocket và push nội bộ
 

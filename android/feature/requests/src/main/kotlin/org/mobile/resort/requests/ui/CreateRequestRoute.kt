@@ -6,13 +6,14 @@ import androidx.compose.runtime.LaunchedEffect
 @Composable
 fun CreateRequestRoute(
     viewModel: CreateRequestViewModel,
-    onRequestCreated: (String) -> Unit,
+    onBack: () -> Unit,
+    onRequestCreated: (String, String) -> Unit,
 ) {
-    val createdId = viewModel.uiState.createdRequestId
-    LaunchedEffect(createdId) {
-        createdId?.let {
+    val created = viewModel.uiState.created
+    LaunchedEffect(created?.id) {
+        created?.let {
+            onRequestCreated(it.bookingId, it.id)
             viewModel.consumeCreatedRequest()
-            onRequestCreated(it)
         }
     }
     CreateRequestScreen(
@@ -20,6 +21,10 @@ fun CreateRequestRoute(
         onSelectBooking = viewModel::selectBooking,
         onSelectType = viewModel::selectType,
         onDescriptionChange = viewModel::updateDescription,
+        onTransferChange = viewModel::updateTransfer,
+        onRetry = viewModel::load,
+        onRetryPlaces = viewModel::loadPlaces,
+        onBack = onBack,
         onSubmit = viewModel::submit,
     )
 }
