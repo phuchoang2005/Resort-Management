@@ -4,7 +4,7 @@ NestJS and PostgreSQL share one API for Android and Waku. It exposes Guest regis
 
 ## Run from a clean database
 
-Requires Node 24, npm, and Docker Compose. From `server/`:
+Requires Node 24, npm, and Docker Compose. From `apps/server/`:
 
 ```bash
 cp .env.example .env

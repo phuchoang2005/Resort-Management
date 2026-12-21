@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import fixture from "../../../../fixtures/api/v1/demo-read-models.json";
+import fixture from "../../../../../fixtures/api/v1/demo-read-models.json";
 import type { AdminCatalog } from "../../lib/admin-api";
 import { CatalogPage } from "./catalog-client";
 

@@ -4,7 +4,7 @@
 
 Một ứng dụng NestJS, một PostgreSQL, một API JSON chung cho ứng dụng Android (cả ba vai trò) và Admin WebUI. Nest module chia theo nghiệp vụ: `auth`, `catalog`, `bookings`, `services`, `requests`, `billing`, `admin`; địa điểm resort là phần đọc của catalog, dịch vụ riêng nằm trong services, xe đưa đón nằm trong requests. Mỗi module có controller nhận request, DTO được validate, service chứa quy tắc, và truy cập DB. Không cần CQRS/event bus, microservice, Redis, S3 hay worker. Nest hỗ trợ tổ chức theo [controller/provider](https://docs.nestjs.com/controllers), [ValidationPipe](https://docs.nestjs.com/application/validation) và sinh [OpenAPI](https://docs.nestjs.com/openapi/introduction).
 
-Dùng Prisma với migration để nhóm cùng có schema và seed có thể lặp lại. Chỉ `server/` đọc/ghi DB; Waku không truy cập DB trực tiếp. Dữ liệu nghiệp vụ được trả qua API, không lấy nguồn từ Room hoặc WebUI. Tắt/mở ứng dụng Android không làm mất đặt phòng, trạng thái hay khoản thanh toán.
+Dùng Prisma với migration để nhóm cùng có schema và seed có thể lặp lại. Chỉ `apps/server/` đọc/ghi DB; Waku không truy cập DB trực tiếp. Dữ liệu nghiệp vụ được trả qua API, không lấy nguồn từ Room hoặc WebUI. Tắt/mở ứng dụng Android không làm mất đặt phòng, trạng thái hay khoản thanh toán.
 
 ## Mô hình dữ liệu tối thiểu
 

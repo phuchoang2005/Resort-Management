@@ -4,12 +4,12 @@ on:
   push:
     branches: [main]
     paths:
-      - "android/**"
+      - "apps/android/**"
       - ".github/workflows/android-ci.yml"
   pull_request:
     branches: [main]
     paths:
-      - "android/**"
+      - "apps/android/**"
       - ".github/workflows/android-ci.yml"
   workflow_dispatch:
 
@@ -20,7 +20,7 @@ permissions:
 
 defaults:
   run:
-    working-directory: android
+    working-directory: apps/android
 
 concurrency:
   group: android-ci-${{ github.workflow }}-${{ github.ref }}
@@ -43,9 +43,9 @@ jobs:
           java-version: "17"
           cache: gradle
           cache-dependency-path: |
-            android/**/*.gradle.kts
-            android/gradle/**/*.toml
-            android/gradle/wrapper/gradle-wrapper.properties
+            apps/android/**/*.gradle.kts
+            apps/android/gradle/**/*.toml
+            apps/android/gradle/wrapper/gradle-wrapper.properties
           cache-read-only: ${{ github.event_name == 'pull_request' }}
 
       - name: Set up Android SDK
@@ -65,6 +65,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: app-debug-${{ github.sha }}
-          path: android/app/build/outputs/apk/debug/*.apk
+          path: apps/android/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 14

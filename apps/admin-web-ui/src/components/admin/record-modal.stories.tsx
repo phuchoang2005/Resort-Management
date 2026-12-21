@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import fixture from "../../../../fixtures/api/v1/demo-read-models.json";
+import fixture from "../../../../../fixtures/api/v1/demo-read-models.json";
 import { createFakeAdminApi, type AdminCatalog } from "../../lib/admin-api";
 import { RecordModal } from "./record-modal";
 

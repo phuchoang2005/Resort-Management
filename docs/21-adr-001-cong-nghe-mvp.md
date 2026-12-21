@@ -29,7 +29,7 @@ Riêng với tin nhắn, tách đường ghi bền vững, đường báo tin t�
 | Tài khoản và phiên | Bearer JWT, bcryptjs, kiểm tra vai trò và quyền trên từng bản ghi. Android chọn Keystore để bảo vệ khóa dùng cho lưu phiên. | Cùng vai trò Khách vẫn chỉ được đọc booking hoặc hội thoại mình tham gia. | Server có mã ký và kiểm JWT HS256, băm mật khẩu bằng bcryptjs. Android hiện mới có interface SecureSessionStore. |
 | Admin WebUI | Waku, React, TypeScript và Ant Design | Waku tổ chức trang quản trị. Ant Design cung cấp bảng và biểu mẫu cho năm nhóm dữ liệu nền. Các thao tác ghi đi qua NestJS như trên Android. | Đã khai báo Waku 1.0.0-rc.3, React 19 và Ant Design 6. |
 
-Nguồn đối chiếu phiên bản là [Android version catalog](../android/gradle/libs.versions.toml), [Gradle Wrapper](../android/gradle/wrapper/gradle-wrapper.properties), [server manifest](../server/package.json), [Prisma schema](../server/prisma/schema.prisma) và [WebUI manifest](../admin-web-ui/package.json). Thiết kế chi tiết nằm tại [Android](03-android.md), [server](04-server.md) và [Admin WebUI](05-admin-web.md).
+Nguồn đối chiếu phiên bản là [Android version catalog](../apps/android/gradle/libs.versions.toml), [Gradle Wrapper](../apps/android/gradle/wrapper/gradle-wrapper.properties), [server manifest](../apps/server/package.json), [Prisma schema](../apps/server/prisma/schema.prisma) và [WebUI manifest](../apps/admin-web-ui/package.json). Thiết kế chi tiết nằm tại [Android](03-android.md), [server](04-server.md) và [Admin WebUI](05-admin-web.md).
 
 ### Nhắn tin và media trên hạ tầng resort
 
@@ -46,9 +46,9 @@ Nguồn đối chiếu phiên bản là [Android version catalog](../android/gra
 
 | Khu vực | Công nghệ và mục đích | Cấu hình đối chiếu |
 |---|---|---|
-| Android | JUnit 4, coroutine test, Ktor MockEngine, Room testing, AndroidX Test, Espresso và Compose UI Test phục vụ kiểm tra repository, migration, màn hình và navigation. | [Version catalog](../android/gradle/libs.versions.toml) · [Android CI](../.github/workflows/android-ci.yml) |
+| Android | JUnit 4, coroutine test, Ktor MockEngine, Room testing, AndroidX Test, Espresso và Compose UI Test phục vụ kiểm tra repository, migration, màn hình và navigation. | [Version catalog](../apps/android/gradle/libs.versions.toml) · [Android CI](../.github/workflows/android-ci.yml) |
 | Backend và WebUI | Vitest và Supertest cho server. WebUI kiểm fixture, chạy TypeScript typecheck rồi build Waku. GitHub Actions tách workflow Android và workflow web/server. | [Web/server CI](../.github/workflows/web-server-ci.yml) · [Quy trình GitHub](15-github-workflow.md) |
-| Môi trường chạy | CI dùng Java 17 cho Android và Node.js 24 cho web/server. Docker Compose hiện khởi tạo PostgreSQL với named volume. ntfy, TLS và volume media là các thành phần cần bổ sung khi triển khai US-R01. | [Docker Compose](../server/compose.yaml) · [Kế hoạch giao hàng](07-ke-hoach.md) |
+| Môi trường chạy | CI dùng Java 17 cho Android và Node.js 24 cho web/server. Docker Compose hiện khởi tạo PostgreSQL với named volume. ntfy, TLS và volume media là các thành phần cần bổ sung khi triển khai US-R01. | [Docker Compose](../apps/server/compose.yaml) · [Kế hoạch giao hàng](07-ke-hoach.md) |
 | Tài liệu thiết kế | Markdown lưu quyết định và API contract cạnh mã nguồn. Mermaid mô tả ERD, sequence và class. PlantUML lưu nguồn use case và activity để render lại sau mỗi thay đổi. | [Sequence](11-android-sequence.md) · [Activity](13-activity-diagrams.md) · [Use case](14-usecase-diagrams.md) |
 
 ## Hệ quả và điều kiện xem xét lại

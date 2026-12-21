@@ -127,7 +127,7 @@ Hội thoại có thể mở lại sau khi kỳ ở kết thúc. Người đã t
 
 Worker POST tới endpoint ntfy đã đăng ký của resort, chỉ chấp nhận HTTPS đúng origin, đường dẫn UnifiedPush hợp lệ và không theo redirect. Push gửi riêng tới bản cài của người nhận với data gồm `conversationId, messageId, recipientId`. Client so phiên đang hoạt động trước khi hiển thị. Khi chạm thông báo, Android mở route bằng conversationId rồi tải lại theo quyền hiện tại. Mất push hoặc từ chối quyền hiển thị vẫn khôi phục được tin bằng API.
 
-`installationId` là UUID ổn định cho mỗi bản cài. PUT chỉ nhận endpoint HTTPS đúng `UNIFIED_PUSH_ORIGIN` với một đường dẫn topic ntfy duy nhất bắt đầu bằng `up`. Nếu chưa cấu hình origin thì trả `503 PUSH_UNAVAILABLE`. Khi bản cài chuyển chủ, server xóa job của chủ cũ trong cùng giao dịch trước khi lưu đăng ký mới. DELETE lặp hoặc DELETE bằng phiên cũ trả 204 và không tác động đến đăng ký của phiên mới. [Fixture đăng ký bản cài](../fixtures/api/v1/push/devices.json), [cấu hình ntfy và TLS](../server/deploy/README.md)
+`installationId` là UUID ổn định cho mỗi bản cài. PUT chỉ nhận endpoint HTTPS đúng `UNIFIED_PUSH_ORIGIN` với một đường dẫn topic ntfy duy nhất bắt đầu bằng `up`. Nếu chưa cấu hình origin thì trả `503 PUSH_UNAVAILABLE`. Khi bản cài chuyển chủ, server xóa job của chủ cũ trong cùng giao dịch trước khi lưu đăng ký mới. DELETE lặp hoặc DELETE bằng phiên cũ trả 204 và không tác động đến đăng ký của phiên mới. [Fixture đăng ký bản cài](../fixtures/api/v1/push/devices.json), [cấu hình ntfy và TLS](../apps/server/deploy/README.md)
 
 ### Media và lịch sử
 
