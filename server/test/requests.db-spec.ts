@@ -179,6 +179,20 @@ describe('Phase 1 request APIs against PostgreSQL', () => {
             ...transfer,
             luggageNote: 'Hai vali',
         });
+        expect(
+            (await get(staff, '/staff/requests?status=NEW').expect(200)).body
+                .items,
+        ).toEqual(
+            expect.arrayContaining([
+                expect.objectContaining({
+                    id: result.body.id,
+                    transfer: expect.objectContaining({
+                        fromPlaceName: 'Spa Sen',
+                        toPlaceName: 'Nhà hàng Biển',
+                    }),
+                }),
+            ]),
+        );
         const hour = Number(requestedAt.slice(11, 13));
         const sameInstant = requestedAt
             .replace(
@@ -398,6 +412,11 @@ describe('Phase 1 request APIs against PostgreSQL', () => {
             app,
             new DocumentBuilder().setTitle('Test').setVersion('1').build(),
         );
+        expect(
+            Object.keys(doc.paths).some((path) =>
+                path.includes('custom-service-requests'),
+            ),
+        ).toBe(false);
         const booking = doc.paths[`${prefix}/bookings/{id}/requests`];
         expect(booking.get?.responses['200']).toBeDefined();
         expect(Object.keys(booking.post?.responses ?? {})).toEqual(

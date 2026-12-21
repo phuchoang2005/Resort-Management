@@ -65,7 +65,14 @@ export class RequestListDto {
   @ApiProperty({ type: [SupportRequestDto] }) items!: SupportRequestDto[];
 }
 
+class StaffTransferDto extends TransferDto {
+  @ApiProperty() fromPlaceName!: string;
+  @ApiProperty() toPlaceName!: string;
+}
+
 export class StaffRequestDto extends SupportRequestDto {
+  @ApiProperty({ type: StaffTransferDto, nullable: true })
+  declare transfer: StaffTransferDto | null;
   @ApiProperty() guestName!: string;
   @ApiProperty() roomNumber!: string;
   @ApiProperty({ type: String, nullable: true }) assignedStaffName!:

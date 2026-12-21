@@ -9,6 +9,11 @@ import io.ktor.client.request.setBody
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
 import io.ktor.http.contentType
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -66,7 +71,8 @@ class LiveStaffRepository(
     }
 
     private suspend fun request(path: String, method: String = "GET", payload: JsonObject? = null, key: String? = null): JsonObject {
-        val token = session.session.value?.accessToken ?: throw ApiException("UNAUTHENTICATED", "Chưa đăng nhập")
+        val owner = session.session.value
+        val token = owner?.accessToken ?: throw ApiException("UNAUTHENTICATED", "Chưa đăng nhập")
         val url = "${endpoint()}/$path"
         val response = when (method) {
             "POST" -> client.post(url) {
@@ -83,7 +89,8 @@ class LiveStaffRepository(
             else -> client.get(url) { header("Authorization", "Bearer $token") }
         }
         val text = response.bodyAsText()
-        if (response.status.value == 401) session.logout()
+        if (response.status.value == 401) session.logoutIfCurrent(owner)
+        if (session.session.value != owner) throw CancellationException("Phiên đăng nhập đã thay đổi.")
         if (response.status.value !in 200..299) throw ApiErrorMapper.parse(response.status.value, text)
         return Json.parseToJsonElement(text).jsonObject
     }
@@ -100,7 +107,15 @@ class LiveStaffRepository(
         request("staff/service-bookings").items().map { it.service() }.also { _serviceBookings.value = it }
     }
     override suspend fun loadRequests(): Result<List<StaffRequestItem>> = runCatching {
-        request("staff/requests").items().map { it.supportRequest() }.also { _requests.value = it }
+        val owner = session.session.value
+        val paths = listOf("staff/requests") + listOf("DONE", "DECLINED", "CANCELLED").map { "staff/requests?status=$it" }
+        coroutineScope {
+            paths.map { path -> async { request(path).items() } }.awaitAll()
+                .flatten().map { it.supportRequest() }.distinctBy { it.id }
+        }.also {
+            if (session.session.value != owner) throw CancellationException("Phiên đăng nhập đã thay đổi.")
+            _requests.value = it
+        }
     }
     override suspend fun loadInvoice(bookingId: String): Result<StaffInvoiceItem> = runCatching {
         val booking = findBooking(bookingId) ?: loadBookings().getOrThrow().firstOrNull { it.id == bookingId }
@@ -147,21 +162,31 @@ class LiveStaffRepository(
         catch (error: Exception) { loadServiceBookings(); throw error }
         loadServiceBookings().getOrThrow().first { it.id == serviceBookingId }
     }
-    override suspend fun claimRequest(requestId: String, staffName: String): Result<StaffRequestItem> = runCatching {
-        try { request("staff/requests/$requestId/claim", "POST") }
-        catch (error: Exception) { loadRequests(); throw error }
-        loadRequests().getOrThrow().first { it.id == requestId }
-    }
-    override suspend fun completeRequest(requestId: String): Result<StaffRequestItem> = runCatching {
-        try { request("staff/requests/$requestId/complete", "POST") }
-        catch (error: Exception) { loadRequests(); throw error }
-        loadRequests().getOrThrow().first { it.id == requestId }.also { loadRooms().getOrThrow() }
-    }
-    override suspend fun declineRequest(requestId: String, reason: String): Result<StaffRequestItem> = runCatching {
-        try { request("staff/requests/$requestId/decline", "POST", buildJsonObject { put("reason", reason.trim()) }) }
-        catch (error: Exception) { loadRequests(); throw error }
-        loadRequests().getOrThrow().first { it.id == requestId }
-    }
+    override suspend fun claimRequest(requestId: String, staffName: String): Result<StaffRequestItem> =
+        updateRequest(requestId, "claim")
+
+    override suspend fun completeRequest(requestId: String, resolutionNote: String?): Result<StaffRequestItem> =
+        updateRequest(requestId, "complete", buildJsonObject {
+            resolutionNote?.trim()?.takeIf { it.isNotEmpty() }?.let { put("resolutionNote", it) }
+        }).also { result ->
+            if (result.getOrNull()?.source == RequestSource.CHECKOUT) loadRooms()
+        }
+
+    override suspend fun declineRequest(requestId: String, reason: String): Result<StaffRequestItem> =
+        updateRequest(requestId, "decline", buildJsonObject { put("reason", reason.trim()) })
+
+    private suspend fun updateRequest(requestId: String, action: String, payload: JsonObject? = null): Result<StaffRequestItem> =
+        try {
+            val updated = request("staff/requests/$requestId/$action", "POST", payload).supportRequest()
+            _requests.update { rows -> if (rows.any { it.id == updated.id }) rows.map { if (it.id == updated.id) updated else it } else rows + updated }
+            Result.success(updated)
+        } catch (error: CancellationException) {
+            throw error
+        } catch (error: Exception) {
+            loadRequests()
+            Result.failure(error)
+        }
+
     override suspend fun changeRoomStatus(roomId: String, newStatus: RoomStatus): Result<StaffRoomItem> = runCatching {
         try { request("rooms/$roomId/status", "PATCH", buildJsonObject { put("status", newStatus.name) }) }
         catch (error: Exception) { loadRooms(); throw error }
@@ -196,7 +221,17 @@ class LiveStaffRepository(
             else -> "Yêu cầu khác"
         }
         val transfer = get("transfer")?.takeUnless { it.toString() == "null" }?.jsonObject
-        val detail = if (transfer != null) "${text("description")} • ${transfer.text("requestedAt")} • ${transfer.int("passengers")} khách" else text("description")
+        val detail = buildList {
+            add(text("description"))
+            if (transfer != null) {
+                val from = transfer.optional("fromPlaceName") ?: transfer.optional("fromPlaceId")
+                val to = transfer.optional("toPlaceName") ?: transfer.optional("toPlaceId")
+                if (from != null && to != null) add("$from → $to")
+                add(displayTime(transfer.text("requestedAt")))
+                add("${transfer.int("passengers")} khách")
+                transfer.optional("luggageNote")?.let { add("Hành lý · $it") }
+            }
+        }.joinToString(" • ")
         val assignedTo = optional("assignedTo")
         val assignedName = optional("assignedStaffName") ?: when (assignedTo) {
             null -> null
@@ -206,7 +241,7 @@ class LiveStaffRepository(
         val booking = _bookings.value.firstOrNull { it.id == optional("bookingId") }
         val roomNumber = optional("roomNumber") ?: booking?.roomNumber
             ?: _rooms.value.firstOrNull { it.id == optional("roomId") }?.number ?: "?"
-        return StaffRequestItem(text("id"), title, optional("guestName") ?: booking?.guestName ?: "Khách", roomNumber, displayTime(text("createdAt")), detail, assignedName, RequestStatus.valueOf(text("status")), assignedTo, RequestSource.valueOf(text("source")))
+        return StaffRequestItem(text("id"), title, optional("guestName") ?: booking?.guestName ?: "Khách", roomNumber, displayTime(text("createdAt")), detail, assignedName, RequestStatus.valueOf(text("status")), assignedTo, RequestSource.valueOf(text("source")), optional("resolutionNote"))
     }
     private fun JsonObject.invoice(booking: StaffBookingItem): StaffInvoiceItem = StaffInvoiceItem(
         bookingId = booking.id, bookingCode = booking.code, guestName = booking.guestName, roomNumber = booking.roomNumber,

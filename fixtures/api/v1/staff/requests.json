@@ -63,7 +63,9 @@
                 "toPlaceId": "c1000000-0000-4000-8000-000000000002",
                 "requestedAt": "2027-01-15T03:30:00.000Z",
                 "passengers": 2,
-                "luggageNote": "Hai vali"
+                "luggageNote": "Hai vali",
+                "fromPlaceName": "Spa Sen",
+                "toPlaceName": "Nhà hàng Biển"
               },
               "resolutionNote": null,
               "declineReason": null,
@@ -134,7 +136,9 @@
             "toPlaceId": "c1000000-0000-4000-8000-000000000002",
             "requestedAt": "2027-01-15T03:30:00.000Z",
             "passengers": 2,
-            "luggageNote": "Hai vali"
+            "luggageNote": "Hai vali",
+            "fromPlaceName": "Spa Sen",
+            "toPlaceName": "Nhà hàng Biển"
           },
           "resolutionNote": null,
           "declineReason": null,
@@ -195,7 +199,9 @@
             "toPlaceId": "c1000000-0000-4000-8000-000000000002",
             "requestedAt": "2027-01-15T03:30:00.000Z",
             "passengers": 2,
-            "luggageNote": "Hai vali"
+            "luggageNote": "Hai vali",
+            "fromPlaceName": "Spa Sen",
+            "toPlaceName": "Nhà hàng Biển"
           },
           "resolutionNote": "Xe đã đón khách.",
           "declineReason": null,
@@ -249,7 +255,9 @@
             "toPlaceId": "c1000000-0000-4000-8000-000000000002",
             "requestedAt": "2027-01-15T03:30:00.000Z",
             "passengers": 2,
-            "luggageNote": "Hai vali"
+            "luggageNote": "Hai vali",
+            "fromPlaceName": "Spa Sen",
+            "toPlaceName": "Nhà hàng Biển"
           },
           "resolutionNote": null,
           "declineReason": "Không còn xe vào giờ này.",

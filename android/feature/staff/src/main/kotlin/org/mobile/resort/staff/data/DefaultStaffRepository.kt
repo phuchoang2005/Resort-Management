@@ -114,11 +114,11 @@ class DefaultStaffRepository : StaffRepository {
         updated
     }
 
-    override suspend fun completeRequest(requestId: String): Result<StaffRequestItem> = runCatching {
+    override suspend fun completeRequest(requestId: String, resolutionNote: String?): Result<StaffRequestItem> = runCatching {
         val item = _requests.value.firstOrNull { it.id == requestId }
             ?: throw IllegalArgumentException("Không tìm thấy yêu cầu $requestId")
         check(item.status == RequestStatus.IN_PROGRESS) { "Yêu cầu phải ở trạng thái IN_PROGRESS trước khi hoàn tất" }
-        val updated = item.copy(status = RequestStatus.DONE)
+        val updated = item.copy(status = RequestStatus.DONE, resolutionNote = resolutionNote?.trim()?.takeIf { it.isNotEmpty() })
         _requests.replaceWhere({ it.id == requestId }) { updated }
         if (item.title.startsWith(CLEANING_PREFIX, ignoreCase = true)) {
             _rooms.replaceWhere({ it.number == item.roomNumber && it.status == RoomStatus.DIRTY }) {

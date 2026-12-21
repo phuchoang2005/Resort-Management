@@ -33,7 +33,7 @@ interface StaffRepository {
     suspend fun completeService(serviceBookingId: String): Result<StaffServiceItem>
     suspend fun cancelService(serviceBookingId: String, reason: String): Result<StaffServiceItem>
     suspend fun claimRequest(requestId: String, staffName: String): Result<StaffRequestItem>
-    suspend fun completeRequest(requestId: String): Result<StaffRequestItem>
+    suspend fun completeRequest(requestId: String, resolutionNote: String? = null): Result<StaffRequestItem>
     suspend fun declineRequest(requestId: String, reason: String): Result<StaffRequestItem>
     suspend fun changeRoomStatus(roomId: String, newStatus: RoomStatus): Result<StaffRoomItem>
 }

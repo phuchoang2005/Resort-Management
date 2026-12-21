@@ -52,6 +52,13 @@ const requestFields = {
 
 const staffFields = {
     ...requestFields,
+    transfer: {
+        select: {
+            ...requestFields.transfer.select,
+            fromPlace: { select: { name: true } },
+            toPlace: { select: { name: true } },
+        },
+    },
     booking: { select: { guest: { select: { fullName: true } } } },
     room: { select: { number: true } },
     assignee: { select: { fullName: true } },
@@ -59,12 +66,32 @@ const staffFields = {
 
 type StaffRow = Prisma.SupportRequestGetPayload<{ select: typeof staffFields }>;
 
-function staffResult({ booking, room, assignee, ...request }: StaffRow) {
+function staffResult({
+    booking,
+    room,
+    assignee,
+    transfer,
+    ...request
+}: StaffRow) {
+    const trip = transfer ? staffTransfer(transfer) : null;
     return {
         ...request,
+        transfer: trip,
         guestName: booking.guest.fullName,
         roomNumber: room.number,
         assignedStaffName: assignee?.fullName ?? null,
+    };
+}
+
+function staffTransfer({
+    fromPlace,
+    toPlace,
+    ...detail
+}: NonNullable<StaffRow['transfer']>) {
+    return {
+        ...detail,
+        fromPlaceName: fromPlace.name,
+        toPlaceName: toPlace.name,
     };
 }
 

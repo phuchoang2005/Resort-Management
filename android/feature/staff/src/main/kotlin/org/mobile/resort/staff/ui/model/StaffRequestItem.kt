@@ -13,7 +13,8 @@ data class StaffRequestItem(
     val assignedStaff: String? = null,
     val status: RequestStatus,
     val assignedStaffId: String? = null,
-    val source: RequestSource = RequestSource.GUEST
+    val source: RequestSource = RequestSource.GUEST,
+    val resolutionNote: String? = null,
 )
 
 val dummyStaffRequestItem = StaffRequestItem(
