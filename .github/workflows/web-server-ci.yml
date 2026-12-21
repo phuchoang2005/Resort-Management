@@ -7,6 +7,8 @@ on:
       - "apps/admin-web-ui/**"
       - "apps/server/**"
       - "fixtures/**"
+      - "docs/pb-27-custom-service.openapi.json"
+      - "Taskfile.yml"
       - ".github/workflows/web-server-ci.yml"
   pull_request:
     branches: [main]
@@ -14,6 +16,8 @@ on:
       - "apps/admin-web-ui/**"
       - "apps/server/**"
       - "fixtures/**"
+      - "docs/pb-27-custom-service.openapi.json"
+      - "Taskfile.yml"
       - ".github/workflows/web-server-ci.yml"
   workflow_dispatch:
 
@@ -29,12 +33,14 @@ jobs:
     name: Waku fixtures, types, and build
     runs-on: ubuntu-24.04
     timeout-minutes: 20
-    defaults:
-      run:
-        working-directory: apps/admin-web-ui
     steps:
       - name: Check out source
         uses: actions/checkout@v7
+
+      - name: Install Go Task
+        uses: go-task/setup-task@v1
+        with:
+          version: '3.45.4'
 
       - name: Set up Node.js 24
         uses: actions/setup-node@v7
@@ -44,10 +50,10 @@ jobs:
           cache-dependency-path: apps/admin-web-ui/package-lock.json
 
       - name: Install dependencies
-        run: npm ci
+        run: task web:install
 
       - name: Validate fixtures, check types, and build Waku
-        run: npm run build
+        run: task web:check
 
   server:
     name: NestJS lint, tests, and build
@@ -67,12 +73,14 @@ jobs:
           --health-interval 5s --health-timeout 3s --health-retries 10
     env:
       DATABASE_URL: postgresql://resort:resort@localhost:5432/resort?schema=public
-    defaults:
-      run:
-        working-directory: apps/server
     steps:
       - name: Check out source
         uses: actions/checkout@v7
+
+      - name: Install Go Task
+        uses: go-task/setup-task@v1
+        with:
+          version: '3.45.4'
 
       - name: Set up Node.js 24
         uses: actions/setup-node@v7
@@ -82,22 +90,10 @@ jobs:
           cache-dependency-path: apps/server/package-lock.json
 
       - name: Install dependencies
-        run: npm ci
+        run: task server:install
 
-      - name: Lint
-        run: npm run lint
+      - name: Lint, test and build NestJS
+        run: task server:check
 
-      - name: Run unit tests
-        run: npm test
-
-      - name: Run end-to-end tests
-        run: npm run test:e2e
-
-      - name: Migrate, seed, and verify booking race
-        run: |
-          npx prisma migrate deploy
-          npm run db:seed
-          npm run test:booking
-
-      - name: Build NestJS
-        run: npm run build
+      - name: Migrate, seed and run database integration tests
+        run: task db:migrate db:seed server:test:db
