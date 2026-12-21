@@ -1,5 +1,7 @@
 # Resort Android
 
+From the [repository root](../../README.md), run `task android:build` after setup.
+
 Multi-module Android scaffold defined in `docs/09-android-structure.md`.
 
 ## API for Sprint 3 Android flows
