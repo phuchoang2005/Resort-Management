@@ -1,0 +1,32 @@
+{
+  "endpoint": "/api/v1/auth/logout",
+  "cases": [
+    {
+      "name": "revoke the current session",
+      "request": {
+        "method": "POST",
+        "authRole": "GUEST"
+      },
+      "response": {
+        "status": 204,
+        "body": {}
+      }
+    },
+    {
+      "name": "revoked token",
+      "request": {
+        "method": "POST"
+      },
+      "response": {
+        "status": 401,
+        "body": {
+          "error": {
+            "code": "UNAUTHENTICATED",
+            "message": "Chưa xác thực",
+            "details": {}
+          }
+        }
+      }
+    }
+  ]
+}

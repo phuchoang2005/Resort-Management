@@ -1,14 +1,15 @@
 import { Body, Controller, Get, HttpCode, Post, Req, UseGuards } from '@nestjs/common';
-import { ApiBearerAuth, ApiBody, ApiOkResponse, ApiCreatedResponse, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiBody, ApiNoContentResponse, ApiOkResponse, ApiCreatedResponse, ApiTags, ApiUnauthorizedResponse } from '@nestjs/swagger';
 import { AuthGuard } from './auth.guard.js';
 import type { AuthenticatedRequest } from './auth.guard.js';
 import { AuthUserDto, LoginDto, LoginResponseDto, RegisterDto } from './auth.dto.js';
 import { AuthService } from './auth.service.js';
+import { SessionService } from './session.service.js';
 
 @ApiTags('auth')
 @Controller('auth')
 export class AuthController {
-  constructor(private readonly auth: AuthService) {}
+  constructor(private readonly auth: AuthService, private readonly sessions: SessionService) {}
 
   @Post('register')
   @ApiBody({ type: RegisterDto })
@@ -26,4 +27,12 @@ export class AuthController {
   @ApiBearerAuth()
   @ApiOkResponse({ type: AuthUserDto })
   me(@Req() request: AuthenticatedRequest) { return request.user; }
+
+  @Post('logout')
+  @HttpCode(204)
+  @UseGuards(AuthGuard)
+  @ApiBearerAuth()
+  @ApiNoContentResponse()
+  @ApiUnauthorizedResponse({ description: 'UNAUTHENTICATED' })
+  logout(@Req() request: AuthenticatedRequest) { return this.sessions.logout(request.session); }
 }

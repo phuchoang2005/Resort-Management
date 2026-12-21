@@ -8,6 +8,7 @@ import { AuthController } from '../src/auth/auth.controller.js';
 import { AuthGuard, Roles, assertBookingAccess } from '../src/auth/auth.guard.js';
 import { AuthService } from '../src/auth/auth.service.js';
 import { TokenService } from '../src/auth/token.service.js';
+import { SessionService } from '../src/auth/session.service.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
 
 @Controller('admin/check')
@@ -28,7 +29,7 @@ describe('auth API', () => {
       users.set(user.email, user);
       return user;
     },
-  } };
+  }, revokedSession: { findUnique: async () => null } };
 
   beforeAll(async () => {
     process.env.JWT_SECRET = 'test-secret-with-more-than-thirty-two-bytes';
@@ -41,7 +42,7 @@ describe('auth API', () => {
     ] as const) users.set(email, { id, email, role, fullName: email, active: true, passwordHash } as User);
     const module = await Test.createTestingModule({
       controllers: [AuthController, AdminCheckController],
-      providers: [AuthService, AuthGuard, TokenService, { provide: PrismaService, useValue: prisma }],
+      providers: [AuthService, AuthGuard, TokenService, SessionService, { provide: PrismaService, useValue: prisma }],
     }).compile();
     app = module.createNestApplication();
     app.setGlobalPrefix('api/v1');
