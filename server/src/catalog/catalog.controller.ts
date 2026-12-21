@@ -1,9 +1,9 @@
-import { Body, Controller, Get, Param, Patch, Post, UseGuards } from '@nestjs/common';
-import { ApiBearerAuth, ApiCreatedResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger';
+import { Body, Controller, Get, Param, Patch, Post, Query, UseGuards } from '@nestjs/common';
+import { ApiBadRequestResponse, ApiBearerAuth, ApiCreatedResponse, ApiOkResponse, ApiQuery, ApiTags } from '@nestjs/swagger';
 import { Role } from '@prisma/client';
 import { AuthGuard, Roles } from '../auth/auth.guard.js';
 import { CatalogService } from './catalog.service.js';
-import { RoomDto, RoomTypeDto } from './catalog.dto.js';
+import { ResortPlacesDto, RoomDto, RoomTypeDto } from './catalog.dto.js';
 
 const listOf = (model: string) => ({ schema: { type: 'object', properties: { items: { type: 'array', items: { $ref: `#/components/schemas/${model}` } } } } });
 
@@ -13,6 +13,12 @@ export class CatalogController {
   constructor(private readonly catalog: CatalogService) {}
   @Get('room-types') @ApiOkResponse(listOf('RoomTypeDto')) roomTypes() { return this.catalog.roomTypes(true); }
   @Get('services') @ApiOkResponse(listOf('ServiceDto')) services() { return this.catalog.services(); }
+
+  @Get('resort/places')
+  @ApiQuery({ name: 'category', required: false, schema: { type: 'string', pattern: '^[A-Z][A-Z0-9_]*$' }, example: 'WELLNESS' })
+  @ApiOkResponse({ type: ResortPlacesDto })
+  @ApiBadRequestResponse({ description: 'VALIDATION_ERROR' })
+  places(@Query('category') category: unknown) { return this.catalog.places(category); }
 }
 
 @ApiTags('admin catalog')

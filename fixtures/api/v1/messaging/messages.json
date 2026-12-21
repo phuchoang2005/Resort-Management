@@ -1,0 +1,160 @@
+{
+  "endpoint": "/api/v1/conversations/{id}/messages",
+  "cases": [
+    {
+      "name": "send a new message",
+      "request": {
+        "method": "POST",
+        "authRole": "GUEST",
+        "params": {
+          "id": "d1000000-0000-4000-8000-000000000001"
+        },
+        "headers": {
+          "Idempotency-Key": "d1000000-0000-4000-8000-000000000004"
+        },
+        "body": {
+          "body": "Cho tôi hỏi về giờ mở cửa."
+        }
+      },
+      "response": {
+        "status": 201,
+        "body": {
+          "id": "d1000000-0000-4000-8000-000000000002",
+          "conversationId": "d1000000-0000-4000-8000-000000000001",
+          "senderId": "11111111-1111-4111-8111-111111111111",
+          "seq": 1,
+          "body": "Cho tôi hỏi về giờ mở cửa.",
+          "attachments": [],
+          "createdAt": "2026-12-21T02:00:00.000Z"
+        }
+      }
+    },
+    {
+      "name": "replay with the same key and body",
+      "request": {
+        "method": "POST",
+        "authRole": "GUEST",
+        "params": {
+          "id": "d1000000-0000-4000-8000-000000000001"
+        },
+        "headers": {
+          "Idempotency-Key": "d1000000-0000-4000-8000-000000000004"
+        },
+        "body": {
+          "body": "Cho tôi hỏi về giờ mở cửa."
+        }
+      },
+      "response": {
+        "status": 201,
+        "body": {
+          "id": "d1000000-0000-4000-8000-000000000002",
+          "conversationId": "d1000000-0000-4000-8000-000000000001",
+          "senderId": "11111111-1111-4111-8111-111111111111",
+          "seq": 1,
+          "body": "Cho tôi hỏi về giờ mở cửa.",
+          "attachments": [],
+          "createdAt": "2026-12-21T02:00:00.000Z"
+        }
+      }
+    },
+    {
+      "name": "recover missed messages",
+      "request": {
+        "method": "GET",
+        "authRole": "GUEST",
+        "params": {
+          "id": "d1000000-0000-4000-8000-000000000001"
+        },
+        "query": {
+          "afterSeq": 0
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "items": [
+            {
+              "id": "d1000000-0000-4000-8000-000000000002",
+              "conversationId": "d1000000-0000-4000-8000-000000000001",
+              "senderId": "11111111-1111-4111-8111-111111111111",
+              "seq": 1,
+              "body": "Cho tôi hỏi về giờ mở cửa.",
+              "attachments": [],
+              "createdAt": "2026-12-21T02:00:00.000Z"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "idempotency key reused with changed body",
+      "request": {
+        "method": "POST",
+        "authRole": "GUEST",
+        "params": {
+          "id": "d1000000-0000-4000-8000-000000000001"
+        },
+        "headers": {
+          "Idempotency-Key": "d1000000-0000-4000-8000-000000000004"
+        },
+        "body": {
+          "body": "Nội dung khác"
+        }
+      },
+      "response": {
+        "status": 409,
+        "body": {
+          "error": {
+            "code": "IDEMPOTENCY_KEY_REUSED",
+            "message": "Khóa đã dùng cho yêu cầu khác",
+            "details": {}
+          }
+        }
+      }
+    },
+    {
+      "name": "member cannot combine cursors",
+      "request": {
+        "method": "GET",
+        "authRole": "GUEST",
+        "params": {
+          "id": "d1000000-0000-4000-8000-000000000001"
+        },
+        "query": {
+          "beforeSeq": 2,
+          "afterSeq": 0
+        }
+      },
+      "response": {
+        "status": 400,
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "message": "Dữ liệu không hợp lệ",
+            "details": {}
+          }
+        }
+      }
+    },
+    {
+      "name": "outsider cannot read a conversation",
+      "request": {
+        "method": "GET",
+        "authRole": "ADMIN",
+        "params": {
+          "id": "d1000000-0000-4000-8000-000000000001"
+        }
+      },
+      "response": {
+        "status": 403,
+        "body": {
+          "error": {
+            "code": "FORBIDDEN",
+            "message": "Không có quyền truy cập",
+            "details": {}
+          }
+        }
+      }
+    }
+  ]
+}

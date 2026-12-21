@@ -1,0 +1,48 @@
+{
+  "endpoint": "/api/v1/staff/rooms",
+  "cases": [
+    {
+      "name": "room status after check-in",
+      "request": {
+        "method": "GET",
+        "authRole": "STAFF"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "items": [
+            {
+              "id": "55555555-5555-4555-8555-555555555555",
+              "number": "A101",
+              "status": "OCCUPIED",
+              "roomTypeId": "44444444-4444-4444-8444-444444444444",
+              "active": true,
+              "roomType": {
+                "id": "44444444-4444-4444-8444-444444444444",
+                "name": "Deluxe Garden",
+                "capacity": 2
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "guest cannot list staff rooms",
+      "request": {
+        "method": "GET",
+        "authRole": "GUEST"
+      },
+      "response": {
+        "status": 403,
+        "body": {
+          "error": {
+            "code": "FORBIDDEN",
+            "message": "Không có quyền truy cập",
+            "details": {}
+          }
+        }
+      }
+    }
+  ]
+}

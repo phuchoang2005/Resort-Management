@@ -10,6 +10,7 @@ try {
     { id: '22222222-2222-4222-8222-222222222222', email: 'binh.staff@resort.demo', fullName: 'Trần Bình', role: Role.STAFF },
     { id: '33333333-3333-4333-8333-333333333333', email: 'chi.admin@resort.demo', fullName: 'Lê Chi', role: Role.ADMIN },
     { id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', email: 'mai.guest@resort.demo', fullName: 'Mai Nguyễn', role: Role.GUEST },
+    { id: 'c1000000-0000-4000-8000-000000000004', email: 'dung.staff@resort.demo', fullName: 'Phạm Dũng', role: Role.STAFF },
   ]) {
     await prisma.user.upsert({ where: { email: user.email }, update: { fullName: user.fullName, role: user.role, active: true }, create: { ...user, passwordHash } });
   }
@@ -25,9 +26,21 @@ try {
   ]) {
     await prisma.room.upsert({ where: { number: room.number }, update: {}, create: { ...room, roomTypeId: '44444444-4444-4444-8444-444444444444', status: RoomStatus.AVAILABLE } });
   }
+  const spaPlaceId = 'c1000000-0000-4000-8000-000000000001';
+  for (const place of [
+    { id: spaPlaceId, name: 'Spa Sen', category: 'WELLNESS', description: 'Khu chăm sóc sức khỏe', address: 'Tầng 1, khu vườn', openingHours: '09:00–20:00', latitude: 10.345, longitude: 107.081, active: true },
+    { id: 'c1000000-0000-4000-8000-000000000002', name: 'Nhà hàng Biển', category: 'DINING', description: 'Nhà hàng bên bờ biển', address: 'Cuối lối đi ven biển', openingHours: '06:30–22:00', latitude: null, longitude: null, active: true },
+    { id: 'c1000000-0000-4000-8000-000000000003', name: 'Sân thể thao', category: 'RECREATION', description: 'Khu thể thao ngoài trời', address: 'Cạnh cổng phía tây', openingHours: '07:00–18:00', latitude: null, longitude: null, active: false },
+  ]) {
+    await prisma.resortPlace.upsert({ where: { id: place.id }, update: {}, create: place });
+  }
   await prisma.service.upsert({
     where: { id: '66666666-6666-4666-8666-666666666666' }, update: {},
-    create: { id: '66666666-6666-4666-8666-666666666666', name: 'Spa thư giãn', description: 'Liệu trình 60 phút', priceVnd: 500000n, category: ServiceCategory.STANDARD, maxParticipants: 2 },
+    create: { id: '66666666-6666-4666-8666-666666666666', name: 'Spa thư giãn', description: 'Liệu trình 60 phút', priceVnd: 500000n, category: ServiceCategory.STANDARD, maxParticipants: 2, meetingPlaceId: spaPlaceId },
+  });
+  await prisma.service.updateMany({
+    where: { id: '66666666-6666-4666-8666-666666666666', meetingPlaceId: null },
+    data: { meetingPlaceId: spaPlaceId },
   });
   await prisma.serviceSlot.upsert({
     where: { serviceId_startsAt: { serviceId: '66666666-6666-4666-8666-666666666666', startsAt: new Date('2027-01-15T09:00:00+07:00') } }, update: {},

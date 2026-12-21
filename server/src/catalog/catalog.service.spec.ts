@@ -1,4 +1,4 @@
-import { RoomStatus } from '@prisma/client';
+import { Prisma, RoomStatus } from '@prisma/client';
 import { CatalogService } from './catalog.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 
@@ -45,5 +45,20 @@ describe('catalog service', () => {
     expect(prisma.room.update).not.toHaveBeenCalled();
     prisma.room.findUnique.mockResolvedValueOnce(null);
     await expect(catalog.updateRoom(roomId, { active: false })).rejects.toMatchObject({ status: 404 });
+  });
+
+  it('rejects a room status update if check-in changed the room since it was read', async () => {
+    prisma.room.findUnique.mockResolvedValueOnce({ ...room, status: RoomStatus.AVAILABLE });
+    prisma.room.update.mockRejectedValueOnce(
+      new Prisma.PrismaClientKnownRequestError('State changed', { code: 'P2025', clientVersion: 'test' }),
+    );
+    await expect(catalog.updateRoom(roomId, { status: RoomStatus.MAINTENANCE })).rejects.toMatchObject({
+      status: 409,
+      response: { error: { code: 'INVALID_STATE' } },
+    });
+    expect(prisma.room.update).toHaveBeenCalledWith({
+      where: { id: roomId, status: RoomStatus.AVAILABLE },
+      data: { status: RoomStatus.MAINTENANCE },
+    });
   });
 });

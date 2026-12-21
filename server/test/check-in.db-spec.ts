@@ -1,0 +1,200 @@
+import { randomUUID } from 'node:crypto';
+import type { INestApplication } from '@nestjs/common';
+import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import { Test } from '@nestjs/testing';
+import { RoomStatus, type Booking, type Room } from '@prisma/client';
+import request from 'supertest';
+import type { App } from 'supertest/types.js';
+import { AppModule } from '../src/app.module.js';
+import { TokenService } from '../src/auth/token.service.js';
+import { configureMessagingWebSocket } from '../src/messaging/message.gateway.js';
+import { PrismaService } from '../src/prisma/prisma.service.js';
+
+const guestId = '11111111-1111-4111-8111-111111111111';
+const otherGuestId = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+const staffId = '22222222-2222-4222-8222-222222222222';
+const adminId = '33333333-3333-4333-8333-333333333333';
+const prefix = '/api/v1';
+
+const localDay = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' });
+const today = localDay.format(new Date());
+const date = (offset: number) => new Date(Date.parse(today) + offset * 86_400_000);
+
+describe('staff check-in and invoice API against PostgreSQL', () => {
+  let app: INestApplication<App>;
+  let prisma: PrismaService;
+  let token: (id: string) => string;
+  let room: Room;
+  let booking: Booking;
+  let roomTypeId: string;
+
+  beforeAll(async () => {
+    vi.stubEnv('JWT_SECRET', 'phase-one-test-secret-more-than-32-bytes');
+    const module = await Test.createTestingModule({ imports: [AppModule] }).compile();
+    app = module.createNestApplication({ logger: false });
+    configureMessagingWebSocket(app);
+    app.setGlobalPrefix('api/v1');
+    await app.init();
+    prisma = app.get(PrismaService);
+    const tokens = app.get(TokenService);
+    token = (id) => tokens.sign(id);
+    const roomType = await prisma.roomType.create({
+      data: { name: 'Check-in test', capacity: 2, nightlyPriceVnd: 900000n },
+    });
+    roomTypeId = roomType.id;
+  });
+
+  beforeEach(async () => {
+    room = await prisma.room.create({ data: { number: randomUUID(), roomTypeId } });
+    booking = await prisma.booking.create({
+      data: {
+        code: randomUUID(), roomId: room.id, guestId, guests: 2,
+        checkInDate: date(0), checkOutDate: date(2),
+        nightlyPriceSnapshotVnd: 900000n, totalAmountVnd: 1800000n,
+      },
+    });
+  });
+
+  afterEach(async () => {
+    await prisma.invoiceItem.deleteMany({ where: { invoice: { bookingId: booking.id } } });
+    await prisma.invoice.deleteMany({ where: { bookingId: booking.id } });
+    await prisma.booking.delete({ where: { id: booking.id } });
+    await prisma.room.delete({ where: { id: room.id } });
+  });
+
+  afterAll(async () => {
+    if (roomTypeId) await prisma.roomType.delete({ where: { id: roomTypeId } });
+    await app?.close();
+    vi.unstubAllEnvs();
+  });
+
+  const checkIn = (id = staffId) => request(app.getHttpServer())
+    .post(`${prefix}/staff/bookings/${booking.id}/check-in`).set('Authorization', `Bearer ${token(id)}`);
+  const get = (path: string, id: string) => request(app.getHttpServer())
+    .get(`${prefix}${path}`).set('Authorization', `Bearer ${token(id)}`);
+
+  async function expectUnchanged(roomStatus: RoomStatus) {
+    expect(await prisma.booking.findUniqueOrThrow({ where: { id: booking.id } })).toMatchObject({ status: 'CONFIRMED' });
+    expect(await prisma.room.findUniqueOrThrow({ where: { id: room.id } })).toMatchObject({ status: roomStatus });
+    expect(await prisma.invoice.count({ where: { bookingId: booking.id } })).toBe(0);
+    expect(await prisma.invoiceItem.count({ where: { referenceId: booking.id } })).toBe(0);
+  }
+
+  it('commits one concurrent check-in, preserves the booked price and reloads both staff lists', async () => {
+    await prisma.roomType.update({ where: { id: roomTypeId }, data: { nightlyPriceVnd: 1200000n } });
+    const results = await Promise.all([checkIn(), checkIn()]);
+    expect(results.map(({ status }) => status).sort((a, b) => a - b)).toEqual([200, 409]);
+    expect(results.find(({ status }) => status === 409)?.body.error.code).toBe('INVALID_STATE');
+    expect(results.find(({ status }) => status === 200)?.body).toMatchObject({
+      booking: { id: booking.id, status: 'CHECKED_IN', roomNumber: room.number },
+      room: { id: room.id, status: 'OCCUPIED' },
+    });
+
+    const invoices = await prisma.invoice.findMany({ where: { bookingId: booking.id }, include: { items: true } });
+    expect(invoices).toHaveLength(1);
+    const invoice = invoices[0];
+    expect(invoice.items).toHaveLength(1);
+    expect(invoice.items[0]).toMatchObject({ type: 'ROOM', referenceId: booking.id, amountVnd: 1800000n });
+    await expect(prisma.invoiceItem.create({
+      data: { invoiceId: invoice.id, type: 'ROOM', referenceId: booking.id, amountVnd: 1n, active: false },
+    })).rejects.toMatchObject({ code: 'P2002' });
+    await prisma.invoiceItem.createMany({
+      data: [
+        { invoiceId: invoice.id, type: 'SERVICE', referenceId: randomUUID(), amountVnd: 100000n },
+        { invoiceId: invoice.id, type: 'SERVICE', referenceId: randomUUID(), amountVnd: 200000n, active: false },
+      ],
+    });
+
+    const invoicePath = `/bookings/${booking.id}/invoice`;
+    const owner = await get(invoicePath, guestId).expect(200);
+    expect(owner.body).toMatchObject({
+      bookingId: booking.id, totalVnd: 1900000, paidVnd: 0, balanceVnd: 1900000,
+      items: [
+        { type: 'ROOM', referenceId: booking.id, amountVnd: 1800000, active: true },
+        expect.objectContaining({ type: 'SERVICE' }),
+        expect.objectContaining({ type: 'SERVICE' }),
+      ],
+    });
+    expect((await get(invoicePath, staffId).expect(200)).body).toEqual(owner.body);
+    await get(invoicePath, otherGuestId).expect(403);
+    await get(invoicePath, adminId).expect(403);
+
+    const bookings = await get(`/staff/bookings?date=${today}&status=CHECKED_IN`, staffId).expect(200);
+    expect(bookings.body.items).toContainEqual(expect.objectContaining({
+      id: booking.id, guestName: 'Nguyễn An', roomNumber: room.number, status: 'CHECKED_IN',
+    }));
+    const departures = await get(`/staff/bookings?date=${date(2).toISOString().slice(0, 10)}`, staffId).expect(200);
+    expect(departures.body.items).not.toContainEqual(expect.objectContaining({ id: booking.id }));
+    const rooms = await get('/staff/rooms', staffId).expect(200);
+    expect(rooms.body.items).toContainEqual(expect.objectContaining({
+      id: room.id, status: 'OCCUPIED', roomType: { id: roomTypeId, name: 'Check-in test', capacity: 2 },
+    }));
+  });
+
+  it.each([RoomStatus.DIRTY, RoomStatus.MAINTENANCE, RoomStatus.OCCUPIED])('rejects %s rooms without writes', async (status) => {
+    await prisma.room.update({ where: { id: room.id }, data: { status } });
+    const response = await checkIn().expect(409);
+    expect(response.body.error.code).toBe('INVALID_STATE');
+    await expectUnchanged(status);
+  });
+
+  it.each([[1, 3], [-2, 0]])('rejects stays outside the local date window (%s, %s)', async (arrival, departure) => {
+    await prisma.booking.update({ where: { id: booking.id }, data: { checkInDate: date(arrival), checkOutDate: date(departure) } });
+    const response = await checkIn().expect(409);
+    expect(response.body.error.code).toBe('INVALID_STATE');
+    await expectUnchanged(RoomStatus.AVAILABLE);
+  });
+
+  it('checks the resort date when the UTC calendar is still on the previous day', async () => {
+    await prisma.booking.update({
+      where: { id: booking.id },
+      data: { checkInDate: new Date('2030-02-02'), checkOutDate: new Date('2030-02-03') },
+    });
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      vi.setSystemTime(new Date('2030-02-01T17:01:00Z'));
+      await checkIn().expect(200);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('rolls back booking, room and invoice when the database rejects the room line', async () => {
+    await prisma.booking.update({ where: { id: booking.id }, data: { totalAmountVnd: 7777777n } });
+    await prisma.$executeRaw`ALTER TABLE invoice_items ADD CONSTRAINT test_reject_check_in_line CHECK (amount_vnd <> 7777777) NOT VALID`;
+    try {
+      await checkIn().expect(500);
+      await expectUnchanged(RoomStatus.AVAILABLE);
+    } finally {
+      await prisma.$executeRaw`ALTER TABLE invoice_items DROP CONSTRAINT test_reject_check_in_line`;
+    }
+  });
+
+  it('refuses unsafe invoice totals instead of rounding monetary values', async () => {
+    await checkIn().expect(200);
+    const invoice = await prisma.invoice.findUniqueOrThrow({ where: { bookingId: booking.id } });
+    await prisma.invoiceItem.create({
+      data: { invoiceId: invoice.id, type: 'SERVICE', referenceId: randomUUID(), amountVnd: BigInt(Number.MAX_SAFE_INTEGER) },
+    });
+    const response = await get(`/bookings/${booking.id}/invoice`, guestId).expect(500);
+    expect(response.body.error.code).toBe('INTERNAL_ERROR');
+  });
+
+  it('enforces staff access and validates filters', async () => {
+    await checkIn(guestId).expect(403);
+    await checkIn(adminId).expect(403);
+    await get('/staff/rooms', adminId).expect(403);
+    await get('/staff/bookings', guestId).expect(403);
+    await get('/staff/bookings?date=2027-02-30', staffId).expect(400);
+    await get('/staff/bookings?status=UNKNOWN', staffId).expect(400);
+    await get(`/bookings/${booking.id}/invoice`, guestId).expect(404);
+    await expectUnchanged(RoomStatus.AVAILABLE);
+  });
+
+  it('publishes the check-in and invoice responses in OpenAPI', () => {
+    const document = SwaggerModule.createDocument(app, new DocumentBuilder().setTitle('Test').setVersion('1').build());
+    expect(document.paths[`${prefix}/staff/bookings/{id}/check-in`].post?.responses['409']).toBeDefined();
+    expect(document.components?.schemas?.InvoiceDto).toBeDefined();
+    expect(document.components?.schemas?.StaffRoomTypeDto).toBeDefined();
+  });
+});

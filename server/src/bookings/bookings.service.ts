@@ -1,5 +1,5 @@
-import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
-import { Booking, BookingStatus, Prisma, RoomStatus } from '@prisma/client';
+import { ConflictException, Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
+import { Booking, BookingStatus, InvoiceItemType, Prisma, RoomStatus } from '@prisma/client';
 import { createHash, randomUUID } from 'node:crypto';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { assertBookingAccess, type AuthenticatedRequest } from '../auth/auth.guard.js';
@@ -11,6 +11,9 @@ const err = (code: string, message: string) => ({ error: { code, message, detail
 const unavailable = () => new ConflictException(err('ROOM_UNAVAILABLE', 'Phòng không còn trống trong khoảng ngày đã chọn'));
 const reused = () => new ConflictException(err('IDEMPOTENCY_KEY_REUSED', 'Khóa đã dùng cho yêu cầu khác'));
 const missing = () => new NotFoundException(err('NOT_FOUND', 'Không tìm thấy booking'));
+const invalidCheckIn = () => new ConflictException(err('INVALID_STATE', 'Không thể nhận phòng cho booking ở trạng thái hiện tại'));
+const resortDate = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh', year: 'numeric', month: '2-digit', day: '2-digit' });
+const staffBookingInclude = { guest: { select: { fullName: true } }, room: true } satisfies Prisma.BookingInclude;
 type Dates = { checkIn: string; checkOut: string; guests: number; from: Date; to: Date; nights: number };
 
 function parseDate(value: unknown): Date {
@@ -23,18 +26,116 @@ function dates(input: Record<string, unknown>): Dates {
   const from = parseDate(input.checkIn);
   const to = parseDate(input.checkOut);
   const nights = (to.getTime() - from.getTime()) / 86400000;
-  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+  const today = resortDate.format(new Date());
   if (from.toISOString().slice(0, 10) < today || !Number.isSafeInteger(nights) || nights < 1 || typeof input.guests !== 'number' || !Number.isSafeInteger(input.guests) || input.guests < 1) throw validationError();
   return { from, to, nights, checkIn: input.checkIn as string, checkOut: input.checkOut as string, guests: input.guests };
 }
 function bookingJson(row: Booking) {
-  return { id: row.id, code: row.code, guestId: row.guestId, roomId: row.roomId, checkIn: row.checkInDate.toISOString().slice(0, 10), checkOut: row.checkOutDate.toISOString().slice(0, 10), guests: row.guests, status: row.status, nightlyPriceSnapshotVnd: Number(row.nightlyPriceSnapshotVnd), totalAmountVnd: Number(row.totalAmountVnd) };
+  return { id: row.id, code: row.code, guestId: row.guestId, roomId: row.roomId, checkIn: row.checkInDate.toISOString().slice(0, 10), checkOut: row.checkOutDate.toISOString().slice(0, 10), guests: row.guests, status: row.status, nightlyPriceSnapshotVnd: moneyJson(row.nightlyPriceSnapshotVnd), totalAmountVnd: moneyJson(row.totalAmountVnd) };
+}
+function moneyJson(amount: bigint): number {
+  const value = Number(amount);
+  if (!Number.isSafeInteger(value)) {
+    throw new InternalServerErrorException(err('INTERNAL_ERROR', 'Số tiền vượt giới hạn biểu diễn'));
+  }
+  return value;
+}
+function staffBookingJson(row: Prisma.BookingGetPayload<{ include: typeof staffBookingInclude }>) {
+  return { ...bookingJson(row), guestName: row.guest.fullName, roomNumber: row.room.number };
 }
 const overlap = (from: Date, to: Date): Prisma.BookingWhereInput => ({ status: { in: [BookingStatus.CONFIRMED, BookingStatus.CHECKED_IN] }, checkInDate: { lt: to }, checkOutDate: { gt: from } });
 
 @Injectable()
 export class BookingsService {
   constructor(private readonly prisma: PrismaService) {}
+
+  async staffBookings(rawDate: unknown, rawStatus: unknown) {
+    const day = rawDate === undefined ? undefined : parseDate(rawDate);
+    if (rawStatus !== undefined && !Object.values(BookingStatus).includes(rawStatus as BookingStatus)) {
+      throw validationError();
+    }
+    const rows = await this.prisma.booking.findMany({
+      where: {
+        ...(day && { checkInDate: { lte: day }, checkOutDate: { gt: day } }),
+        ...(rawStatus !== undefined && { status: rawStatus as BookingStatus }),
+      },
+      include: staffBookingInclude,
+      orderBy: [{ checkInDate: 'asc' }, { code: 'asc' }],
+    });
+    return { items: rows.map(staffBookingJson) };
+  }
+
+  async staffRooms() {
+    const items = await this.prisma.room.findMany({
+      include: { roomType: { select: { id: true, name: true, capacity: true } } },
+      orderBy: { number: 'asc' },
+    });
+    return { items };
+  }
+
+  async checkIn(id: string) {
+    if (!uuid.test(id)) throw validationError();
+    return this.prisma.$transaction(async (tx) => {
+      const initial = await tx.booking.findUnique({ where: { id }, select: { roomId: true } });
+      if (!initial) throw missing();
+
+      // Match the room-first locking order used by booking cancellation.
+      await tx.$queryRaw`SELECT id FROM rooms WHERE id = ${initial.roomId}::uuid FOR UPDATE`;
+      await tx.$queryRaw`SELECT id FROM bookings WHERE id = ${id}::uuid FOR UPDATE`;
+      const booking = await tx.booking.findUnique({ where: { id }, include: staffBookingInclude });
+      if (!booking) throw missing();
+      const today = parseDate(resortDate.format(new Date()));
+      if (
+        booking.roomId !== initial.roomId ||
+        booking.status !== BookingStatus.CONFIRMED ||
+        !booking.room.active ||
+        booking.room.status !== RoomStatus.AVAILABLE ||
+        today < booking.checkInDate || today >= booking.checkOutDate
+      ) throw invalidCheckIn();
+
+      const updated = await tx.booking.update({
+        where: { id },
+        data: { status: BookingStatus.CHECKED_IN },
+        include: staffBookingInclude,
+      });
+      const room = await tx.room.update({
+        where: { id: initial.roomId },
+        data: { status: RoomStatus.OCCUPIED },
+        select: { id: true, number: true, status: true },
+      });
+      await tx.invoice.create({
+        data: {
+          bookingId: id,
+          items: { create: { type: InvoiceItemType.ROOM, referenceId: id, amountVnd: booking.totalAmountVnd } },
+        },
+      });
+      return { booking: staffBookingJson(updated), room };
+    }, { isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted });
+  }
+
+  async invoice(id: string, request: AuthenticatedRequest) {
+    if (!uuid.test(id)) throw validationError();
+    const booking = await this.prisma.booking.findUnique({ where: { id }, select: { guestId: true } });
+    if (!booking) throw missing();
+    assertBookingAccess(request.user, booking.guestId);
+
+    const invoice = await this.prisma.invoice.findUnique({
+      where: { bookingId: id },
+      include: { items: { orderBy: [{ type: 'asc' }, { id: 'asc' }] } },
+    });
+    if (!invoice) throw new NotFoundException(err('NOT_FOUND', 'Chưa có hóa đơn cho booking'));
+
+    const totalVnd = moneyJson(invoice.items.reduce((sum, item) => item.active ? sum + item.amountVnd : sum, 0n));
+    return {
+      bookingId: id,
+      items: invoice.items.map(({ id, type, referenceId, amountVnd, active }) => ({
+        id, type, referenceId, amountVnd: moneyJson(amountVnd), active,
+      })),
+      totalVnd,
+      paidVnd: 0,
+      balanceVnd: totalVnd,
+    };
+  }
 
   async available(query: Record<string, unknown>) {
     if (Object.keys(query).sort().join(',') !== 'checkIn,checkOut,guests') throw validationError();

@@ -1,0 +1,78 @@
+{
+  "endpoint": "/api/v1/me/push-devices/{installationId}",
+  "cases": [
+    {
+      "name": "register or replace the device endpoint",
+      "request": {
+        "method": "PUT",
+        "authRole": "GUEST",
+        "params": {
+          "installationId": "d1000000-0000-4000-8000-000000000005"
+        },
+        "body": {
+          "endpoint": "https://push.resort.example/upExample"
+        }
+      },
+      "response": {
+        "status": 204,
+        "body": {}
+      }
+    },
+    {
+      "name": "delete this session's registration",
+      "request": {
+        "method": "DELETE",
+        "authRole": "GUEST",
+        "params": {
+          "installationId": "d1000000-0000-4000-8000-000000000005"
+        }
+      },
+      "response": {
+        "status": 204,
+        "body": {}
+      }
+    },
+    {
+      "name": "reject an endpoint outside the configured origin",
+      "request": {
+        "method": "PUT",
+        "authRole": "GUEST",
+        "params": {
+          "installationId": "d1000000-0000-4000-8000-000000000005"
+        },
+        "body": {
+          "endpoint": "https://external.example/upExample"
+        }
+      },
+      "response": {
+        "status": 400,
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "message": "Dữ liệu không hợp lệ",
+            "details": {}
+          }
+        }
+      }
+    },
+    {
+      "name": "delete requires authorization",
+      "request": {
+        "method": "DELETE",
+        "params": {
+          "installationId": "d1000000-0000-4000-8000-000000000005"
+        }
+      },
+      "response": {
+        "status": 401,
+        "body": {
+          "error": {
+            "code": "UNAUTHENTICATED",
+            "message": "Chưa xác thực",
+            "details": {}
+          }
+        }
+      }
+    }
+  ]
+}
