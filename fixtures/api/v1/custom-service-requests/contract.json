@@ -1,0 +1,714 @@
+{
+  "endpoint": "/api/v1/bookings/{id}/custom-service-requests",
+  "bookingOwnerId": "11111111-1111-4111-8111-111111111111",
+  "cases": [
+    {
+      "name": "create",
+      "operationId": "createCustomServiceRequest",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/bookings/88888888-8888-4888-8888-888888888888/custom-service-requests",
+        "role": "GUEST",
+        "actorId": "11111111-1111-4111-8111-111111111111",
+        "body": {
+          "description": "Spa riêng cho hai khách, ưu tiên phòng yên tĩnh.",
+          "preferredAt": "2027-01-15T15:00:00+07:00",
+          "participants": 2
+        },
+        "headers": {
+          "Idempotency-Key": "03cd3379-a3e5-457f-a12b-555cf667ca30"
+        }
+      },
+      "beforeStatus": null,
+      "response": {
+        "status": 201,
+        "body": {
+          "id": "aefb5312-2efd-4f27-9c01-6dfb91d13266",
+          "bookingId": "88888888-8888-4888-8888-888888888888",
+          "serviceId": null,
+          "description": "Spa riêng cho hai khách, ưu tiên phòng yên tĩnh.",
+          "preferredAt": "2027-01-15T15:00:00+07:00",
+          "participants": 2,
+          "status": "PENDING_REVIEW",
+          "offer": null,
+          "declineReason": null,
+          "serviceBookingId": null
+        }
+      },
+      "writes": {
+        "serviceBookings": 0,
+        "invoiceItems": 0
+      },
+      "context": {
+        "bookingStatus": "CHECKED_IN",
+        "invoiceState": "UNPAID",
+        "now": "2027-01-15T12:00:00+07:00",
+        "offerExpiresAt": "2027-01-15T13:00:00+07:00",
+        "existingServiceBooking": false
+      }
+    },
+    {
+      "name": "replay create",
+      "operationId": "createCustomServiceRequest",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/bookings/88888888-8888-4888-8888-888888888888/custom-service-requests",
+        "role": "GUEST",
+        "actorId": "11111111-1111-4111-8111-111111111111",
+        "body": {
+          "description": "Spa riêng cho hai khách, ưu tiên phòng yên tĩnh.",
+          "preferredAt": "2027-01-15T15:00:00+07:00",
+          "participants": 2
+        },
+        "headers": {
+          "Idempotency-Key": "03cd3379-a3e5-457f-a12b-555cf667ca30"
+        }
+      },
+      "beforeStatus": "OFFERED",
+      "response": {
+        "status": 201,
+        "body": {
+          "id": "aefb5312-2efd-4f27-9c01-6dfb91d13266",
+          "bookingId": "88888888-8888-4888-8888-888888888888",
+          "serviceId": null,
+          "description": "Spa riêng cho hai khách, ưu tiên phòng yên tĩnh.",
+          "preferredAt": "2027-01-15T15:00:00+07:00",
+          "participants": 2,
+          "status": "PENDING_REVIEW",
+          "offer": null,
+          "declineReason": null,
+          "serviceBookingId": null
+        }
+      },
+      "writes": {
+        "serviceBookings": 0,
+        "invoiceItems": 0
+      },
+      "originalCase": "create"
+    },
+    {
+      "name": "reused create key changed content",
+      "operationId": "createCustomServiceRequest",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/bookings/88888888-8888-4888-8888-888888888888/custom-service-requests",
+        "role": "GUEST",
+        "actorId": "11111111-1111-4111-8111-111111111111",
+        "body": {
+          "description": "Spa riêng cho hai khách, ưu tiên phòng yên tĩnh.",
+          "preferredAt": "2027-01-15T15:00:00+07:00",
+          "participants": 3
+        },
+        "headers": {
+          "Idempotency-Key": "03cd3379-a3e5-457f-a12b-555cf667ca30"
+        }
+      },
+      "beforeStatus": "PENDING_REVIEW",
+      "response": {
+        "status": 409,
+        "body": {
+          "error": {
+            "code": "IDEMPOTENCY_KEY_REUSED",
+            "message": "Khóa đã dùng cho nội dung khác.",
+            "details": {}
+          }
+        }
+      },
+      "writes": {
+        "serviceBookings": 0,
+        "invoiceItems": 0
+      },
+      "originalCase": "create"
+    },
+    {
+      "name": "owner lists",
+      "operationId": "listBookingCustomServiceRequests",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/bookings/88888888-8888-4888-8888-888888888888/custom-service-requests",
+        "role": "GUEST",
+        "actorId": "11111111-1111-4111-8111-111111111111"
+      },
+      "beforeStatus": "OFFERED",
+      "response": {
+        "status": 200,
+        "body": {
+          "items": [
+            {
+              "id": "aefb5312-2efd-4f27-9c01-6dfb91d13266",
+              "bookingId": "88888888-8888-4888-8888-888888888888",
+              "serviceId": null,
+              "description": "Spa riêng cho hai khách, ưu tiên phòng yên tĩnh.",
+              "preferredAt": "2027-01-15T15:00:00+07:00",
+              "participants": 2,
+              "status": "OFFERED",
+              "offer": {
+                "description": "Phòng riêng và hai kỹ thuật viên.",
+                "startsAt": "2027-01-15T15:30:00+07:00",
+                "priceVnd": 1500000,
+                "expiresAt": "2027-01-15T13:00:00+07:00"
+              },
+              "declineReason": null,
+              "serviceBookingId": null
+            }
+          ]
+        }
+      },
+      "writes": {
+        "serviceBookings": 0,
+        "invoiceItems": 0
+      }
+    },
+    {
+      "name": "another guest cannot read",
+      "operationId": "listBookingCustomServiceRequests",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/bookings/88888888-8888-4888-8888-888888888888/custom-service-requests",
+        "role": "GUEST",
+        "actorId": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+      },
+      "beforeStatus": "OFFERED",
+      "response": {
+        "status": 403,
+        "body": {
+          "error": {
+            "code": "FORBIDDEN",
+            "message": "Không có quyền truy cập.",
+            "details": {}
+          }
+        }
+      },
+      "writes": {
+        "serviceBookings": 0,
+        "invoiceItems": 0
+      }
+    },
+    {
+      "name": "staff queue",
+      "operationId": "listStaffCustomServiceRequests",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/staff/custom-service-requests",
+        "role": "STAFF",
+        "actorId": "22222222-2222-4222-8222-222222222222",
+        "query": {
+          "status": "OFFERED"
+        }
+      },
+      "beforeStatus": null,
+      "response": {
+        "status": 200,
+        "body": {
+          "items": [
+            {
+              "id": "aefb5312-2efd-4f27-9c01-6dfb91d13266",
+              "bookingId": "88888888-8888-4888-8888-888888888888",
+              "serviceId": null,
+              "description": "Spa riêng cho hai khách, ưu tiên phòng yên tĩnh.",
+              "preferredAt": "2027-01-15T15:00:00+07:00",
+              "participants": 2,
+              "status": "OFFERED",
+              "offer": {
+                "description": "Phòng riêng và hai kỹ thuật viên.",
+                "startsAt": "2027-01-15T15:30:00+07:00",
+                "priceVnd": 1500000,
+                "expiresAt": "2027-01-15T13:00:00+07:00"
+              },
+              "declineReason": null,
+              "serviceBookingId": null
+            }
+          ]
+        }
+      },
+      "writes": {
+        "serviceBookings": 0,
+        "invoiceItems": 0
+      }
+    },
+    {
+      "name": "guest cannot read staff queue",
+      "operationId": "listStaffCustomServiceRequests",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/staff/custom-service-requests",
+        "role": "GUEST",
+        "actorId": "11111111-1111-4111-8111-111111111111"
+      },
+      "beforeStatus": null,
+      "response": {
+        "status": 403,
+        "body": {
+          "error": {
+            "code": "FORBIDDEN",
+            "message": "Chỉ nhân viên được xem hàng đợi.",
+            "details": {}
+          }
+        }
+      },
+      "writes": {
+        "serviceBookings": 0,
+        "invoiceItems": 0
+      }
+    },
+    {
+      "name": "staff offers",
+      "operationId": "offerCustomServiceRequest",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/staff/custom-service-requests/aefb5312-2efd-4f27-9c01-6dfb91d13266/offer",
+        "role": "STAFF",
+        "actorId": "22222222-2222-4222-8222-222222222222",
+        "body": {
+          "description": "Phòng riêng và hai kỹ thuật viên.",
+          "startsAt": "2027-01-15T15:30:00+07:00",
+          "priceVnd": 1500000,
+          "expiresAt": "2027-01-15T13:00:00+07:00"
+        },
+        "headers": {
+          "Idempotency-Key": "fe57895c-fad0-4bab-92d2-4f4ff88551d0"
+        }
+      },
+      "beforeStatus": "PENDING_REVIEW",
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "aefb5312-2efd-4f27-9c01-6dfb91d13266",
+          "bookingId": "88888888-8888-4888-8888-888888888888",
+          "serviceId": null,
+          "description": "Spa riêng cho hai khách, ưu tiên phòng yên tĩnh.",
+          "preferredAt": "2027-01-15T15:00:00+07:00",
+          "participants": 2,
+          "status": "OFFERED",
+          "offer": {
+            "description": "Phòng riêng và hai kỹ thuật viên.",
+            "startsAt": "2027-01-15T15:30:00+07:00",
+            "priceVnd": 1500000,
+            "expiresAt": "2027-01-15T13:00:00+07:00"
+          },
+          "declineReason": null,
+          "serviceBookingId": null
+        }
+      },
+      "writes": {
+        "serviceBookings": 0,
+        "invoiceItems": 0
+      }
+    },
+    {
+      "name": "replay offer",
+      "operationId": "offerCustomServiceRequest",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/staff/custom-service-requests/aefb5312-2efd-4f27-9c01-6dfb91d13266/offer",
+        "role": "STAFF",
+        "actorId": "22222222-2222-4222-8222-222222222222",
+        "body": {
+          "description": "Phòng riêng và hai kỹ thuật viên.",
+          "startsAt": "2027-01-15T15:30:00+07:00",
+          "priceVnd": 1500000,
+          "expiresAt": "2027-01-15T13:00:00+07:00"
+        },
+        "headers": {
+          "Idempotency-Key": "fe57895c-fad0-4bab-92d2-4f4ff88551d0"
+        }
+      },
+      "beforeStatus": "OFFERED",
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "aefb5312-2efd-4f27-9c01-6dfb91d13266",
+          "bookingId": "88888888-8888-4888-8888-888888888888",
+          "serviceId": null,
+          "description": "Spa riêng cho hai khách, ưu tiên phòng yên tĩnh.",
+          "preferredAt": "2027-01-15T15:00:00+07:00",
+          "participants": 2,
+          "status": "OFFERED",
+          "offer": {
+            "description": "Phòng riêng và hai kỹ thuật viên.",
+            "startsAt": "2027-01-15T15:30:00+07:00",
+            "priceVnd": 1500000,
+            "expiresAt": "2027-01-15T13:00:00+07:00"
+          },
+          "declineReason": null,
+          "serviceBookingId": null
+        }
+      },
+      "writes": {
+        "serviceBookings": 0,
+        "invoiceItems": 0
+      },
+      "originalCase": "staff offers"
+    },
+    {
+      "name": "staff declines before offer",
+      "operationId": "staffDeclineCustomServiceRequest",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/staff/custom-service-requests/aefb5312-2efd-4f27-9c01-6dfb91d13266/decline",
+        "role": "STAFF",
+        "actorId": "22222222-2222-4222-8222-222222222222",
+        "body": {
+          "reason": "Hết phòng riêng."
+        }
+      },
+      "beforeStatus": "PENDING_REVIEW",
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "aefb5312-2efd-4f27-9c01-6dfb91d13266",
+          "bookingId": "88888888-8888-4888-8888-888888888888",
+          "serviceId": null,
+          "description": "Spa riêng cho hai khách, ưu tiên phòng yên tĩnh.",
+          "preferredAt": "2027-01-15T15:00:00+07:00",
+          "participants": 2,
+          "status": "DECLINED",
+          "offer": null,
+          "declineReason": "Hết phòng riêng.",
+          "serviceBookingId": null
+        }
+      },
+      "writes": {
+        "serviceBookings": 0,
+        "invoiceItems": 0
+      }
+    },
+    {
+      "name": "guest declines offer",
+      "operationId": "guestDeclineCustomServiceRequest",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/custom-service-requests/aefb5312-2efd-4f27-9c01-6dfb91d13266/decline",
+        "role": "GUEST",
+        "actorId": "11111111-1111-4111-8111-111111111111",
+        "body": {
+          "reason": "Khách đổi lịch."
+        }
+      },
+      "beforeStatus": "OFFERED",
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "aefb5312-2efd-4f27-9c01-6dfb91d13266",
+          "bookingId": "88888888-8888-4888-8888-888888888888",
+          "serviceId": null,
+          "description": "Spa riêng cho hai khách, ưu tiên phòng yên tĩnh.",
+          "preferredAt": "2027-01-15T15:00:00+07:00",
+          "participants": 2,
+          "status": "DECLINED",
+          "offer": {
+            "description": "Phòng riêng và hai kỹ thuật viên.",
+            "startsAt": "2027-01-15T15:30:00+07:00",
+            "priceVnd": 1500000,
+            "expiresAt": "2027-01-15T13:00:00+07:00"
+          },
+          "declineReason": "Khách đổi lịch.",
+          "serviceBookingId": null
+        }
+      },
+      "writes": {
+        "serviceBookings": 0,
+        "invoiceItems": 0
+      }
+    },
+    {
+      "name": "accept",
+      "operationId": "acceptCustomServiceRequest",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/custom-service-requests/aefb5312-2efd-4f27-9c01-6dfb91d13266/accept",
+        "role": "GUEST",
+        "actorId": "11111111-1111-4111-8111-111111111111",
+        "headers": {
+          "Idempotency-Key": "0e0fd3d8-2c5e-4d2f-9567-1c934c509aea"
+        }
+      },
+      "beforeStatus": "OFFERED",
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "aefb5312-2efd-4f27-9c01-6dfb91d13266",
+          "bookingId": "88888888-8888-4888-8888-888888888888",
+          "serviceId": null,
+          "description": "Spa riêng cho hai khách, ưu tiên phòng yên tĩnh.",
+          "preferredAt": "2027-01-15T15:00:00+07:00",
+          "participants": 2,
+          "status": "ACCEPTED",
+          "offer": {
+            "description": "Phòng riêng và hai kỹ thuật viên.",
+            "startsAt": "2027-01-15T15:30:00+07:00",
+            "priceVnd": 1500000,
+            "expiresAt": "2027-01-15T13:00:00+07:00"
+          },
+          "declineReason": null,
+          "serviceBookingId": "0100172c-6772-43ff-90f1-6630c1b35b64"
+        }
+      },
+      "writes": {
+        "serviceBookings": 1,
+        "invoiceItems": 1
+      },
+      "context": {
+        "bookingStatus": "CHECKED_IN",
+        "invoiceState": "UNPAID",
+        "now": "2027-01-15T12:00:00+07:00",
+        "offerExpiresAt": "2027-01-15T13:00:00+07:00",
+        "existingServiceBooking": false
+      }
+    },
+    {
+      "name": "replay accept",
+      "operationId": "acceptCustomServiceRequest",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/custom-service-requests/aefb5312-2efd-4f27-9c01-6dfb91d13266/accept",
+        "role": "GUEST",
+        "actorId": "11111111-1111-4111-8111-111111111111",
+        "headers": {
+          "Idempotency-Key": "0e0fd3d8-2c5e-4d2f-9567-1c934c509aea"
+        }
+      },
+      "beforeStatus": "ACCEPTED",
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "aefb5312-2efd-4f27-9c01-6dfb91d13266",
+          "bookingId": "88888888-8888-4888-8888-888888888888",
+          "serviceId": null,
+          "description": "Spa riêng cho hai khách, ưu tiên phòng yên tĩnh.",
+          "preferredAt": "2027-01-15T15:00:00+07:00",
+          "participants": 2,
+          "status": "ACCEPTED",
+          "offer": {
+            "description": "Phòng riêng và hai kỹ thuật viên.",
+            "startsAt": "2027-01-15T15:30:00+07:00",
+            "priceVnd": 1500000,
+            "expiresAt": "2027-01-15T13:00:00+07:00"
+          },
+          "declineReason": null,
+          "serviceBookingId": "0100172c-6772-43ff-90f1-6630c1b35b64"
+        }
+      },
+      "writes": {
+        "serviceBookings": 0,
+        "invoiceItems": 0
+      },
+      "originalCase": "accept",
+      "context": {
+        "bookingStatus": "CHECKED_IN",
+        "invoiceState": "UNPAID",
+        "now": "2027-01-15T12:00:00+07:00",
+        "offerExpiresAt": "2027-01-15T13:00:00+07:00",
+        "existingServiceBooking": true
+      }
+    },
+    {
+      "name": "another guest cannot replay accept",
+      "operationId": "acceptCustomServiceRequest",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/custom-service-requests/aefb5312-2efd-4f27-9c01-6dfb91d13266/accept",
+        "role": "GUEST",
+        "actorId": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+        "headers": {
+          "Idempotency-Key": "0e0fd3d8-2c5e-4d2f-9567-1c934c509aea"
+        }
+      },
+      "beforeStatus": "ACCEPTED",
+      "response": {
+        "status": 403,
+        "body": {
+          "error": {
+            "code": "FORBIDDEN",
+            "message": "Không có quyền truy cập.",
+            "details": {}
+          }
+        }
+      },
+      "writes": {
+        "serviceBookings": 0,
+        "invoiceItems": 0
+      }
+    },
+    {
+      "name": "second accept with new key",
+      "operationId": "acceptCustomServiceRequest",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/custom-service-requests/aefb5312-2efd-4f27-9c01-6dfb91d13266/accept",
+        "role": "GUEST",
+        "actorId": "11111111-1111-4111-8111-111111111111",
+        "headers": {
+          "Idempotency-Key": "680dae3c-3c07-4583-abaf-7b4dc4ea4291"
+        }
+      },
+      "beforeStatus": "ACCEPTED",
+      "response": {
+        "status": 409,
+        "body": {
+          "error": {
+            "code": "INVALID_STATE",
+            "message": "Yêu cầu đã được chấp nhận.",
+            "details": {}
+          }
+        }
+      },
+      "writes": {
+        "serviceBookings": 0,
+        "invoiceItems": 0
+      },
+      "context": {
+        "bookingStatus": "CHECKED_IN",
+        "invoiceState": "UNPAID",
+        "now": "2027-01-15T12:00:00+07:00",
+        "offerExpiresAt": "2027-01-15T13:00:00+07:00",
+        "existingServiceBooking": true
+      }
+    },
+    {
+      "name": "expired offer cannot be accepted",
+      "operationId": "acceptCustomServiceRequest",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/custom-service-requests/aefb5312-2efd-4f27-9c01-6dfb91d13266/accept",
+        "role": "GUEST",
+        "actorId": "11111111-1111-4111-8111-111111111111",
+        "headers": {
+          "Idempotency-Key": "680dae3c-3c07-4583-abaf-7b4dc4ea4291"
+        }
+      },
+      "beforeStatus": "OFFERED",
+      "response": {
+        "status": 409,
+        "body": {
+          "error": {
+            "code": "INVALID_STATE",
+            "message": "Phương án đã hết hạn.",
+            "details": {}
+          }
+        }
+      },
+      "writes": {
+        "serviceBookings": 0,
+        "invoiceItems": 0
+      },
+      "context": {
+        "bookingStatus": "CHECKED_IN",
+        "invoiceState": "UNPAID",
+        "now": "2027-01-15T13:00:00+07:00",
+        "offerExpiresAt": "2027-01-15T13:00:00+07:00",
+        "existingServiceBooking": false,
+        "resultingStatus": "EXPIRED"
+      }
+    },
+    {
+      "name": "paid invoice cannot be changed",
+      "operationId": "acceptCustomServiceRequest",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/custom-service-requests/aefb5312-2efd-4f27-9c01-6dfb91d13266/accept",
+        "role": "GUEST",
+        "actorId": "11111111-1111-4111-8111-111111111111",
+        "headers": {
+          "Idempotency-Key": "680dae3c-3c07-4583-abaf-7b4dc4ea4291"
+        }
+      },
+      "beforeStatus": "OFFERED",
+      "response": {
+        "status": 409,
+        "body": {
+          "error": {
+            "code": "INVALID_STATE",
+            "message": "Hóa đơn đã thanh toán.",
+            "details": {}
+          }
+        }
+      },
+      "writes": {
+        "serviceBookings": 0,
+        "invoiceItems": 0
+      },
+      "context": {
+        "bookingStatus": "CHECKED_IN",
+        "invoiceState": "PAID",
+        "now": "2027-01-15T12:00:00+07:00",
+        "offerExpiresAt": "2027-01-15T13:00:00+07:00",
+        "existingServiceBooking": false
+      }
+    },
+    {
+      "name": "checked out stay cannot accept",
+      "operationId": "acceptCustomServiceRequest",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/custom-service-requests/aefb5312-2efd-4f27-9c01-6dfb91d13266/accept",
+        "role": "GUEST",
+        "actorId": "11111111-1111-4111-8111-111111111111",
+        "headers": {
+          "Idempotency-Key": "680dae3c-3c07-4583-abaf-7b4dc4ea4291"
+        }
+      },
+      "beforeStatus": "OFFERED",
+      "response": {
+        "status": 409,
+        "body": {
+          "error": {
+            "code": "INVALID_STATE",
+            "message": "Kỳ ở đã trả phòng.",
+            "details": {}
+          }
+        }
+      },
+      "writes": {
+        "serviceBookings": 0,
+        "invoiceItems": 0
+      },
+      "context": {
+        "bookingStatus": "CHECKED_OUT",
+        "invoiceState": "UNPAID",
+        "now": "2027-01-15T12:00:00+07:00",
+        "offerExpiresAt": "2027-01-15T13:00:00+07:00",
+        "existingServiceBooking": false
+      }
+    },
+    {
+      "name": "expired status visible",
+      "operationId": "listBookingCustomServiceRequests",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/bookings/88888888-8888-4888-8888-888888888888/custom-service-requests",
+        "role": "GUEST",
+        "actorId": "11111111-1111-4111-8111-111111111111"
+      },
+      "beforeStatus": "EXPIRED",
+      "response": {
+        "status": 200,
+        "body": {
+          "items": [
+            {
+              "id": "aefb5312-2efd-4f27-9c01-6dfb91d13266",
+              "bookingId": "88888888-8888-4888-8888-888888888888",
+              "serviceId": null,
+              "description": "Spa riêng cho hai khách, ưu tiên phòng yên tĩnh.",
+              "preferredAt": "2027-01-15T15:00:00+07:00",
+              "participants": 2,
+              "status": "EXPIRED",
+              "offer": {
+                "description": "Phòng riêng và hai kỹ thuật viên.",
+                "startsAt": "2027-01-15T15:30:00+07:00",
+                "priceVnd": 1500000,
+                "expiresAt": "2027-01-15T13:00:00+07:00"
+              },
+              "declineReason": null,
+              "serviceBookingId": null
+            }
+          ]
+        }
+      },
+      "writes": {
+        "serviceBookings": 0,
+        "invoiceItems": 0
+      }
+    }
+  ]
+}
