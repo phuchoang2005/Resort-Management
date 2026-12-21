@@ -1,0 +1,36 @@
+services:
+  ntfy:
+    image: binwiederhier/ntfy:v2.38.4
+    command: serve
+    environment:
+      NTFY_BASE_URL: "${UNIFIED_PUSH_ORIGIN:-https://push.resort.test:8443}"
+      NTFY_AUTH_FILE: /var/lib/ntfy/auth.db
+      NTFY_CACHE_FILE: /var/lib/ntfy/cache.db
+      NTFY_AUTH_DEFAULT_ACCESS: deny-all
+      NTFY_BEHIND_PROXY: "true"
+      NTFY_LOG_LEVEL: error
+    volumes:
+      - ntfy_data:/var/lib/ntfy
+    networks:
+      - push
+
+  proxy:
+    image: caddy:2-alpine
+    depends_on:
+      - ntfy
+    environment:
+      RESORT_PUSH_HOST: "${RESORT_PUSH_HOST:-push.resort.test}"
+    ports:
+      - "${RESORT_PUSH_BIND:-127.0.0.1}:${RESORT_PUSH_PORT:-8443}:443"
+    volumes:
+      - ./Caddyfile.push:/etc/caddy/Caddyfile:ro
+      - push_ca:/data
+    networks:
+      - push
+
+networks:
+  push:
+
+volumes:
+  ntfy_data:
+  push_ca:
