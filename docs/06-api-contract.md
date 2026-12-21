@@ -126,6 +126,14 @@ POST upload lặp cùng khóa, cùng người và hội thoại với cùng byte
 
 Lần đầu mở hội thoại, GET lịch sử không có cursor trả tối đa 50 tin gần nhất theo seq tăng dần. Dùng `beforeSeq` để lấy tối đa 50 tin liền trước, hoặc `afterSeq` để lấy tối đa 50 tin kế tiếp. Hai cursor loại trừ nhau. Client lặp đến trang rỗng khi tải bù và hợp nhất theo ID. Sau check-out vẫn đọc tin và media theo quyền thành viên.
 
+## Check-in, hóa đơn và địa điểm
+
+- `GET /staff/bookings` trả `{ "items": [...] }`. Mỗi phần tử dùng shape `Booking` và thêm `guestName`, `roomNumber`. Bộ lọc `date=YYYY-MM-DD` chọn các kỳ ở có `checkIn ≤ date < checkOut` theo múi giờ `Asia/Ho_Chi_Minh`. Có thể kết hợp với `status=CONFIRMED|CHECKED_IN|CHECKED_OUT|CANCELLED`. [Fixture danh sách booking](../fixtures/api/v1/staff/bookings.json)
+- `GET /staff/rooms` trả `{ "items": [...] }`. Mỗi phòng có thêm `roomType {id,name,capacity}`. [Fixture danh sách phòng](../fixtures/api/v1/staff/rooms.json)
+- `POST /staff/bookings/{id}/check-in` dùng token STAFF và không yêu cầu body. Thành công trả `200` với `{ booking, room: { id, number, status } }`. Sau đó có thể tải lại hai danh sách. Nếu booking không còn `CONFIRMED`, phòng không trống hoặc đã ngừng hoạt động, hoặc ngày nhận phòng nằm ngoài kỳ ở, API trả `409 INVALID_STATE`. [Fixture check-in và lỗi 409](../fixtures/api/v1/staff/check-in.json)
+- `GET /bookings/{id}/invoice` dùng token của khách sở hữu hoặc STAFF. Nếu booking chưa có hóa đơn, API trả `404 NOT_FOUND`. Dòng `ROOM` dùng ID booking làm `referenceId` và giữ tổng tiền lúc đặt. `items` gồm cả dòng đã vô hiệu để hiển thị lịch sử. `totalVnd` chỉ cộng dòng đang hiệu lực. Trong Phase 1, `paidVnd = 0` và `balanceVnd = totalVnd`. [Fixture hóa đơn](../fixtures/api/v1/bookings/invoice.json)
+- `GET /resort/places` trả `{ "items": [...] }` với các địa điểm đang hoạt động. Bộ lọc `category` là mã chữ hoa, có thể chứa chữ số và dấu gạch dưới sau chữ cái đầu. Seed cung cấp `WELLNESS`, `DINING` và một điểm `RECREATION` đã ngừng hoạt động. Mã hợp lệ không khớp trả danh sách rỗng. Tọa độ thiếu được trả là `null`, địa chỉ vẫn có giá trị để hiển thị. [Fixture địa điểm](../fixtures/api/v1/resort/places.json)
+
 ## Ví dụ tạo booking
 
 ```http
