@@ -19,6 +19,7 @@ Trả object trực tiếp hoặc danh sách `{ items: [...] }`. Không bọc nh
 | Công khai | `POST /auth/register` | email, password, fullName | user `GUEST` |
 | Công khai | `POST /auth/login` | email, password | `accessToken`, `user {id,role,fullName}` |
 | Đã đăng nhập | `GET /auth/me` | — | thông tin phiên |
+| Đã đăng nhập | `POST /auth/logout` | Bearer của phiên hiện tại | 204, thu hồi token và đăng ký push của phiên, đóng socket của phiên |
 | Công khai | `GET /room-types` | — | danh mục đang kinh doanh |
 | Công khai | `GET /rooms/available?checkIn=&checkOut=&guests=` | ngày và số khách | phòng cụ thể, giá hiện tại, tổng tạm tính |
 | Khách | `POST /bookings` | `roomId`, `checkIn`, `checkOut`, `guests` | booking chốt giá; header `Idempotency-Key` bắt buộc |
@@ -39,7 +40,7 @@ Trả object trực tiếp hoặc danh sách `{ items: [...] }`. Không bọc nh
 | Thành viên | `POST /conversations/{id}/attachments` | multipart gồm một file, header `Idempotency-Key` | 201 Attachment đã lưu tạm theo người gửi và hội thoại |
 | Thành viên | `GET /conversations/{id}/attachments/{attachmentId}/content` | Bearer, hỗ trợ Range | 200 hoặc 206, chỉ trả tệp đã gắn tin thuộc hội thoại |
 | Đã đăng nhập | `PUT /me/push-devices/{installationId}` | `{endpoint}` | 204, đăng ký/cập nhật endpoint UnifiedPush của bản cài Android cho phiên |
-| Chủ thiết bị | `DELETE /me/push-devices/{installationId}` | — | 204, ngừng thông báo cho đăng ký của tài khoản hiện tại |
+| Chủ thiết bị | `DELETE /me/push-devices/{installationId}` | — | 204, chỉ xóa đăng ký của phiên đang gọi cùng các job của bản cài |
 | Công khai | `GET /services` | `category?` | dịch vụ đang mở; lọc `EXPERIENCE` khi cần |
 | Công khai | `GET /services/{id}/slots?date=` | ngày | khung giờ, capacity/remaining |
 | Khách | `POST /bookings/{id}/services` | `slotId`, `participants` (mặc định 1), `specialInstructions?` | service booking + invoice item; header `Idempotency-Key` bắt buộc |
@@ -116,13 +117,21 @@ GET lịch sử kiểm tư cách thành viên. POST tin mới còn kiểm hai t�
 
 Client mở `WSS /ws/messages` với bearer token trong header handshake. Server gắn socket với tài khoản đã xác thực. Sau commit, server gửi frame JSON `{event:"message.created",data:Message}` tới các socket của đúng hai thành viên. Socket đóng khi phiên hết hạn hoặc bị thu hồi. Reconnect dùng phiên hợp lệ, mở socket trước rồi GET lịch sử sau seq liên tục cuối cùng, hợp nhất theo message ID. POST vẫn là đường ghi duy nhất.
 
+`POST /auth/login` cấp token có ID phiên riêng cho từng lần đăng nhập. `POST /auth/logout` thu hồi phiên đó, trả 204 với body rỗng và đóng đúng các socket của phiên bằng mã 1008. Socket hết hạn cũng đóng bằng mã 1008. Token thiếu, hết hạn hoặc đã bị thu hồi nhận HTTP 401 khi handshake. Token phát hành trước Phase 2 vẫn hoạt động với API HTTP cũ đến khi hết hạn. Hãy đăng nhập lại để dùng đăng xuất phía server, WSS hoặc đăng ký push. [Fixture đăng xuất](../fixtures/api/v1/auth/logout.json)
+
+Hội thoại có thể mở lại sau khi kỳ ở kết thúc. Người đã tham gia vẫn đọc lịch sử và gửi lại đúng yêu cầu đã commit với cùng khóa. Tin mới khi kỳ ở đã đóng trả `409 INVALID_STATE`. Lịch sử mặc định trả 50 tin mới nhất theo chiều tăng của `seq`. `afterSeq=0` đọc từ tin đầu tiên và có thể lặp cho đến khi trang rỗng. [Danh bạ](../fixtures/api/v1/messaging/contacts.json), [hội thoại](../fixtures/api/v1/messaging/conversations.json), [tin nhắn](../fixtures/api/v1/messaging/messages.json)
+
 Worker POST tới endpoint ntfy đã đăng ký của resort, chỉ chấp nhận HTTPS đúng origin, đường dẫn UnifiedPush hợp lệ và không theo redirect. Push gửi riêng tới bản cài của người nhận với data gồm `conversationId, messageId, recipientId`. Client so phiên đang hoạt động trước khi hiển thị. Khi chạm thông báo, Android mở route bằng conversationId rồi tải lại theo quyền hiện tại. Mất push hoặc từ chối quyền hiển thị vẫn khôi phục được tin bằng API.
+
+`installationId` là UUID ổn định cho mỗi bản cài. PUT chỉ nhận endpoint HTTPS đúng `UNIFIED_PUSH_ORIGIN` với một đường dẫn topic ntfy duy nhất bắt đầu bằng `up`. Nếu chưa cấu hình origin thì trả `503 PUSH_UNAVAILABLE`. Khi bản cài chuyển chủ, server xóa job của chủ cũ trong cùng giao dịch trước khi lưu đăng ký mới. DELETE lặp hoặc DELETE bằng phiên cũ trả 204 và không tác động đến đăng ký của phiên mới. [Fixture đăng ký bản cài](../fixtures/api/v1/push/devices.json), [cấu hình ntfy và TLS](../server/deploy/README.md)
 
 ### Media và lịch sử
 
 Mỗi tin nhận tối đa một tệp cho MVP. Ảnh JPEG/PNG tối đa 10 MiB, video MP4 tối đa 30 MiB, âm thanh M4A (audio/mp4) hoặc Ogg tối đa 10 MiB. Server kiểm định dạng qua nội dung và giới hạn byte khi stream. Trả 413 nếu quá lớn, 415 nếu sai định dạng. Kiểm quyền và trạng thái khi upload và khi gửi tin.
 
 POST upload lặp cùng khóa, cùng người và hội thoại với cùng byte trả lại attachmentId ban đầu, đổi byte trả 409. POST tin chỉ nhận tệp đang chờ của chính người gửi trong hội thoại. Trong một transaction, gắn tệp vào đúng một tin, cấp seq và tạo job push. File còn chờ không xuất hiện trong lịch sử. Push và WebSocket chỉ mang ID hoặc metadata. Tệp được tải qua API theo yêu cầu.
+
+Upload dùng part `file`. GET nội dung hỗ trợ một khoảng byte và trả `416 RANGE_NOT_SATISFIABLE` nếu khoảng không hợp lệ. Fixture biểu diễn nội dung nhị phân bằng base64. [Tải lên](../fixtures/api/v1/messaging/attachments.json), [tải nội dung](../fixtures/api/v1/messaging/attachment-content.json)
 
 Lần đầu mở hội thoại, GET lịch sử không có cursor trả tối đa 50 tin gần nhất theo seq tăng dần. Dùng `beforeSeq` để lấy tối đa 50 tin liền trước, hoặc `afterSeq` để lấy tối đa 50 tin kế tiếp. Hai cursor loại trừ nhau. Client lặp đến trang rỗng khi tải bù và hợp nhất theo ID. Sau check-out vẫn đọc tin và media theo quyền thành viên.
 

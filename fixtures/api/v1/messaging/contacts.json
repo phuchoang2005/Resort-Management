@@ -1,0 +1,47 @@
+{
+  "endpoint": "/api/v1/messaging/contacts",
+  "cases": [
+    {
+      "name": "active staff for the owning guest",
+      "request": {
+        "method": "GET",
+        "authRole": "GUEST",
+        "query": {
+          "bookingId": "88888888-8888-4888-8888-888888888888"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "items": [
+            {
+              "id": "22222222-2222-4222-8222-222222222222",
+              "fullName": "Trần Bình",
+              "role": "STAFF"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "closed stay",
+      "request": {
+        "method": "GET",
+        "authRole": "GUEST",
+        "query": {
+          "bookingId": "88888888-8888-4888-8888-888888888888"
+        }
+      },
+      "response": {
+        "status": 409,
+        "body": {
+          "error": {
+            "code": "INVALID_STATE",
+            "message": "Kỳ ở không ở trạng thái đang lưu trú",
+            "details": {}
+          }
+        }
+      }
+    }
+  ]
+}

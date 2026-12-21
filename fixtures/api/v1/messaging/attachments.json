@@ -1,0 +1,62 @@
+{
+  "endpoint": "/api/v1/conversations/{id}/attachments",
+  "cases": [
+    {
+      "name": "stage one attachment",
+      "request": {
+        "method": "POST",
+        "authRole": "GUEST",
+        "params": {
+          "id": "d1000000-0000-4000-8000-000000000001"
+        },
+        "headers": {
+          "Idempotency-Key": "d1000000-0000-4000-8000-000000000004"
+        },
+        "multipart": {
+          "file": {
+            "filename": "sample.png",
+            "encoding": "base64",
+            "data": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/4kQAAAAASUVORK5CYII="
+          }
+        }
+      },
+      "response": {
+        "status": 201,
+        "body": {
+          "id": "d1000000-0000-4000-8000-000000000003",
+          "mimeType": "image/png",
+          "byteSize": 68
+        }
+      }
+    },
+    {
+      "name": "reject an unsupported file",
+      "request": {
+        "method": "POST",
+        "authRole": "GUEST",
+        "params": {
+          "id": "d1000000-0000-4000-8000-000000000001"
+        },
+        "headers": {
+          "Idempotency-Key": "d1000000-0000-4000-8000-000000000004"
+        },
+        "multipart": {
+          "file": {
+            "filename": "sample.txt",
+            "text": "unsupported"
+          }
+        }
+      },
+      "response": {
+        "status": 415,
+        "body": {
+          "error": {
+            "code": "UNSUPPORTED_MEDIA_TYPE",
+            "message": "Định dạng tệp không được hỗ trợ",
+            "details": {}
+          }
+        }
+      }
+    }
+  ]
+}

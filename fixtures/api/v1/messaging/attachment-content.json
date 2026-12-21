@@ -1,0 +1,72 @@
+{
+  "endpoint": "/api/v1/conversations/{id}/attachments/{attachmentId}/content",
+  "cases": [
+    {
+      "name": "download a bound attachment",
+      "request": {
+        "method": "GET",
+        "authRole": "GUEST",
+        "params": {
+          "id": "d1000000-0000-4000-8000-000000000001",
+          "attachmentId": "d1000000-0000-4000-8000-000000000003"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "encoding": "base64",
+          "data": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/4kQAAAAASUVORK5CYII="
+        },
+        "headers": {
+          "Content-Type": "image/png",
+          "Accept-Ranges": "bytes"
+        }
+      }
+    },
+    {
+      "name": "download the first four bytes",
+      "request": {
+        "method": "GET",
+        "authRole": "GUEST",
+        "params": {
+          "id": "d1000000-0000-4000-8000-000000000001",
+          "attachmentId": "d1000000-0000-4000-8000-000000000003"
+        },
+        "headers": {
+          "Range": "bytes=0-3"
+        }
+      },
+      "response": {
+        "status": 206,
+        "body": {
+          "encoding": "base64",
+          "data": "iVBORw=="
+        },
+        "headers": {
+          "Content-Range": "bytes 0-3/68"
+        }
+      }
+    },
+    {
+      "name": "pending attachment is not public",
+      "request": {
+        "method": "GET",
+        "authRole": "GUEST",
+        "params": {
+          "id": "d1000000-0000-4000-8000-000000000001",
+          "attachmentId": "d1000000-0000-4000-8000-000000000003"
+        }
+      },
+      "response": {
+        "status": 404,
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Không tìm thấy dữ liệu yêu cầu",
+            "details": {}
+          }
+        }
+      }
+    }
+  ]
+}
