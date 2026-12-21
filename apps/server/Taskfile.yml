@@ -1,0 +1,84 @@
+version: '3'
+
+tasks:
+  install:
+    desc: Install locked server dependencies and generate Prisma Client
+    cmds:
+      - npm ci
+      - task: db:generate
+  env:
+    desc: Create a local environment file only if missing
+    status: [test -f .env]
+    cmds:
+      - |
+        node -e "const fs = require('node:fs')
+        const secret = require('node:crypto').randomBytes(32).toString('hex')
+        const env = fs.readFileSync('.env.example', 'utf8').replace(/^JWT_SECRET=.*$/m, 'JWT_SECRET=' + secret)
+        fs.writeFileSync('.env', env, {flag:'wx', mode:0o600})"
+  dev:
+    desc: Run NestJS in watch mode
+    cmds: [npm run start:dev]
+  start:
+    desc: Run the compiled server
+    cmds: [npm run start:prod]
+  build:
+    desc: Compile NestJS
+    cmds: [npm run build]
+  lint:
+    desc: Run type-aware lint
+    cmds: [npm run lint]
+  format:
+    desc: Format server source and tests
+    cmds: [npm run format]
+  test:
+    desc: Run unit tests
+    cmds: [npm test]
+  test:e2e:
+    desc: Run end-to-end tests
+    cmds: [npm run test:e2e]
+  test:db:
+    desc: Run integration tests against a seeded test database
+    cmds: [npm run test:booking]
+  test:watch:
+    desc: Watch unit tests
+    cmds: [npm run test:watch]
+  check:
+    desc: Lint, run unit and end-to-end tests, and build
+    cmds:
+      - task: lint
+      - task: test
+      - task: test:e2e
+      - task: build
+  clean:
+    desc: Remove compiled server and test outputs
+    cmds: [rm -rf dist coverage *.tsbuildinfo]
+  db:up:
+    internal: true
+    cmds: [docker compose up -d --wait db]
+  db:down:
+    internal: true
+    cmds: [docker compose down]
+  db:logs:
+    internal: true
+    cmds: [docker compose logs -f db]
+  db:generate:
+    internal: true
+    cmds: [npx prisma generate]
+  db:validate:
+    internal: true
+    cmds: [npx prisma validate]
+  db:migrate:
+    internal: true
+    cmds: [npx prisma migrate deploy]
+  db:migrate:dev:
+    internal: true
+    cmds: ['npx prisma migrate dev {{.CLI_ARGS}}']
+  db:seed:
+    internal: true
+    cmds: [npm run db:seed]
+  db:studio:
+    internal: true
+    cmds: [npx prisma studio]
+  db:status:
+    internal: true
+    cmds: [npx prisma migrate status]

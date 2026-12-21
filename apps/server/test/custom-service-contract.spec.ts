@@ -76,11 +76,11 @@ const spec = parse<{
         beforeOfferExpiry: boolean;
         existingServiceBooking: boolean;
     };
-}>('../../docs/pb-27-custom-service.openapi.json');
+}>('../../../docs/pb-27-custom-service.openapi.json');
 const { cases, bookingOwnerId } = parse<{
     cases: Case[];
     bookingOwnerId: string;
-}>('../../fixtures/api/v1/custom-service-requests/contract.json');
+}>('../../../fixtures/api/v1/custom-service-requests/contract.json');
 
 const operations = Object.entries(spec.paths).flatMap(([path, methods]) =>
     (['get', 'post'] as const).flatMap((method) => {

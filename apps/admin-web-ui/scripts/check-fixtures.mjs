@@ -1,7 +1,7 @@
 import { readdir, readFile } from 'node:fs/promises';
 import { join, relative, resolve } from 'node:path';
 
-const fixtureRoot = resolve(import.meta.dirname, '../../fixtures/api/v1');
+const fixtureRoot = resolve(import.meta.dirname, '../../../fixtures/api/v1');
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 const files = await jsonFiles(fixtureRoot);

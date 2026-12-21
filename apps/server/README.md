@@ -1,10 +1,12 @@
 # Resort API — S2-07 handoff
 
+From the [repository root](../../README.md), run `task server:dev` after setup.
+
 NestJS and PostgreSQL share one API for Android and Waku. It exposes Guest registration, three-role login, `/auth/me`, public room type and service catalogs, and Admin room type/room CRUD.
 
 ## Run from a clean database
 
-Requires Node 24, npm, and Docker Compose. From `server/`:
+Requires Node 24, npm, and Docker Compose. From `apps/server/`:
 
 ```bash
 cp .env.example .env

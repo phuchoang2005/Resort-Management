@@ -1,4 +1,4 @@
-import fixture from "../../../fixtures/api/v1/demo-read-models.json";
+import fixture from "../../../../fixtures/api/v1/demo-read-models.json";
 
 import type {
   Room,

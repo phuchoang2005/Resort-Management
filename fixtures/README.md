@@ -7,4 +7,4 @@ This directory is the versioned source of truth for the Sprint 1 demo contract. 
 - `demo-read-models.json` owns the stable cross-resource IDs and relationships. Endpoint cases reference those IDs.
 - Dates that represent a stay use `YYYY-MM-DD` in `Asia/Ho_Chi_Minh`; timestamps are ISO 8601 with offsets; money is an integer number of VND.
 
-Run `npm run check:fixtures` from `admin-web-ui/` to parse and validate the shared fixture set. `npm run build` performs this check before the Waku production build.
+Run `task web:fixtures` from the repository root to parse and validate the shared fixture set. `npm run build` performs this check before the Waku production build.
