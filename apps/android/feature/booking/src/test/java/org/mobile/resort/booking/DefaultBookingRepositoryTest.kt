@@ -16,6 +16,8 @@ import org.mobile.resort.booking.data.BookingDto
 import org.mobile.resort.booking.data.CreateBookingDto
 import org.mobile.resort.booking.data.DefaultBookingRepository
 import org.mobile.resort.booking.data.InvalidBookingStateException
+import org.mobile.resort.booking.data.InvoiceDto
+import org.mobile.resort.booking.data.InvoiceItemDto
 import org.mobile.resort.booking.data.RoomUnavailableException
 import org.mobile.resort.booking.data.toEntity
 import org.mobile.resort.core.database.booking.BookingDao
@@ -46,6 +48,10 @@ class DefaultBookingRepositoryTest {
         override suspend fun getBooking(id: String) = answer(booking)
 
         override suspend fun cancelBooking(id: String) = answer(booking.copy(status = "CANCELLED"))
+
+        override suspend fun getInvoice(bookingId: String) = answer(
+            InvoiceDto(bookingId, listOf(InvoiceItemDto("i-1", "ROOM", bookingId, 1_800_000, true)), 1_800_000, 0, 1_800_000),
+        )
     }
 
     private class FakeBookingDao : BookingDao {

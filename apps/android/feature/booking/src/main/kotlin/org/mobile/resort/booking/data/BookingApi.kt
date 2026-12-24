@@ -26,6 +26,8 @@ interface BookingApi {
     suspend fun getBooking(id: String): BookingDto
 
     suspend fun cancelBooking(id: String): BookingDto
+
+    suspend fun getInvoice(bookingId: String): InvoiceDto
 }
 
 class KtorBookingApi(
@@ -67,6 +69,11 @@ class KtorBookingApi(
 
     override suspend fun cancelBooking(id: String): BookingDto {
         val response = client.post("${baseUrl()}/bookings/$id/cancel") { authorize() }
+        return json.decodeFromString(response.bodyOrThrow())
+    }
+
+    override suspend fun getInvoice(bookingId: String): InvoiceDto {
+        val response = client.get("${baseUrl()}/bookings/$bookingId/invoice") { authorize() }
         return json.decodeFromString(response.bodyOrThrow())
     }
 
