@@ -18,6 +18,7 @@ import org.mobile.resort.booking.data.DefaultBookingRepository
 import org.mobile.resort.booking.data.InvalidBookingStateException
 import org.mobile.resort.booking.data.InvoiceDto
 import org.mobile.resort.booking.data.InvoiceItemDto
+import org.mobile.resort.booking.data.InvoiceNotReadyException
 import org.mobile.resort.booking.data.RoomUnavailableException
 import org.mobile.resort.booking.data.toEntity
 import org.mobile.resort.core.database.booking.BookingDao
@@ -225,5 +226,27 @@ class DefaultBookingRepositoryTest {
         dao.upsert(listOf(booking.toEntity()))
 
         assertTrue(repository(FakeApi(booking = booking), guestId = null).observeMyBookings().first().isEmpty())
+    }
+
+    @Test
+    fun invoiceComesFromServer() = runTest {
+        val invoice = repository(FakeApi(booking = booking)).getInvoice("b-1").getOrThrow()
+
+        assertEquals("b-1", invoice.bookingId)
+        assertEquals(1_800_000L, invoice.balanceVnd)
+    }
+
+    @Test
+    fun missingInvoiceMeansNotCheckedInYet() = runTest {
+        val api = FakeApi(ApiException("NOT_FOUND", "Chưa có hóa đơn cho booking"), booking)
+
+        assertTrue(repository(api).getInvoice("b-1").exceptionOrNull() is InvoiceNotReadyException)
+    }
+
+    @Test
+    fun invoiceForbiddenIsNotHidden() = runTest {
+        val api = FakeApi(ApiException("FORBIDDEN", "Không có quyền"), booking)
+
+        assertEquals("FORBIDDEN", (repository(api).getInvoice("b-1").exceptionOrNull() as ApiException).code)
     }
 }
