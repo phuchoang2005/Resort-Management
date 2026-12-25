@@ -19,7 +19,7 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import org.mobile.resort.services.data.ServiceBookingDemoModel
-import org.mobile.resort.services.data.ServiceBookingStatus
+import org.mobile.resort.core.model.ServiceBookingStatus
 
 @Composable
 fun ServiceBookingCard(
@@ -32,7 +32,9 @@ fun ServiceBookingCard(
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(booking.serviceName, style = MaterialTheme.typography.titleMedium)
             Text(bookingTime(booking.startsAt))
+            Text("Số người tham gia: ${booking.participants}")
             Text(bookingPrice(booking.priceSnapshotVnd))
+            booking.specialInstructions?.let { Text("Ghi chú: $it") }
             Text("Trạng thái: ${booking.status.displayName()}")
             if (canCancel) Button(onClick = { confirm.value = true }, enabled = !isCancelling) {
                 Text(if (isCancelling) "Đang hủy..." else "Hủy lượt đặt")

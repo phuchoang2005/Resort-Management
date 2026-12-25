@@ -5,8 +5,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 import java.time.LocalDate
 import java.time.ZoneId
+import org.mobile.resort.core.model.ServiceBookingStatus
 import org.mobile.resort.services.data.ServiceBookingDemoModel
-import org.mobile.resort.services.data.ServiceBookingStatus
 import org.mobile.resort.services.data.ServiceDemoData
 import org.mobile.resort.services.data.ServiceSlotDemoData
 

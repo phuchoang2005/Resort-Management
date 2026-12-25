@@ -4,6 +4,7 @@ import java.time.LocalDate
 import java.time.OffsetDateTime
 import java.time.ZoneId
 import java.util.UUID
+import org.mobile.resort.core.model.ServiceBookingStatus
 
 class FakeServiceWorkflowRepository(
     private val context: ServiceGuestDemoContext = ServiceGuestDemoContext(),
@@ -21,18 +22,22 @@ class FakeServiceWorkflowRepository(
         OffsetDateTime.parse(it.startsAt).toInstant()
     }
 
-    override fun createBooking(serviceId: String, slotId: String): ServiceBookingDemoModel {
+    override fun createBooking(
+        serviceId: String, slotId: String, participants: Int,
+        specialInstructions: String?,
+    ): ServiceBookingDemoModel {
         val service = ServiceDemoData.services.firstOrNull { it.id == serviceId }
             ?: error("Không tìm thấy dịch vụ.")
         val slot = slots.firstOrNull { it.id == slotId } ?: error("Không tìm thấy khung giờ.")
-        ServiceBookingRules.validateCreate(service, slot, context)
+        ServiceBookingRules.validateCreate(service, slot, context, participants, specialInstructions)
         val booking = ServiceBookingDemoModel(
             UUID.randomUUID().toString(), "30000000-0000-4000-8000-000000000001",
             service.id, service.name, slot.id, slot.startsAt,
-            ServiceBookingStatus.BOOKED, service.priceVnd,
+            ServiceBookingStatus.BOOKED, service.priceVnd, participants,
+            specialInstructions?.trim()?.takeIf { it.isNotEmpty() },
         )
         bookings.add(booking)
-        updateSlot(slot.copy(remaining = slot.remaining - 1))
+        updateSlot(slot.copy(remaining = slot.remaining - participants))
         return booking
     }
 
@@ -41,12 +46,16 @@ class FakeServiceWorkflowRepository(
         check(index >= 0) { "Không tìm thấy lượt đặt." }
         val booking = bookings[index]
         ServiceBookingRules.validateCancel(booking, context)
-        bookings[index] = booking.copy(status = ServiceBookingStatus.CANCELLED)
-        slots.firstOrNull { it.id == booking.slotId }?.let { slot ->
-            check(slot.remaining < slot.capacity) { "Sức chứa khung giờ không hợp lệ." }
-            updateSlot(slot.copy(remaining = slot.remaining + 1))
+        val slot = booking.slotId?.let { id -> slots.firstOrNull { it.id == id } }
+        slot?.let {
+            check(it.remaining + booking.participants <= it.capacity) {
+                "Sức chứa khung giờ không hợp lệ."
+            }
         }
-        return bookings[index]
+        val cancelled = booking.copy(status = ServiceBookingStatus.CANCELLED)
+        bookings[index] = cancelled
+        slot?.let { updateSlot(it.copy(remaining = it.remaining + booking.participants)) }
+        return cancelled
     }
 
     private fun updateSlot(slot: ServiceSlotDemoModel) {
