@@ -25,6 +25,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import org.mobile.resort.core.model.BookingStatus
+import org.mobile.resort.core.model.CustomServiceStatus
 import org.mobile.resort.core.model.RequestStatus
 import org.mobile.resort.core.model.RequestSource
 import org.mobile.resort.core.model.RoomStatus
@@ -35,6 +36,8 @@ import org.mobile.resort.core.network.ApiException
 import org.mobile.resort.core.session.SessionManager
 import org.mobile.resort.staff.ui.model.StaffBookingItem
 import org.mobile.resort.staff.ui.model.StaffCheckOutItem
+import org.mobile.resort.staff.ui.model.StaffCustomServiceItem
+import org.mobile.resort.staff.ui.model.StaffCustomServiceOffer
 import org.mobile.resort.staff.ui.model.StaffInvoiceItem
 import org.mobile.resort.staff.ui.model.StaffInvoiceLineItem
 import org.mobile.resort.staff.ui.model.StaffRequestItem
@@ -53,21 +56,26 @@ class LiveStaffRepository(
     private val endpoint: () -> String = { ApiClientFactory.baseUrl },
 ) : StaffRepository {
     private val paymentKeys = mutableMapOf<Pair<String, String>, String>()
+    private val offerKeys = mutableMapOf<Pair<String, String>, String>()
     private val _bookings = MutableStateFlow<List<StaffBookingItem>>(emptyList())
     private val _rooms = MutableStateFlow<List<StaffRoomItem>>(emptyList())
     private val _serviceBookings = MutableStateFlow<List<StaffServiceItem>>(emptyList())
     private val _requests = MutableStateFlow<List<StaffRequestItem>>(emptyList())
+    private val _customServiceRequests = MutableStateFlow<List<StaffCustomServiceItem>>(emptyList())
     override val bookings: StateFlow<List<StaffBookingItem>> = _bookings.asStateFlow()
     override val rooms: StateFlow<List<StaffRoomItem>> = _rooms.asStateFlow()
     override val serviceBookings: StateFlow<List<StaffServiceItem>> = _serviceBookings.asStateFlow()
     override val requests: StateFlow<List<StaffRequestItem>> = _requests.asStateFlow()
+    override val customServiceRequests: StateFlow<List<StaffCustomServiceItem>> = _customServiceRequests.asStateFlow()
 
     override fun clear() {
         _bookings.value = emptyList()
         _rooms.value = emptyList()
         _serviceBookings.value = emptyList()
         _requests.value = emptyList()
+        _customServiceRequests.value = emptyList()
         paymentKeys.clear()
+        offerKeys.clear()
     }
 
     private suspend fun request(path: String, method: String = "GET", payload: JsonObject? = null, key: String? = null): JsonObject {
@@ -116,6 +124,22 @@ class LiveStaffRepository(
             if (session.session.value != owner) throw CancellationException("Phiên đăng nhập đã thay đổi.")
             _requests.value = it
         }
+    }
+    override suspend fun loadCustomServiceRequests(status: CustomServiceStatus?): Result<List<StaffCustomServiceItem>> = runCatching {
+        val owner = session.session.value
+        val loaded = if (status != null) {
+            request("staff/custom-service-requests?status=${status.name}").items().map { it.customServiceRequest() }
+        } else {
+            val paths = listOf("staff/custom-service-requests") +
+                listOf("ACCEPTED", "DECLINED", "EXPIRED").map { "staff/custom-service-requests?status=$it" }
+            coroutineScope {
+                paths.map { path -> async { request(path).items() } }.awaitAll()
+                    .flatten().map { it.customServiceRequest() }.distinctBy { it.id }
+            }
+        }
+        if (session.session.value != owner) throw CancellationException("Phiên đăng nhập đã thay đổi.")
+        _customServiceRequests.value = loaded
+        loaded
     }
     override suspend fun loadInvoice(bookingId: String): Result<StaffInvoiceItem> = runCatching {
         val booking = findBooking(bookingId) ?: loadBookings().getOrThrow().firstOrNull { it.id == bookingId }
@@ -174,6 +198,57 @@ class LiveStaffRepository(
 
     override suspend fun declineRequest(requestId: String, reason: String): Result<StaffRequestItem> =
         updateRequest(requestId, "decline", buildJsonObject { put("reason", reason.trim()) })
+
+    override suspend fun submitCustomServiceOffer(
+        requestId: String,
+        description: String,
+        startsAt: String,
+        priceVnd: Long,
+        expiresAt: String,
+    ): Result<StaffCustomServiceItem> = runCatching {
+        val desc = description.trim()
+        val start = startsAt.trim()
+        val expires = expiresAt.trim()
+        val fingerprint = "$desc|$start|$priceVnd|$expires"
+        val intent = requestId to fingerprint
+        val key = offerKeys.getOrPut(intent) { UUID.randomUUID().toString() }
+        val payload = buildJsonObject {
+            put("description", desc)
+            put("startsAt", start)
+            put("priceVnd", priceVnd)
+            put("expiresAt", expires)
+        }
+        try {
+            val updated = request("staff/custom-service-requests/$requestId/offer", "POST", payload, key).customServiceRequest()
+            offerKeys.remove(intent)
+            _customServiceRequests.update { rows ->
+                if (rows.any { it.id == updated.id }) rows.map { if (it.id == updated.id) updated else it } else rows + updated
+            }
+            updated
+        } catch (error: CancellationException) {
+            throw error
+        } catch (error: ApiException) {
+            if (error.code != "HTTP_503" && error.code != "HTTP_500") offerKeys.remove(intent)
+            loadCustomServiceRequests()
+            throw error
+        }
+    }
+
+    override suspend fun declineCustomServiceRequest(requestId: String, reason: String): Result<StaffCustomServiceItem> = runCatching {
+        val payload = buildJsonObject { put("reason", reason.trim()) }
+        try {
+            val updated = request("staff/custom-service-requests/$requestId/decline", "POST", payload).customServiceRequest()
+            _customServiceRequests.update { rows ->
+                if (rows.any { it.id == updated.id }) rows.map { if (it.id == updated.id) updated else it } else rows + updated
+            }
+            updated
+        } catch (error: CancellationException) {
+            throw error
+        } catch (error: Exception) {
+            loadCustomServiceRequests()
+            throw error
+        }
+    }
 
     private suspend fun updateRequest(requestId: String, action: String, payload: JsonObject? = null): Result<StaffRequestItem> =
         try {
@@ -242,6 +317,32 @@ class LiveStaffRepository(
         val roomNumber = optional("roomNumber") ?: booking?.roomNumber
             ?: _rooms.value.firstOrNull { it.id == optional("roomId") }?.number ?: "?"
         return StaffRequestItem(text("id"), title, optional("guestName") ?: booking?.guestName ?: "Khách", roomNumber, displayTime(text("createdAt")), detail, assignedName, RequestStatus.valueOf(text("status")), assignedTo, RequestSource.valueOf(text("source")), optional("resolutionNote"))
+    }
+    private fun JsonObject.customServiceRequest(): StaffCustomServiceItem {
+        val offerObj = get("offer")?.takeUnless { it.toString() == "null" }?.jsonObject
+        val offer = offerObj?.let {
+            StaffCustomServiceOffer(
+                description = it.text("description"),
+                startsAt = it.text("startsAt"),
+                priceVnd = it.long("priceVnd"),
+                expiresAt = it.text("expiresAt"),
+            )
+        }
+        val booking = _bookings.value.firstOrNull { it.id == optional("bookingId") }
+        return StaffCustomServiceItem(
+            id = text("id"),
+            bookingId = text("bookingId"),
+            serviceId = optional("serviceId"),
+            description = text("description"),
+            preferredAt = text("preferredAt"),
+            participants = int("participants"),
+            status = CustomServiceStatus.valueOf(text("status")),
+            offer = offer,
+            declineReason = optional("declineReason"),
+            serviceBookingId = optional("serviceBookingId"),
+            guestName = optional("guestName") ?: booking?.guestName,
+            roomNumber = optional("roomNumber") ?: booking?.roomNumber,
+        )
     }
     private fun JsonObject.invoice(booking: StaffBookingItem): StaffInvoiceItem = StaffInvoiceItem(
         bookingId = booking.id, bookingCode = booking.code, guestName = booking.guestName, roomNumber = booking.roomNumber,

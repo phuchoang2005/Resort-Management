@@ -16,6 +16,9 @@ import org.mobile.resort.booking.data.BookingDto
 import org.mobile.resort.booking.data.CreateBookingDto
 import org.mobile.resort.booking.data.DefaultBookingRepository
 import org.mobile.resort.booking.data.InvalidBookingStateException
+import org.mobile.resort.booking.data.InvoiceDto
+import org.mobile.resort.booking.data.InvoiceItemDto
+import org.mobile.resort.booking.data.InvoiceNotReadyException
 import org.mobile.resort.booking.data.RoomUnavailableException
 import org.mobile.resort.booking.data.toEntity
 import org.mobile.resort.core.database.booking.BookingDao
@@ -46,6 +49,10 @@ class DefaultBookingRepositoryTest {
         override suspend fun getBooking(id: String) = answer(booking)
 
         override suspend fun cancelBooking(id: String) = answer(booking.copy(status = "CANCELLED"))
+
+        override suspend fun getInvoice(bookingId: String) = answer(
+            InvoiceDto(bookingId, listOf(InvoiceItemDto("i-1", "ROOM", bookingId, 1_800_000, true)), 1_800_000, 0, 1_800_000),
+        )
     }
 
     private class FakeBookingDao : BookingDao {
@@ -219,5 +226,27 @@ class DefaultBookingRepositoryTest {
         dao.upsert(listOf(booking.toEntity()))
 
         assertTrue(repository(FakeApi(booking = booking), guestId = null).observeMyBookings().first().isEmpty())
+    }
+
+    @Test
+    fun invoiceComesFromServer() = runTest {
+        val invoice = repository(FakeApi(booking = booking)).getInvoice("b-1").getOrThrow()
+
+        assertEquals("b-1", invoice.bookingId)
+        assertEquals(1_800_000L, invoice.balanceVnd)
+    }
+
+    @Test
+    fun missingInvoiceMeansNotCheckedInYet() = runTest {
+        val api = FakeApi(ApiException("NOT_FOUND", "Chưa có hóa đơn cho booking"), booking)
+
+        assertTrue(repository(api).getInvoice("b-1").exceptionOrNull() is InvoiceNotReadyException)
+    }
+
+    @Test
+    fun invoiceForbiddenIsNotHidden() = runTest {
+        val api = FakeApi(ApiException("FORBIDDEN", "Không có quyền"), booking)
+
+        assertEquals("FORBIDDEN", (repository(api).getInvoice("b-1").exceptionOrNull() as ApiException).code)
     }
 }

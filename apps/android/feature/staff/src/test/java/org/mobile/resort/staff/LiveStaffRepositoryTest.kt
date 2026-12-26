@@ -12,6 +12,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.mobile.resort.core.model.CustomServiceStatus
 import org.mobile.resort.core.model.RequestStatus
 import org.mobile.resort.core.model.Role
 import org.mobile.resort.core.session.Session
@@ -112,5 +113,35 @@ class LiveStaffRepositoryTest {
         assertTrue(repository.claimRequest("request-id", "Trần Bình").isFailure)
         assertEquals(RequestStatus.IN_PROGRESS, repository.requests.value.single().status)
         assertNotNull(repository.requests.value.single().assignedStaff)
+    }
+
+    @Test
+    fun customServiceOfferRetryUsesSameIdempotencyKey() = runTest {
+        val keys = mutableListOf<String>()
+        val engine = MockEngine { request ->
+            when (request.url.encodedPath) {
+                "/api/v1/staff/custom-service-requests" -> respond("""{"items":[]}""", headers = headers)
+                "/api/v1/staff/custom-service-requests/csr-1/offer" -> {
+                    keys += request.headers["Idempotency-Key"].orEmpty()
+                    if (keys.size == 1) {
+                        respond("""{"error":{"code":"HTTP_503","message":"Thử lại"}}""", HttpStatusCode.ServiceUnavailable, headers)
+                    } else {
+                        respond(
+                            """{"id":"csr-1","bookingId":"booking-id","serviceId":null,"description":"BBQ","preferredAt":"2027-01-15T18:00:00+07:00","participants":4,"status":"OFFERED","offer":{"description":"Set BBQ","startsAt":"2027-01-15T18:00:00+07:00","priceVnd":2000000,"expiresAt":"2027-01-15T12:00:00+07:00"},"declineReason":null,"serviceBookingId":null}""",
+                            headers = headers,
+                        )
+                    }
+                }
+                else -> error("Unexpected path ${request.url.encodedPath}")
+            }
+        }
+        val repository = LiveStaffRepository(session(), HttpClient(engine), { "http://test/api/v1" })
+        assertTrue(repository.submitCustomServiceOffer("csr-1", "Set BBQ", "2027-01-15T18:00:00+07:00", 2000000L, "2027-01-15T12:00:00+07:00").isFailure)
+        val offered = repository.submitCustomServiceOffer("csr-1", "Set BBQ", "2027-01-15T18:00:00+07:00", 2000000L, "2027-01-15T12:00:00+07:00").getOrThrow()
+        assertEquals(CustomServiceStatus.OFFERED, offered.status)
+        assertEquals(2000000L, offered.offer?.priceVnd)
+        assertEquals(2, keys.size)
+        assertTrue(keys[0].isNotEmpty())
+        assertEquals(keys[0], keys[1])
     }
 }

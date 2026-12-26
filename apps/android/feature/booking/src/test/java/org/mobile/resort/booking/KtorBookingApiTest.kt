@@ -85,6 +85,17 @@ class KtorBookingApiTest {
     }
 
     @Test
+    fun invoiceIsReadForTheBookingWithToken() = runTest {
+        val body = """{"bookingId":"b-1","items":[],"totalVnd":0,"paidVnd":0,"balanceVnd":0}"""
+
+        val invoice = api { json(body) }.getInvoice("b-1")
+
+        assertEquals("/api/v1/bookings/b-1/invoice", requests.single().url.encodedPath)
+        assertEquals("Bearer token", requests.single().headers["Authorization"])
+        assertEquals("b-1", invoice.bookingId)
+    }
+
+    @Test
     fun unauthorizedResponseNotifiesSession() = runTest {
         var loggedOut = false
         runCatching { api(onUnauthorized = { loggedOut = true }) { json("{}", HttpStatusCode.Unauthorized) }.getMyBookings() }

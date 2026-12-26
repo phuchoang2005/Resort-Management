@@ -12,4 +12,6 @@ enum class RequestType { HOUSEKEEPING, AMENITY, MAINTENANCE, TRANSFER, OTHER }
 
 enum class RequestSource { GUEST, CHECKOUT }
 
+enum class CustomServiceStatus { PENDING_REVIEW, OFFERED, ACCEPTED, DECLINED, EXPIRED }
+
 enum class Role { GUEST, STAFF, ADMIN }

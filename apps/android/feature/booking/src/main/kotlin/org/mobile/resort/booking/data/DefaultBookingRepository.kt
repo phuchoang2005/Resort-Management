@@ -59,8 +59,11 @@ class DefaultBookingRepository(
     override suspend fun cancelBooking(id: String): Result<BookingSummary> =
         call { api.cancelBooking(id) }.saved()
 
-    override suspend fun getInvoice(bookingId: String): Result<Invoice> =
-        Result.failure(InvoiceNotReadyException())
+    override suspend fun getInvoice(bookingId: String): Result<Invoice> {
+        val result = call { api.getInvoice(bookingId).toModel() }
+        val error = result.exceptionOrNull()
+        return if (error is ApiException && error.code == "NOT_FOUND") Result.failure(InvoiceNotReadyException()) else result
+    }
 
     private suspend fun Result<BookingDto>.saved(): Result<BookingSummary> =
         onSuccess { cache.upsert(listOf(it.toEntity())) }.map { it.toModel() }
