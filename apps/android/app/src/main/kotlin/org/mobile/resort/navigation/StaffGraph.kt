@@ -21,6 +21,8 @@ import org.mobile.resort.staff.ui.RoomStatusRoute
 import org.mobile.resort.staff.ui.RoomStatusViewModel
 import org.mobile.resort.staff.ui.StaffBookingsRoute
 import org.mobile.resort.staff.ui.StaffBookingsViewModel
+import org.mobile.resort.staff.ui.StaffCustomServicesRoute
+import org.mobile.resort.staff.ui.StaffCustomServicesViewModel
 import org.mobile.resort.staff.ui.StaffRequestsRoute
 import org.mobile.resort.staff.ui.StaffRequestsViewModel
 import org.mobile.resort.staff.ui.StaffServicesRoute
@@ -40,6 +42,7 @@ fun NavGraphBuilder.staffGraph(
                 repository = container.staffFeatureFactory.repository,
                 onBookings = { navController.navigate(STAFF_BOOKINGS) },
                 onServices = { navController.navigate(STAFF_SERVICES) },
+                onCustomServices = { navController.navigate(STAFF_CUSTOM_SERVICES) },
                 onRequests = { navController.navigate(STAFF_REQUESTS) },
                 onRooms = { navController.navigate(STAFF_ROOMS) },
                 onMessaging = { navController.navigate(MESSAGING_INBOX) },
@@ -68,6 +71,12 @@ fun NavGraphBuilder.staffGraph(
                 initializer { StaffServicesViewModel(container.staffFeatureFactory.repository) }
             })
             StaffServicesRoute(vm)
+        }
+        composable(STAFF_CUSTOM_SERVICES) {
+            val vm: StaffCustomServicesViewModel = viewModel(factory = viewModelFactory {
+                initializer { StaffCustomServicesViewModel(container.staffFeatureFactory.repository) }
+            })
+            StaffCustomServicesRoute(vm)
         }
         composable(STAFF_REQUESTS) {
             val vm: StaffRequestsViewModel = viewModel(factory = viewModelFactory {

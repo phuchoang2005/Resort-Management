@@ -39,6 +39,7 @@ fun StaffHome(
     repository: StaffRepository,
     onBookings: () -> Unit,
     onServices: () -> Unit,
+    onCustomServices: () -> Unit,
     onRequests: () -> Unit,
     onRooms: () -> Unit,
     onMessaging: () -> Unit,
@@ -52,6 +53,7 @@ fun StaffHome(
     }
     val bookings by repository.bookings.collectAsStateWithLifecycle()
     val services by repository.serviceBookings.collectAsStateWithLifecycle()
+    val customServices by repository.customServiceRequests.collectAsStateWithLifecycle()
     val requests by repository.requests.collectAsStateWithLifecycle()
     val rooms by repository.rooms.collectAsStateWithLifecycle()
     var selectedTab by rememberSaveable { mutableIntStateOf(0) }
@@ -59,6 +61,7 @@ fun StaffHome(
         0 -> listOf(StaffDestination("Đặt phòng", "Check-in, hóa đơn và check-out", bookings.size, onBookings))
         1 -> listOf(
             StaffDestination("Dịch vụ", "Xử lý lượt đặt dịch vụ", services.size, onServices),
+            StaffDestination("Dịch vụ riêng", "Báo giá và từ chối yêu cầu tùy chỉnh", customServices.size, onCustomServices),
             StaffDestination("Yêu cầu", "Tiếp nhận và hoàn tất yêu cầu", requests.size, onRequests),
             StaffDestination("Tin nhắn", "Trao đổi với khách và đồng nghiệp", 0, onMessaging),
         )

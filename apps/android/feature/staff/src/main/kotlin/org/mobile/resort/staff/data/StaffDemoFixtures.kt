@@ -5,11 +5,13 @@ import org.mobile.resort.core.model.RequestStatus
 import org.mobile.resort.core.model.RoomStatus
 import org.mobile.resort.core.model.ServiceBookingStatus
 import org.mobile.resort.staff.ui.model.StaffBookingItem
+import org.mobile.resort.staff.ui.model.StaffCustomServiceItem
 import org.mobile.resort.staff.ui.model.StaffInvoiceItem
 import org.mobile.resort.staff.ui.model.StaffInvoiceLineItem
 import org.mobile.resort.staff.ui.model.StaffRequestItem
 import org.mobile.resort.staff.ui.model.StaffRoomItem
 import org.mobile.resort.staff.ui.model.StaffServiceItem
+import org.mobile.resort.staff.ui.model.dummyStaffCustomServicesList
 
 /** Dữ liệu demo đồng bộ giữa các màn nhân viên trước khi nối API thật. */
 internal object StaffDemoFixtures {
@@ -68,6 +70,8 @@ internal object StaffDemoFixtures {
         StaffRequestItem("req-003", "Kiểm tra điều hòa không mát", "Đặng Thu Hà", "201", "08:45 - 20/10/2026", "Điều hòa phòng khách kêu nhẹ", "Nguyễn Văn B (Kỹ thuật)", RequestStatus.IN_PROGRESS),
         StaffRequestItem("req-004", "Thêm 1 bộ gối lông vũ", "Đặng Thu Hà", "201", "07:20 - 19/10/2026", "Đã giao tận phòng cho khách", "Lê Văn C (Buồng phòng)", RequestStatus.DONE)
     )
+
+    fun initialCustomServiceRequests(): List<StaffCustomServiceItem> = dummyStaffCustomServicesList
 
     fun guestPhoneFor(bookingId: String): String = when (bookingId) {
         "b-001" -> "0901234567"
