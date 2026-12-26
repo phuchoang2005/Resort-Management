@@ -8,13 +8,12 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import java.time.LocalDate
+import org.mobile.resort.services.data.ServiceCategory
 
 @Composable
 fun ServiceCatalogScreenContent(
@@ -22,37 +21,37 @@ fun ServiceCatalogScreenContent(
     onService: (String) -> Unit, onDate: (LocalDate) -> Unit,
     onSlot: (String) -> Unit, onRetrySlots: () -> Unit,
     onCreateBooking: (String) -> Unit = {}, onOpenHistory: () -> Unit = {},
+    onCategory: (ServiceCategory?) -> Unit = {}, onParticipants: (Int) -> Unit = {},
+    onInstructions: (String) -> Unit = {},
 ) {
     val service = state.services.firstOrNull { it.id == state.selectedServiceId }
     val slot = state.slots.firstOrNull { it.id == state.selectedSlotId }
-    LazyColumn(Modifier.fillMaxSize().padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        item { Column {
-            Text("DỊCH VỤ RESORT", style = MaterialTheme.typography.titleLarge)
-            Text("Khám phá dịch vụ")
-            TextButton(onClick = onOpenHistory) { Text("Lượt dịch vụ đã đặt") }
-        } }
-        state.bookingMessage?.let { item { Text(it, color = MaterialTheme.colorScheme.primary) } }
-        state.bookingError?.let { item { Text(it, color = MaterialTheme.colorScheme.error) } }
+    val visible = state.services.filter { state.selectedCategory == null || it.category == state.selectedCategory }
+    LazyColumn(Modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        item { ServiceCatalogHeader(onOpenHistory) }
+        item { ServiceCategoryFilter(state.selectedCategory, onCategory) }
+        state.bookingMessage?.let { item { Text(it) } }
+        state.bookingError?.let { item { Text(it) } }
         when {
             state.isLoading -> item { CircularProgressIndicator() }
             state.error != null -> item {
-                Text(state.error ?: "Không thể tải dịch vụ.")
-                Button(onClick = onRetry) { Text("Thử lại") }
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(state.error)
+                    Button(onClick = onRetry) { Text("Thử lại") }
+                }
             }
-            state.services.isEmpty() -> item { Text("Hiện chưa có dịch vụ.") }
-            else -> items(state.services, key = { it.id }) { item ->
-                ServiceDemoCard(item) { onService(item.id) }
-            }
+            visible.isEmpty() -> item { Text("Danh mục này hiện chưa có dịch vụ.") }
+            else -> items(visible, key = { it.id }) { item -> ServiceDemoCard(item) { onService(item.id) } }
         }
-        service?.let { item {
-            ServiceSlotDemoSection(
-                it, state.selectedDate, state.slots, state.selectedSlotId,
-                state.isLoadingSlots, state.slotError, onDate, onSlot, onRetrySlots,
-            )
-        } }
+        service?.let { item { ServiceSlotDemoSection(it, state.selectedDate, state.slots,
+            state.selectedSlotId, state.isLoadingSlots, state.slotError, onDate, onSlot, onRetrySlots) } }
         if (service != null && slot != null) item {
-            ServiceBookingConfirmButton(service, slot, state.isBooking, onCreateBooking)
+            ServiceBookingOptions(service, slot, state.participants, state.specialInstructions,
+                state.bookingGuests, onParticipants, onInstructions)
+            ServiceBookingConfirmButton(
+                service, slot, state.isBooking, onCreateBooking,
+                state.participants, state.specialInstructions,
+            )
         }
     }
 }

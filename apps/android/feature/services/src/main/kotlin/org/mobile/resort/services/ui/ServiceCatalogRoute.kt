@@ -29,6 +29,9 @@ fun ServiceCatalogRoute() {
             state, vm::loadServices, vm::selectService, vm::selectDate,
             vm::selectSlot, vm::retrySlots, vm::createBooking,
             onOpenHistory = { showHistory = true },
+            onCategorySelected = vm::selectCategory,
+            onParticipantsChanged = vm::selectParticipants,
+            onInstructionsChanged = vm::updateSpecialInstructions,
         )
     }
 }

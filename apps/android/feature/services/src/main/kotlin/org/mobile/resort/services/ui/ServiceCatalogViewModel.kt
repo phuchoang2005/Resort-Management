@@ -5,6 +5,7 @@ import java.time.LocalDate
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import org.mobile.resort.services.data.ServiceBookingDemoRepository
+import org.mobile.resort.services.data.ServiceCategory
 import org.mobile.resort.services.data.ServiceCatalogDemoRepository
 import org.mobile.resort.services.data.ServiceSlotDemoRepository
 import org.mobile.resort.services.data.ServiceWorkflowDemoRepositoryProvider
@@ -29,20 +30,54 @@ class ServiceCatalogViewModel(
         }
     }
 
+    fun selectCategory(category: ServiceCategory?) {
+        val current = _state.value
+        val selected = current.services.firstOrNull { it.id == current.selectedServiceId }
+        val keepSelection = selected != null && (category == null || selected.category == category)
+        _state.value = current.copy(
+            selectedCategory = category,
+            selectedServiceId = if (keepSelection) current.selectedServiceId else null,
+            selectedSlotId = if (keepSelection) current.selectedSlotId else null,
+            slots = if (keepSelection) current.slots else emptyList(),
+            isLoadingSlots = if (keepSelection) current.isLoadingSlots else false,
+            slotError = if (keepSelection) current.slotError else null,
+            participants = 1,
+            specialInstructions = if (keepSelection) current.specialInstructions else "",
+        )
+    }
+
+    fun selectParticipants(value: Int) {
+        val current = _state.value
+        val service = current.services.firstOrNull { it.id == current.selectedServiceId } ?: return
+        val slot = current.slots.firstOrNull { it.id == current.selectedSlotId } ?: return
+        val limit = minOf(service.maxParticipants, slot.remaining)
+        if (value in 1..limit) _state.value = current.copy(participants = value)
+    }
+
+    fun updateSpecialInstructions(value: String) {
+        if (value.length <= 500) _state.value = _state.value.copy(specialInstructions = value)
+    }
+
     fun selectService(id: String) {
         if (_state.value.services.none { it.id == id }) return
-        _state.value = _state.value.copy(selectedServiceId = id, selectedSlotId = null)
+        _state.value = _state.value.copy(
+            selectedServiceId = id, selectedSlotId = null, participants = 1, specialInstructions = "",
+        )
         loadSlots(id, _state.value.selectedDate)
     }
 
     fun selectDate(date: LocalDate) {
-        _state.value = _state.value.copy(selectedDate = date, selectedSlotId = null)
+        _state.value = _state.value.copy(
+            selectedDate = date, selectedSlotId = null, participants = 1, specialInstructions = "",
+        )
         _state.value.selectedServiceId?.let { loadSlots(it, date) }
     }
 
     fun selectSlot(id: String) {
         if (_state.value.slots.any { it.id == id && it.remaining > 0 }) {
-            _state.value = _state.value.copy(selectedSlotId = id, bookingError = null)
+            _state.value = _state.value.copy(
+                selectedSlotId = id, participants = 1, bookingError = null,
+            )
         }
     }
 
@@ -51,10 +86,15 @@ class ServiceCatalogViewModel(
         val serviceId = current.selectedServiceId ?: return
         if (current.isBooking || current.selectedSlotId != slotId) return
         _state.value = current.copy(isBooking = true, bookingError = null, bookingMessage = null)
-        runCatching { bookingRepository.createBooking(serviceId, slotId) }
+        runCatching {
+            bookingRepository.createBooking(
+                serviceId, slotId, current.participants,
+                current.specialInstructions.trim().takeIf { it.isNotEmpty() },
+            )
+        }
             .onSuccess {
                 _state.value = _state.value.copy(
-                    isBooking = false, selectedSlotId = null,
+                    isBooking = false, selectedSlotId = null, participants = 1, specialInstructions = "",
                     bookingMessage = "Đặt dịch vụ thành công!",
                 )
                 loadSlots(serviceId, current.selectedDate)

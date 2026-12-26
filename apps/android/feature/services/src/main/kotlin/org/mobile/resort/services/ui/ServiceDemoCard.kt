@@ -23,6 +23,14 @@ fun ServiceDemoCard(service: ServiceDemoModel, onClick: () -> Unit = {}) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(service.name, style = MaterialTheme.typography.titleLarge)
             Text(service.description, style = MaterialTheme.typography.bodyMedium)
+            Text(
+                if (service.category == org.mobile.resort.services.data.ServiceCategory.EXPERIENCE)
+                    "Trải nghiệm · Tối đa ${service.maxParticipants} người"
+                else "Dịch vụ · Tối đa ${service.maxParticipants} người",
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.secondary,
+            )
+            if (service.meetingPlaceId != null) Text("Có điểm hẹn", style = MaterialTheme.typography.labelSmall)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically) {
                 Text(formatVnd(service.priceVnd), style = MaterialTheme.typography.titleMedium,

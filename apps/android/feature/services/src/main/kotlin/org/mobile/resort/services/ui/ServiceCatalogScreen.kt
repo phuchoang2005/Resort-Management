@@ -5,6 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 import java.time.LocalDate
 import org.mobile.resort.services.data.ServiceDemoData
+import org.mobile.resort.services.data.ServiceCategory
 
 @Composable
 fun ServiceCatalogScreen(
@@ -13,10 +14,14 @@ fun ServiceCatalogScreen(
     onDateSelected: (LocalDate) -> Unit = {},
     onSlotSelected: (String) -> Unit = {}, onRetrySlots: () -> Unit = {},
     onCreateBooking: (String) -> Unit = {}, onOpenHistory: () -> Unit = {},
+    onCategorySelected: (ServiceCategory?) -> Unit = {},
+    onParticipantsChanged: (Int) -> Unit = {},
+    onInstructionsChanged: (String) -> Unit = {},
 ) {
     ServiceCatalogScreenContent(
         state, onRetry, onServiceSelected, onDateSelected, onSlotSelected,
-        onRetrySlots, onCreateBooking, onOpenHistory,
+        onRetrySlots, onCreateBooking, onOpenHistory, onCategorySelected,
+        onParticipantsChanged, onInstructionsChanged,
     )
 }
 
