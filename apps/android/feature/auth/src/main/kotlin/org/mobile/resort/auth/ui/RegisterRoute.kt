@@ -1,3 +1,22 @@
 package org.mobile.resort.auth.ui
 
-class RegisterRoute
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+
+@Composable
+fun RegisterRoute(viewModel: RegisterViewModel, onBack: () -> Unit) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    LaunchedEffect(state.isRegistered) {
+        if (state.isRegistered) onBack()
+    }
+    RegisterScreen(
+        state,
+        viewModel::onFullNameChange,
+        viewModel::onEmailChange,
+        viewModel::onPasswordChange,
+        viewModel::register,
+        onBack,
+    )
+}

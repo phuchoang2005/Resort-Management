@@ -21,6 +21,8 @@ import org.mobile.resort.AppContainer
 import org.mobile.resort.core.session.Session
 import org.mobile.resort.auth.ui.LoginRoute
 import org.mobile.resort.auth.ui.LoginViewModel
+import org.mobile.resort.auth.ui.RegisterRoute
+import org.mobile.resort.auth.ui.RegisterViewModel
 
 @Composable
 fun AppNavHost(container: AppContainer) {
@@ -55,7 +57,13 @@ private fun AccountNavHost(container: AppContainer, session: Session?) {
                 val vm: LoginViewModel = viewModel(factory = viewModelFactory {
                     initializer { LoginViewModel(container.authRepository, container.sessionManager) }
                 })
-                LoginRoute(vm)
+                LoginRoute(vm, onRegister = { navController.navigate(REGISTER) { launchSingleTop = true } })
+            }
+            composable(REGISTER) {
+                val vm: RegisterViewModel = viewModel(factory = viewModelFactory {
+                    initializer { RegisterViewModel(container.authRepository) }
+                })
+                RegisterRoute(vm, onBack = { navController.popBackStack(LOGIN, inclusive = false) })
             }
             guestGraph(navController, container)
             staffGraph(navController, container, name, session?.userId, logout)
