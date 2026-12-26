@@ -4,6 +4,9 @@ import java.time.LocalDate
 import kotlinx.serialization.Serializable
 import org.mobile.resort.booking.model.AvailableRoom
 import org.mobile.resort.booking.model.BookingSummary
+import org.mobile.resort.booking.model.Invoice
+import org.mobile.resort.booking.model.InvoiceItem
+import org.mobile.resort.booking.model.InvoiceItemType
 import org.mobile.resort.booking.model.RoomType
 import org.mobile.resort.core.model.BookingStatus
 
@@ -41,6 +44,18 @@ data class BookingDto(
 @Serializable
 data class CreateBookingDto(val roomId: String, val checkIn: String, val checkOut: String, val guests: Int)
 
+@Serializable
+data class InvoiceItemDto(val id: String, val type: String, val referenceId: String, val amountVnd: Long, val active: Boolean)
+
+@Serializable
+data class InvoiceDto(
+    val bookingId: String,
+    val items: List<InvoiceItemDto>,
+    val totalVnd: Long,
+    val paidVnd: Long,
+    val balanceVnd: Long,
+)
+
 fun AvailableRoomDto.toModel() = AvailableRoom(
     id = id,
     number = number,
@@ -62,4 +77,12 @@ fun BookingDto.toModel() = BookingSummary(
     status = BookingStatus.valueOf(status),
     nightlyPriceSnapshotVnd = nightlyPriceSnapshotVnd,
     totalAmountVnd = totalAmountVnd,
+)
+
+fun InvoiceDto.toModel() = Invoice(
+    bookingId = bookingId,
+    items = items.map { InvoiceItem(it.id, InvoiceItemType.valueOf(it.type), it.referenceId, it.amountVnd, it.active) },
+    totalVnd = totalVnd,
+    paidVnd = paidVnd,
+    balanceVnd = balanceVnd,
 )

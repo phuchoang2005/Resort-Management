@@ -6,8 +6,10 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.mobile.resort.booking.data.AvailableRoomDto
 import org.mobile.resort.booking.data.BookingDto
+import org.mobile.resort.booking.data.InvoiceDto
 import org.mobile.resort.booking.data.ItemsDto
 import org.mobile.resort.booking.data.toModel
+import org.mobile.resort.booking.model.InvoiceItemType
 import org.mobile.resort.core.model.BookingStatus
 
 class BookingDtosTest {
@@ -37,5 +39,19 @@ class BookingDtosTest {
         assertEquals(BookingStatus.CANCELLED, booking.status)
         assertEquals(LocalDate.of(2026, 12, 20), booking.checkIn)
         assertEquals(900_000L, booking.nightlyPriceSnapshotVnd)
+    }
+
+    @Test
+    fun invoiceResponseKeepsInactiveItemsAndServerTotals() {
+        val body = """{"bookingId":"b-1","items":[{"id":"i-1","type":"ROOM","referenceId":"b-1","amountVnd":1800000,
+            "active":true},{"id":"i-2","type":"SERVICE","referenceId":"sb-1","amountVnd":300000,"active":false}],
+            "totalVnd":1800000,"paidVnd":0,"balanceVnd":1800000}"""
+
+        val invoice = json.decodeFromString<InvoiceDto>(body).toModel()
+
+        assertEquals(listOf(InvoiceItemType.ROOM, InvoiceItemType.SERVICE), invoice.items.map { it.type })
+        assertEquals(false, invoice.items[1].active)
+        assertEquals(1_800_000L, invoice.totalVnd)
+        assertEquals(1_800_000L, invoice.balanceVnd)
     }
 }
