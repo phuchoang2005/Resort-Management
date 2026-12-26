@@ -26,6 +26,8 @@ fun ServiceBookingDetailPreview() {
             "cancelled-slot", slot.startsAt, ServiceBookingStatus.CANCELLED, service.priceVnd),
     )
     MaterialTheme {
-        ServiceBookingDetailScreen(ServiceBookingDetailUiState(bookings = sample), {}, {}, {})
+        ServiceBookingDetailScreen(
+            ServiceBookingDetailUiState(bookings = sample, isGuestCheckedIn = true), {}, {}, {},
+        )
     }
 }

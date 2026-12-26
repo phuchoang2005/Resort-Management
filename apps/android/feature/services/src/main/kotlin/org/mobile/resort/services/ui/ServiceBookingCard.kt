@@ -24,9 +24,10 @@ import org.mobile.resort.core.model.ServiceBookingStatus
 @Composable
 fun ServiceBookingCard(
     booking: ServiceBookingDemoModel, isCancelling: Boolean, onCancel: (String) -> Unit,
+    allowCancel: Boolean = true,
 ) {
     val confirm = remember { mutableStateOf(false) }
-    val canCancel = booking.status == ServiceBookingStatus.BOOKED &&
+    val canCancel = allowCancel && booking.status == ServiceBookingStatus.BOOKED &&
             OffsetDateTime.parse(booking.startsAt).isAfter(OffsetDateTime.now())
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -35,6 +36,7 @@ fun ServiceBookingCard(
             Text("Số người tham gia: ${booking.participants}")
             Text(bookingPrice(booking.priceSnapshotVnd))
             booking.specialInstructions?.let { Text("Ghi chú: $it") }
+            booking.cancelReason?.let { Text("Lý do hủy: $it") }
             Text("Trạng thái: ${booking.status.displayName()}")
             if (canCancel) Button(onClick = { confirm.value = true }, enabled = !isCancelling) {
                 Text(if (isCancelling) "Đang hủy..." else "Hủy lượt đặt")

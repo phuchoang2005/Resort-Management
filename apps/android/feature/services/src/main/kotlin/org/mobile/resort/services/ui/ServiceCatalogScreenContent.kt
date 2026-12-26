@@ -32,6 +32,16 @@ fun ServiceCatalogScreenContent(
         item { ServiceCategoryFilter(state.selectedCategory, onCategory) }
         state.bookingMessage?.let { item { Text(it) } }
         state.bookingError?.let { item { Text(it) } }
+        state.guestContextError?.let { message -> item {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(message)
+                Button(onClick = onRetry) { Text("Kiểm tra lại") }
+            }
+        } }
+        if (state.isLoadingGuestContext) item { Text("Đang kiểm tra lượt lưu trú...") }
+        else if (!state.isGuestCheckedIn && state.guestContextError == null) {
+            item { Text("Chỉ có thể đặt dịch vụ khi lượt lưu trú đang CHECKED_IN.") }
+        }
         when {
             state.isLoading -> item { CircularProgressIndicator() }
             state.error != null -> item {
@@ -45,7 +55,7 @@ fun ServiceCatalogScreenContent(
         }
         service?.let { item { ServiceSlotDemoSection(it, state.selectedDate, state.slots,
             state.selectedSlotId, state.isLoadingSlots, state.slotError, onDate, onSlot, onRetrySlots) } }
-        if (service != null && slot != null) item {
+        if (service != null && slot != null && state.selectedBookingId != null && state.isGuestCheckedIn) item {
             ServiceBookingOptions(service, slot, state.participants, state.specialInstructions,
                 state.bookingGuests, onParticipants, onInstructions)
             ServiceBookingConfirmButton(

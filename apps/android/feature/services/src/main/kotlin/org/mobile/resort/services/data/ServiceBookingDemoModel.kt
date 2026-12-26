@@ -5,7 +5,7 @@ import org.mobile.resort.core.model.ServiceBookingStatus
 data class ServiceBookingDemoModel(
     val id: String,
     val bookingId: String,
-    val serviceId: String,
+    val serviceId: String?,
     val serviceName: String,
     val slotId: String?,
     val startsAt: String,
