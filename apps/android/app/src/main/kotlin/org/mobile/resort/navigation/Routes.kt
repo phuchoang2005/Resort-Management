@@ -20,6 +20,7 @@ internal const val GUEST_REQUEST_DETAIL = "guest_requests/{bookingId}/{requestId
 internal const val STAFF_HOME = "staff_home"
 internal const val STAFF_BOOKINGS = "staff/bookings"
 internal const val STAFF_SERVICES = "staff/services"
+internal const val STAFF_CUSTOM_SERVICES = "staff/custom-services"
 internal const val STAFF_REQUESTS = "staff/requests"
 internal const val STAFF_ROOMS = "staff/rooms"
 internal const val STAFF_CHECK_IN = "staff/bookings/{bookingId}/check-in"

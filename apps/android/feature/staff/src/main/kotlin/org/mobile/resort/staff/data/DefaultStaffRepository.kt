@@ -5,11 +5,14 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import org.mobile.resort.core.model.BookingStatus
+import org.mobile.resort.core.model.CustomServiceStatus
 import org.mobile.resort.core.model.RequestStatus
 import org.mobile.resort.core.model.RoomStatus
 import org.mobile.resort.core.model.ServiceBookingStatus
 import org.mobile.resort.staff.ui.model.StaffBookingItem
 import org.mobile.resort.staff.ui.model.StaffCheckOutItem
+import org.mobile.resort.staff.ui.model.StaffCustomServiceItem
+import org.mobile.resort.staff.ui.model.StaffCustomServiceOffer
 import org.mobile.resort.staff.ui.model.StaffInvoiceItem
 import org.mobile.resort.staff.ui.model.StaffRequestItem
 import org.mobile.resort.staff.ui.model.StaffRoomItem
@@ -21,17 +24,21 @@ class DefaultStaffRepository : StaffRepository {
     private val _rooms = MutableStateFlow(StaffDemoFixtures.initialRooms())
     private val _serviceBookings = MutableStateFlow(StaffDemoFixtures.initialServices())
     private val _requests = MutableStateFlow(StaffDemoFixtures.initialRequests())
+    private val _customServiceRequests = MutableStateFlow(StaffDemoFixtures.initialCustomServiceRequests())
     private val invoices = StaffDemoFixtures.initialInvoices().toMutableMap()
 
     override val bookings: StateFlow<List<StaffBookingItem>> = _bookings.asStateFlow()
     override val rooms: StateFlow<List<StaffRoomItem>> = _rooms.asStateFlow()
     override val serviceBookings: StateFlow<List<StaffServiceItem>> = _serviceBookings.asStateFlow()
     override val requests: StateFlow<List<StaffRequestItem>> = _requests.asStateFlow()
+    override val customServiceRequests: StateFlow<List<StaffCustomServiceItem>> = _customServiceRequests.asStateFlow()
 
     override suspend fun loadBookings(): Result<List<StaffBookingItem>> = Result.success(_bookings.value)
     override suspend fun loadRooms(): Result<List<StaffRoomItem>> = Result.success(_rooms.value)
     override suspend fun loadServiceBookings(): Result<List<StaffServiceItem>> = Result.success(_serviceBookings.value)
     override suspend fun loadRequests(): Result<List<StaffRequestItem>> = Result.success(_requests.value)
+    override suspend fun loadCustomServiceRequests(status: CustomServiceStatus?): Result<List<StaffCustomServiceItem>> =
+        Result.success(status?.let { target -> _customServiceRequests.value.filter { it.status == target } } ?: _customServiceRequests.value)
 
     override suspend fun loadInvoice(bookingId: String): Result<StaffInvoiceItem> = runCatching {
         invoices[bookingId] ?: throw IllegalArgumentException("Không tìm thấy hóa đơn cho booking $bookingId")
@@ -136,6 +143,44 @@ class DefaultStaffRepository : StaffRepository {
         check(!item.title.startsWith(CLEANING_PREFIX, ignoreCase = true)) { "Không thể từ chối yêu cầu dọn phòng sau check-out" }
         val updated = item.copy(status = RequestStatus.DECLINED)
         _requests.replaceWhere({ it.id == requestId }) { updated }
+        updated
+    }
+
+    override suspend fun submitCustomServiceOffer(
+        requestId: String,
+        description: String,
+        startsAt: String,
+        priceVnd: Long,
+        expiresAt: String,
+    ): Result<StaffCustomServiceItem> = runCatching {
+        val desc = description.trim()
+        require(desc.isNotEmpty() && desc.length <= 500) { "Mô tả phương án phải từ 1 đến 500 ký tự" }
+        require(priceVnd >= 0L) { "Giá trọn gói không được âm" }
+        require(startsAt.isNotBlank()) { "Cần nhập thời gian bắt đầu" }
+        require(expiresAt.isNotBlank()) { "Cần nhập hạn phản hồi" }
+        val item = _customServiceRequests.value.firstOrNull { it.id == requestId }
+            ?: throw IllegalArgumentException("Không tìm thấy yêu cầu dịch vụ riêng $requestId")
+        check(item.status == CustomServiceStatus.PENDING_REVIEW) {
+            "Chỉ gửi được phương án cho yêu cầu đang PENDING_REVIEW"
+        }
+        val updated = item.copy(
+            status = CustomServiceStatus.OFFERED,
+            offer = StaffCustomServiceOffer(desc, startsAt.trim(), priceVnd, expiresAt.trim()),
+        )
+        _customServiceRequests.replaceWhere({ it.id == requestId }) { updated }
+        updated
+    }
+
+    override suspend fun declineCustomServiceRequest(requestId: String, reason: String): Result<StaffCustomServiceItem> = runCatching {
+        val trimmed = reason.trim()
+        require(trimmed.isNotEmpty() && trimmed.length <= 500) { "Lý do từ chối phải từ 1 đến 500 ký tự" }
+        val item = _customServiceRequests.value.firstOrNull { it.id == requestId }
+            ?: throw IllegalArgumentException("Không tìm thấy yêu cầu dịch vụ riêng $requestId")
+        check(item.status == CustomServiceStatus.PENDING_REVIEW || item.status == CustomServiceStatus.OFFERED) {
+            "Chỉ từ chối được yêu cầu đang PENDING_REVIEW hoặc OFFERED"
+        }
+        val updated = item.copy(status = CustomServiceStatus.DECLINED, declineReason = trimmed)
+        _customServiceRequests.replaceWhere({ it.id == requestId }) { updated }
         updated
     }
 
