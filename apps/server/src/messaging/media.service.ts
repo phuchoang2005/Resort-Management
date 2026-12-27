@@ -23,7 +23,7 @@ export function mediaRoot() {
   return resolve(process.env.MEDIA_ROOT ?? 'media');
 }
 
-function formatError() {
+export function formatError() {
   return new HttpException({
     error: { code: 'UNSUPPORTED_MEDIA_TYPE', message: 'Định dạng tệp không được hỗ trợ', details: {} },
   }, 415);

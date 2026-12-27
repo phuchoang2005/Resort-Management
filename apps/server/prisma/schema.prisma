@@ -55,6 +55,7 @@ model RoomType {
   description     String?
   capacity        Int
   nightlyPriceVnd BigInt  @map("nightly_price_vnd")
+  photo           String?
   active          Boolean @default(true)
   rooms           Room[]
 
@@ -153,6 +154,7 @@ model Service {
   name             String
   description      String?
   priceVnd         BigInt          @map("price_vnd")
+  photo            String?
   category         ServiceCategory @default(STANDARD)
   meetingPlaceId   String?         @map("meeting_place_id") @db.Uuid
   meetingPlace     ResortPlace?    @relation(fields: [meetingPlaceId], references: [id], onDelete: Restrict)

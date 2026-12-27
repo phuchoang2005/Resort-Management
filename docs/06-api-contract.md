@@ -74,11 +74,13 @@ Admin CRUD dùng `/admin/room-types`, `/admin/rooms`, `/admin/services`, `/admin
 
 | Resource | Response bắt buộc | POST bắt buộc | Field PATCH có thể sửa | Null/enum và quy tắc |
 |---|---|---|---|---|
-| `room-types` | `id`, `name`, `description`, `capacity`, `nightlyPriceVnd`, `active` | `name`, `description`, `capacity`, `nightlyPriceVnd`, `active` | cùng field POST | `description` có thể `null`; `capacity > 0`, `nightlyPriceVnd > 0` |
+| `room-types` | `id`, `name`, `description`, `capacity`, `nightlyPriceVnd`, `photo`, `active` | `name`, `description`, `capacity`, `nightlyPriceVnd`, `active` | cùng field POST | `description` có thể `null`; `capacity > 0`, `nightlyPriceVnd > 0` |
 | `rooms` | `id`, `number`, `roomTypeId`, `status`, `active` | `number`, `roomTypeId`, `status`, `active` | cùng field POST | `status`: `AVAILABLE`, `OCCUPIED`, `DIRTY`, `MAINTENANCE`; không dùng PATCH để bỏ qua quy trình dọn phòng |
-| `services` | `id`, `name`, `description`, `priceVnd`, `active`, `category`, `meetingPlaceId`, `maxParticipants` | `name`, `description`, `priceVnd`, `active`, `category`, `maxParticipants` | cùng field POST và `meetingPlaceId` | `description`/`meetingPlaceId` có thể `null`; `priceVnd > 0`, `maxParticipants > 0`; `category` là `STANDARD/EXPERIENCE` |
+| `services` | `id`, `name`, `description`, `priceVnd`, `photo`, `active`, `category`, `meetingPlaceId`, `maxParticipants` | `name`, `description`, `priceVnd`, `active`, `category`, `maxParticipants` | cùng field POST và `meetingPlaceId` | `description`/`meetingPlaceId` có thể `null`; `priceVnd > 0`, `maxParticipants > 0`; `category` là `STANDARD/EXPERIENCE` |
 | `service-slots` | `id`, `serviceId`, `startsAt`, `capacity`, `remaining`, `active` | `serviceId`, `startsAt`, `capacity`, `active` | cùng field POST trừ `remaining` | `capacity > 0`, `0 ≤ remaining ≤ capacity`; server tự tính `remaining` |
 | `staff` | `id`, `fullName`, `email`, `active` | `fullName`, `email`, `initialPassword`, `active` | `fullName`, `active` | Không trả `passwordHash` hay `initialPassword`; email không đổi bằng PATCH trong Sprint 1 |
+
+**Ảnh loại phòng và dịch vụ.** `POST /admin/room-types/{id}/photo` và `POST /admin/services/{id}/photo` nhận multipart field `file` (JPEG, PNG hoặc WebP, tối đa 10 MiB) và trả object sau cập nhật; ảnh cũ bị xóa. `photo` là tên file hoặc `null`, không sửa bằng `PATCH`. Ai cũng xem được ảnh tại `GET /photos/{photo}`. `AvailableRoom.roomType` có thêm `photo`.
 
 Input chứa field không thuộc bảng trên bị từ chối bằng `400 VALIDATION_ERROR`. Phòng đang `OCCUPIED` hoặc `DIRTY` chuyển `MAINTENANCE` trả `409 INVALID_STATE`; giảm `capacity` của slot thấp hơn lượt đã xác nhận cũng trả `409 INVALID_STATE`. Các enum chốt thêm: request `type` là `HOUSEKEEPING`, `AMENITY`, `MAINTENANCE`, `TRANSFER`, `OTHER`; request `source` là `GUEST` hoặc `CHECKOUT`. `Service.category` là `STANDARD` hoặc `EXPERIENCE`; giá catalog `priceVnd` tính cho **một lượt đặt**, còn `participants` dùng để tính chỗ. Dịch vụ một lần sinh từ yêu cầu tùy chỉnh lưu nguồn `CUSTOM`, không cần slot catalog.
 

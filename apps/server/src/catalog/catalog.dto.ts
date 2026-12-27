@@ -6,6 +6,7 @@ export class RoomTypeDto {
   @ApiPropertyOptional({ nullable: true }) description!: string | null;
   @ApiProperty({ minimum: 1 }) capacity!: number;
   @ApiProperty({ type: 'integer', minimum: 1 }) nightlyPriceVnd!: number;
+  @ApiPropertyOptional({ nullable: true, description: 'Tên file, xem tại GET /photos/{photo}' }) photo!: string | null;
   @ApiProperty() active!: boolean;
 }
 
@@ -22,6 +23,7 @@ export class ServiceDto {
   @ApiProperty() name!: string;
   @ApiPropertyOptional({ nullable: true }) description!: string | null;
   @ApiProperty({ type: 'integer', minimum: 1 }) priceVnd!: number;
+  @ApiPropertyOptional({ nullable: true, description: 'Tên file, xem tại GET /photos/{photo}' }) photo!: string | null;
   @ApiProperty() active!: boolean;
   @ApiProperty({ enum: ['STANDARD', 'EXPERIENCE'] }) category!: string;
   @ApiPropertyOptional({ format: 'uuid', nullable: true }) meetingPlaceId!: string | null;

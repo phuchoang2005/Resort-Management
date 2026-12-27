@@ -242,7 +242,7 @@ export class BookingsService {
     if (Object.keys(query).sort().join(',') !== 'checkIn,checkOut,guests') throw validationError();
     const parsed = dates({ ...query, guests: Number(query.guests) });
     const rows = await this.prisma.room.findMany({ where: { active: true, status: { not: RoomStatus.MAINTENANCE }, roomType: { active: true, capacity: { gte: parsed.guests } }, bookings: { none: overlap(parsed.from, parsed.to) } }, include: { roomType: true }, orderBy: { number: 'asc' } });
-    return { items: rows.map((room) => ({ id: room.id, number: room.number, roomType: { id: room.roomType.id, name: room.roomType.name, capacity: room.roomType.capacity }, nightlyPriceVnd: Number(room.roomType.nightlyPriceVnd), totalVnd: Number(room.roomType.nightlyPriceVnd) * parsed.nights, checkIn: parsed.checkIn, checkOut: parsed.checkOut })) };
+    return { items: rows.map((room) => ({ id: room.id, number: room.number, roomType: { id: room.roomType.id, name: room.roomType.name, capacity: room.roomType.capacity, photo: room.roomType.photo }, nightlyPriceVnd: Number(room.roomType.nightlyPriceVnd), totalVnd: Number(room.roomType.nightlyPriceVnd) * parsed.nights, checkIn: parsed.checkIn, checkOut: parsed.checkOut })) };
   }
 
   async create(userId: string, key: string | undefined, input: unknown) {
