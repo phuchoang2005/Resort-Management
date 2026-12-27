@@ -34,7 +34,6 @@ fun RequestDetailScreen(
         uiState.request == null -> Column(Modifier.padding(16.dp)) {
             Text(uiState.errorMessage ?: "Không thể tải chi tiết từ máy chủ.")
             Button(onClick = onReload) { Text("Tải lại") }
-            OutlinedButton(onClick = onBack) { Text("Quay lại") }
         }
         else -> {
             val request = requireNotNull(uiState.request)
@@ -42,9 +41,7 @@ fun RequestDetailScreen(
                 modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                OutlinedButton(onClick = onBack) { Text("Quay lại") }
                 if (uiState.fromCache) Text("Đang xem dữ liệu đã lưu. Chi tiết xe và trạng thái mới nhất cần kết nối máy chủ.")
-                Text("Chi tiết yêu cầu", style = MaterialTheme.typography.headlineSmall)
                 Card(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text(request.type.displayName(), style = MaterialTheme.typography.titleLarge)
@@ -72,7 +69,7 @@ fun RequestDetailScreen(
                         if (uiState.isCancelling) CircularProgressIndicator() else Text("Hủy yêu cầu")
                     }
                 }
-                Button(onClick = onReload, enabled = !uiState.isCancelling, modifier = Modifier.fillMaxWidth()) { Text("Tải lại") }
+                OutlinedButton(onClick = onReload, enabled = !uiState.isCancelling, modifier = Modifier.fillMaxWidth()) { Text("Tải lại") }
             }
         }
     }

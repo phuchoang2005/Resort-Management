@@ -92,7 +92,7 @@ fun NavGraphBuilder.guestGraph(
                     )
                 }
             })
-            CreateRequestRoute(vm, onBack = { navController.popBackStack() }) { bookingId, requestId ->
+            CreateRequestRoute(vm) { bookingId, requestId ->
                 navController.navigate(guestRequest(bookingId, requestId)) {
                     popUpTo(GUEST_REQUEST_CREATE) { inclusive = true }
                 }
