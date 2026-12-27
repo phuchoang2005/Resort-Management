@@ -26,7 +26,7 @@ import org.mobile.resort.staff.ui.components.CheckOutChecklistCard
 import org.mobile.resort.staff.ui.components.CheckOutGuestCard
 import org.mobile.resort.staff.ui.components.CheckOutRoomAlert
 import org.mobile.resort.staff.ui.components.CheckOutSuccessDialog
-import org.mobile.resort.staff.ui.components.CheckOutTopAppBar
+import org.mobile.resort.staff.ui.components.StaffTopAppBar
 import org.mobile.resort.staff.ui.model.dummyReadyCheckOut
 
 @Composable
@@ -43,7 +43,7 @@ fun CheckOutScreen(
 ) {
     Scaffold(
         topBar = {
-            CheckOutTopAppBar(onBack = onBack)
+            StaffTopAppBar("Trả phòng", onBack, "Kiểm tra công nợ và thu hồi thẻ phòng")
         },
         bottomBar = {
             uiState.checkOutItem?.let { item ->

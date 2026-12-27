@@ -56,6 +56,7 @@ fun NavGraphBuilder.staffGraph(
             StaffBookingsRoute(
                 viewModel = vm,
                 onCheckInClick = { id -> navController.navigate(staffCheckIn(id)) },
+                onBack = { navController.popBackStack() },
                 onBookingClick = { booking ->
                     val route = if (booking.status == BookingStatus.CONFIRMED) {
                         staffCheckIn(booking.id)
@@ -70,25 +71,29 @@ fun NavGraphBuilder.staffGraph(
             val vm: StaffServicesViewModel = viewModel(factory = viewModelFactory {
                 initializer { StaffServicesViewModel(container.staffFeatureFactory.repository) }
             })
-            StaffServicesRoute(vm)
+            StaffServicesRoute(vm, onBack = { navController.popBackStack() })
         }
         composable(STAFF_CUSTOM_SERVICES) {
             val vm: StaffCustomServicesViewModel = viewModel(factory = viewModelFactory {
                 initializer { StaffCustomServicesViewModel(container.staffFeatureFactory.repository) }
             })
-            StaffCustomServicesRoute(vm)
+            StaffCustomServicesRoute(vm, onBack = { navController.popBackStack() })
         }
         composable(STAFF_REQUESTS) {
             val vm: StaffRequestsViewModel = viewModel(factory = viewModelFactory {
                 initializer { StaffRequestsViewModel(container.staffFeatureFactory.repository, name, userId) }
             })
-            StaffRequestsRoute(vm)
+            StaffRequestsRoute(vm, onBack = { navController.popBackStack() })
         }
         composable(STAFF_ROOMS) {
             val vm: RoomStatusViewModel = viewModel(factory = viewModelFactory {
                 initializer { RoomStatusViewModel(container.staffFeatureFactory.repository) }
             })
-            RoomStatusRoute(vm, onOpenCleaningRequests = { navController.navigate(STAFF_REQUESTS) })
+            RoomStatusRoute(
+                viewModel = vm,
+                onOpenCleaningRequests = { navController.navigate(STAFF_REQUESTS) },
+                onBack = { navController.popBackStack() },
+            )
         }
         composable(STAFF_CHECK_IN, arguments = listOf(navArgument("bookingId") { type = NavType.StringType })) { entry ->
             val id = entry.arguments?.getString("bookingId").orEmpty()

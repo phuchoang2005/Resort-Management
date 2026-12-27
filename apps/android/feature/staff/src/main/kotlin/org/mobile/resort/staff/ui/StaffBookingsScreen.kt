@@ -15,7 +15,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -29,6 +28,7 @@ import org.mobile.resort.core.model.BookingStatus
 import org.mobile.resort.staff.ui.components.BookingFilterRow
 import org.mobile.resort.staff.ui.components.BookingItemCard
 import org.mobile.resort.staff.ui.components.BookingsEmptyView
+import org.mobile.resort.staff.ui.components.StaffTopAppBar
 import org.mobile.resort.staff.ui.model.StaffBookingItem
 import org.mobile.resort.staff.ui.model.dummyStaffBookings
 
@@ -39,10 +39,11 @@ fun StaffBookingsScreen(
     onFilterSelected: (BookingStatus?) -> Unit,
     onCheckInClick: (String) -> Unit,
     onBookingClick: (StaffBookingItem) -> Unit,
+    onBack: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Scaffold(
-        topBar = { TopAppBar(title = { Text("Quản lý đặt phòng") }) },
+        topBar = { StaffTopAppBar("Đặt phòng", onBack) },
         modifier = modifier
     ) { innerPadding ->
         Box(
@@ -103,6 +104,7 @@ fun StaffBookingsScreenPreview() {
     var filter by remember { mutableStateOf<BookingStatus?>(null) }
     MaterialTheme {
         StaffBookingsScreen(
+            onBack = {},
             uiState = StaffBookingsUiState(
                 bookings = dummyStaffBookings,
                 selectedFilter = filter

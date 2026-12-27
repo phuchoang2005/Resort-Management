@@ -26,18 +26,18 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import org.mobile.resort.core.model.CustomServiceStatus
-import org.mobile.resort.staff.ui.components.StaffFeedbackBanner
-import org.mobile.resort.staff.ui.model.StaffCustomServiceItem
 import java.text.NumberFormat
 import java.util.Locale
+import org.mobile.resort.core.model.CustomServiceStatus
+import org.mobile.resort.staff.ui.components.StaffFeedbackBanner
+import org.mobile.resort.staff.ui.components.StaffTopAppBar
+import org.mobile.resort.staff.ui.model.StaffCustomServiceItem
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -56,13 +56,12 @@ fun StaffCustomServicesScreen(
     onConfirmDecline: () -> Unit,
     onDismissDialog: () -> Unit,
     onRetry: () -> Unit,
+    onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text("Dịch vụ riêng (${uiState.items.size})") },
-            )
+            StaffTopAppBar("Dịch vụ riêng", onBack, "${uiState.items.size} yêu cầu")
         },
         modifier = modifier,
     ) { innerPadding ->

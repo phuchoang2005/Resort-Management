@@ -19,13 +19,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import org.mobile.resort.core.model.RequestStatus
+import org.mobile.resort.staff.ui.components.StaffFeedbackBanner
 import org.mobile.resort.staff.ui.components.StaffRequestCard
 import org.mobile.resort.staff.ui.components.StaffRequestConfirmDialog
 import org.mobile.resort.staff.ui.components.StaffRequestsEmptyView
 import org.mobile.resort.staff.ui.components.StaffRequestsFilterRow
 import org.mobile.resort.staff.ui.components.StaffRequestsSummaryHeader
-import org.mobile.resort.staff.ui.components.StaffRequestsTopAppBar
-import org.mobile.resort.staff.ui.components.StaffFeedbackBanner
+import org.mobile.resort.staff.ui.components.StaffTopAppBar
 import org.mobile.resort.staff.ui.model.StaffRequestItem
 import org.mobile.resort.staff.ui.model.dummyStaffRequestsList
 
@@ -38,11 +38,12 @@ fun StaffRequestsScreen(
     onReasonChange: (String) -> Unit = {},
     onDismissDialog: () -> Unit,
     onRetry: () -> Unit,
+    onBack: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Scaffold(
         topBar = {
-            StaffRequestsTopAppBar(totalRequests = uiState.requests.size)
+            StaffTopAppBar("Yêu cầu của khách", onBack, "${uiState.requests.size} yêu cầu")
         },
         modifier = modifier
     ) { innerPadding ->
@@ -143,6 +144,7 @@ fun StaffRequestsScreenPreview() {
 
     MaterialTheme {
         StaffRequestsScreen(
+            onBack = {},
             uiState = state,
             onFilterSelected = { filter ->
                 state = state.copy(selectedFilter = filter)
