@@ -17,7 +17,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 
-class DemoAccount(val name: String, val role: String, val email: String, val password: String)
+class DemoAccount(val label: String, val email: String, val password: String)
 
 @Composable
 fun DemoLoginRow(accounts: List<DemoAccount>, enabled: Boolean, onSelect: (DemoAccount) -> Unit) {
@@ -30,10 +30,9 @@ fun DemoLoginRow(accounts: List<DemoAccount>, enabled: Boolean, onSelect: (DemoA
                     shape = CircleShape,
                     contentPadding = PaddingValues(0.dp),
                     modifier = Modifier.size(56.dp)
-                        .semantics { contentDescription = "Đăng nhập nhanh ${account.role} ${account.name}" },
-                ) { Text(account.name.take(1), style = MaterialTheme.typography.titleLarge) }
-                Text(account.name, style = MaterialTheme.typography.labelLarge)
-                Text(account.role, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
+                        .semantics { contentDescription = "Đăng nhập nhanh ${account.label}" },
+                ) { Text(account.label.take(1), style = MaterialTheme.typography.titleLarge) }
+                Text(account.label, style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center)
             }
         }
     }

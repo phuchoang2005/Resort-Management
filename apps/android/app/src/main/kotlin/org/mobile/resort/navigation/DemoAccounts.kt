@@ -7,8 +7,8 @@ private const val PASSWORD = "DemoPass123!"
 
 // Seeded accounts, never offered in release builds
 val demoAccounts = if (!BuildConfig.DEBUG) emptyList() else listOf(
-    DemoAccount("An", "Khách", "an.guest@resort.demo", PASSWORD),
-    DemoAccount("Hương", "Khách", "huong.guest@resort.demo", PASSWORD),
-    DemoAccount("Bình", "Nhân viên", "binh.staff@resort.demo", PASSWORD),
-    DemoAccount("Chi", "Quản trị", "chi.admin@resort.demo", PASSWORD),
+    DemoAccount("Khách 1", "an.guest@resort.demo", PASSWORD),
+    DemoAccount("Khách 2", "huong.guest@resort.demo", PASSWORD),
+    DemoAccount("Nhân viên", "binh.staff@resort.demo", PASSWORD),
+    DemoAccount("Quản trị", "chi.admin@resort.demo", PASSWORD),
 )
