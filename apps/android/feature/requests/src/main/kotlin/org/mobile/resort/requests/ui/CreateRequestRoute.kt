@@ -6,7 +6,6 @@ import androidx.compose.runtime.LaunchedEffect
 @Composable
 fun CreateRequestRoute(
     viewModel: CreateRequestViewModel,
-    onBack: () -> Unit,
     onRequestCreated: (String, String) -> Unit,
 ) {
     val created = viewModel.uiState.created
@@ -24,7 +23,6 @@ fun CreateRequestRoute(
         onTransferChange = viewModel::updateTransfer,
         onRetry = viewModel::load,
         onRetryPlaces = viewModel::loadPlaces,
-        onBack = onBack,
         onSubmit = viewModel::submit,
     )
 }

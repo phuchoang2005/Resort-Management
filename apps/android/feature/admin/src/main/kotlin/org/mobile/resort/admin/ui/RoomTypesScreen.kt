@@ -1,6 +1,5 @@
 package org.mobile.resort.admin.ui
 
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -10,15 +9,18 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import org.mobile.resort.core.network.dto.RoomTypeDto
 import org.mobile.resort.core.network.dto.RoomTypeInputDto
+import org.mobile.resort.core.util.formatVnd
 
 @Composable
 fun RoomTypesScreen(uiState: RoomTypesUiState, onRefresh: () -> Unit, onSave: (String?, RoomTypeInputDto) -> Unit) {
     AdminCatalogScreen(
-        title = "Loại phòng",
         uiState = uiState,
         onRefresh = onRefresh,
         itemKey = { it.id },
-        itemSummary = { "${it.name} · ${it.capacity} khách · ${it.nightlyPriceVnd} VND" },
+        itemRow = {
+            AdminRow(it.name, "${it.capacity} khách · ${formatVnd(it.nightlyPriceVnd)} / đêm",
+                if (it.active) "Đang mở" else "Tạm ngưng", needsAttention = !it.active)
+        },
     ) { item, dismiss -> RoomTypeEditor(item, dismiss, onSave) }
 }
 
@@ -36,7 +38,6 @@ private fun RoomTypeEditor(item: RoomTypeDto?, onDismiss: () -> Unit, onSave: (S
         OutlinedTextField(description, { description = it }, label = { Text("Mô tả") })
         OutlinedTextField(capacity, { capacity = it }, label = { Text("Sức chứa") })
         OutlinedTextField(price, { price = it }, label = { Text("Giá một đêm (VND)") })
-        Checkbox(checked = active, onCheckedChange = { active = it })
-        Text("Đang kinh doanh")
+        ActiveSwitch("Đang kinh doanh", active) { active = it }
     }
 }

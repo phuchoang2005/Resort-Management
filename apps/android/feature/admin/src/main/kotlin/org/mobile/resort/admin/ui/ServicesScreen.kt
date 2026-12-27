@@ -1,6 +1,5 @@
 package org.mobile.resort.admin.ui
 
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -10,15 +9,18 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import org.mobile.resort.core.network.dto.AdminServiceDto
 import org.mobile.resort.core.network.dto.ServiceInputDto
+import org.mobile.resort.core.util.formatVnd
 
 @Composable
 fun ServicesScreen(uiState: ServicesUiState, onRefresh: () -> Unit, onSave: (String?, ServiceInputDto) -> Unit) {
     AdminCatalogScreen(
-        title = "Dịch vụ",
         uiState = uiState,
         onRefresh = onRefresh,
         itemKey = { it.id },
-        itemSummary = { "${it.name} · ${it.priceVnd} VND · ${if (it.active) "Đang mở" else "Tạm ngưng"}" },
+        itemRow = {
+            AdminRow(it.name, "${formatVnd(it.priceVnd)} · tối đa ${it.maxParticipants} người",
+                if (it.active) "Đang mở" else "Tạm ngưng", needsAttention = !it.active)
+        },
     ) { item, dismiss -> ServiceEditor(item, uiState.options, dismiss, onSave) }
 }
 
@@ -41,7 +43,6 @@ private fun ServiceEditor(item: AdminServiceDto?, options: List<AdminOption>, on
         AdminSelect("Điểm gặp", meetingPlaceId, listOf(AdminOption("", "Không chọn")) + options) { meetingPlaceId = it }
         OutlinedTextField(limit, { limit = it }, label = { Text("Số người tối đa") })
         OutlinedTextField(price, { price = it }, label = { Text("Giá (VND)") })
-        Checkbox(checked = active, onCheckedChange = { active = it })
-        Text("Đang mở")
+        ActiveSwitch("Đang mở", active) { active = it }
     }
 }

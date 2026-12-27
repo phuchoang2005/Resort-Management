@@ -2,6 +2,7 @@ package org.mobile.resort.requests.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -9,6 +10,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -38,7 +40,6 @@ fun CreateRequestScreen(
     onTransferChange: (TransferDraft) -> Unit,
     onRetry: () -> Unit,
     onRetryPlaces: () -> Unit,
-    onBack: () -> Unit,
     onSubmit: () -> Unit,
 ) {
     if (uiState.isLoading) {
@@ -49,26 +50,26 @@ fun CreateRequestScreen(
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        TextButton(onClick = onBack, enabled = !uiState.isSaving) { Text("Quay lại") }
-        Text("Tạo yêu cầu hỗ trợ", style = MaterialTheme.typography.headlineSmall)
         if (uiState.bookings.isEmpty()) {
             Text(uiState.errorMessage ?: "Bạn có thể gửi yêu cầu sau khi check-in.")
             Button(onClick = onRetry) { Text("Tải lại") }
             return@Column
         }
-        Text("Kỳ ở")
+        Text("Kỳ ở", style = MaterialTheme.typography.titleMedium)
         uiState.bookings.forEach { booking ->
             FilterChip(
                 selected = booking.id == uiState.selectedBookingId, enabled = uiState.canEdit,
                 onClick = { onSelectBooking(booking.id) }, label = { Text(booking.label) },
             )
         }
-        Text("Loại yêu cầu")
-        RequestType.entries.forEach { type ->
-            FilterChip(
-                selected = uiState.type == type, enabled = uiState.canEdit,
-                onClick = { onSelectType(type) }, label = { Text(type.displayName()) },
-            )
+        Text("Loại yêu cầu", style = MaterialTheme.typography.titleMedium)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            RequestType.entries.forEach { type ->
+                FilterChip(
+                    selected = uiState.type == type, enabled = uiState.canEdit,
+                    onClick = { onSelectType(type) }, label = { Text(type.displayName()) },
+                )
+            }
         }
         OutlinedTextField(
             value = uiState.description, onValueChange = onDescriptionChange, enabled = uiState.canEdit,
@@ -83,6 +84,10 @@ fun CreateRequestScreen(
             enabled = !uiState.isSaving && !uiState.isLoadingPlaces &&
                 (uiState.retryPending || uiState.type != RequestType.TRANSFER || uiState.placesError == null),
             modifier = Modifier.fillMaxWidth(),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = MaterialTheme.colorScheme.tertiary,
+                contentColor = MaterialTheme.colorScheme.onTertiary,
+            ),
         ) {
             if (uiState.isSaving) CircularProgressIndicator()
             else Text(if (uiState.retryPending) "Gửi lại" else "Gửi yêu cầu")

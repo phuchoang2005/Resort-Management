@@ -2,7 +2,6 @@ package org.mobile.resort.explore
 
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
-import java.util.Locale
 import org.mobile.resort.booking.model.BookingSummary
 import org.mobile.resort.core.R
 import org.mobile.resort.core.model.BookingStatus
@@ -10,8 +9,6 @@ import org.mobile.resort.core.model.BookingStatus
 private val dateFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy")
 
 internal fun formatDate(date: LocalDate): String = date.format(dateFormatter)
-
-internal fun formatVnd(amount: Long): String = "%,d ₫".format(Locale.US, amount).replace(',', '.')
 
 internal fun currentStay(bookings: List<BookingSummary>, today: LocalDate): BookingSummary? =
     bookings.filter { it.status == BookingStatus.CHECKED_IN }.minByOrNull { it.checkIn }

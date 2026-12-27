@@ -41,7 +41,6 @@ internal fun NavGraphBuilder.exploreDestinations(navController: NavController, c
             places = state.places,
             placeId = entry.arguments?.getString("placeId").orEmpty(),
             onRetry = vm::loadPlaces,
-            onBack = { navController.popBackStack() },
         )
     }
 }

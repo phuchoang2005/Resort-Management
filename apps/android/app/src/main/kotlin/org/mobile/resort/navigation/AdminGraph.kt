@@ -8,8 +8,7 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.navigation
 import org.mobile.resort.AppContainer
-import org.mobile.resort.admin.ui.AdminHomeRoute
-import org.mobile.resort.admin.ui.AdminHomeViewModel
+import org.mobile.resort.admin.ui.AdminHomeScreen
 import org.mobile.resort.admin.ui.AdminStaffAccountsViewModel
 import org.mobile.resort.admin.ui.RoomTypesRoute
 import org.mobile.resort.admin.ui.RoomTypesViewModel
@@ -24,20 +23,16 @@ import org.mobile.resort.admin.ui.StaffAccountsRoute
 fun NavGraphBuilder.adminGraph(
     navController: NavController,
     container: AppContainer,
-    logout: () -> Unit,
 ) {
     navigation(startDestination = ADMIN_HOME, route = ADMIN) {
         composable(ADMIN_HOME) {
-            val vm: AdminHomeViewModel = viewModel()
-            AdminHomeRoute(
-                viewModel = vm,
+            AdminHomeScreen(
                 onRoomTypes = { navController.navigate(ADMIN_ROOM_TYPES) },
                 onRooms = { navController.navigate(ADMIN_ROOMS) },
                 onServices = { navController.navigate(ADMIN_SERVICES) },
                 onServiceSlots = { navController.navigate(ADMIN_SERVICE_SLOTS) },
                 onStaff = { navController.navigate(ADMIN_STAFF) },
                 onMessages = { navController.navigate(MESSAGING_INBOX) },
-                onLogout = logout,
             )
         }
         composable(ADMIN_ROOM_TYPES) {
