@@ -20,6 +20,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
@@ -108,7 +111,11 @@ private fun PickerField(
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
         )
-        Box(Modifier.matchParentSize().clickable(enabled = enabled, onClickLabel = label, onClick = onClick))
+        Box(
+            Modifier.matchParentSize()
+                .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+                .semantics { contentDescription = "$label $text".trim() },
+        )
     }
 }
 
