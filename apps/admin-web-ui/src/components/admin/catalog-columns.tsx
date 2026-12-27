@@ -3,6 +3,7 @@ import { Button, Tag } from "antd";
 import type { ColumnsType } from "antd/es/table";
 import { resortTime } from "../../lib/admin-api";
 import type { AdminCatalog, AdminResource } from "../../lib/admin-api";
+import { roomStatusLabels } from "../../lib/api-contract";
 import type {
   Room,
   RoomType,
@@ -43,7 +44,7 @@ export function columnsFor(
             catalog.roomTypes.find((type) => type.id === item.roomTypeId)
               ?.name ?? item.roomTypeId,
         },
-        textColumn<Room>("status", "Trạng thái"),
+        { title: "Trạng thái", render: (_, item: Room) => roomStatusLabels[item.status] },
         activeColumn<Room>(),
         action,
       ];

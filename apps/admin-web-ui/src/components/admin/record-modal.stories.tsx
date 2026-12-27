@@ -47,6 +47,7 @@ function createFakeAdminApi(): AdminApi {
 
   return {
     async places() { return []; },
+    async savePhoto() {},
     async list(resource) {
       await wait();
       return structuredClone(records[resource]) as AdminRecordMap[typeof resource][];
