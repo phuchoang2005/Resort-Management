@@ -58,7 +58,12 @@ private fun AccountNavHost(container: AppContainer, session: Session?) {
                     initializer { LoginViewModel(container.authRepository, container.sessionManager) }
                 })
                 val registered = entry.savedStateHandle.get<Boolean>("registered") == true
-                LoginRoute(vm, registered, onRegister = { navController.navigate(REGISTER) { launchSingleTop = true } })
+                LoginRoute(
+                    viewModel = vm,
+                    registered = registered,
+                    onRegister = { navController.navigate(REGISTER) { launchSingleTop = true } },
+                    demoAccounts = demoAccounts,
+                )
             }
             composable(REGISTER) {
                 val vm: RegisterViewModel = viewModel(factory = viewModelFactory {
