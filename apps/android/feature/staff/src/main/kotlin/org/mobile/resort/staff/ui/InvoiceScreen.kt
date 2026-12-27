@@ -22,8 +22,8 @@ import org.mobile.resort.staff.ui.components.InvoiceActionButton
 import org.mobile.resort.staff.ui.components.InvoiceLineItemRow
 import org.mobile.resort.staff.ui.components.InvoicePaymentSelector
 import org.mobile.resort.staff.ui.components.InvoiceSummaryCard
-import org.mobile.resort.staff.ui.components.InvoiceTopAppBar
 import org.mobile.resort.staff.ui.components.RecordPaymentDialog
+import org.mobile.resort.staff.ui.components.StaffTopAppBar
 import org.mobile.resort.staff.ui.model.dummyStaffInvoice
 
 @Composable
@@ -36,7 +36,7 @@ fun InvoiceScreen(
     modifier: Modifier = Modifier
 ) {
     Scaffold(
-        topBar = { InvoiceTopAppBar(onBack = onBack) },
+        topBar = { StaffTopAppBar("Hóa đơn", onBack) },
         modifier = modifier
     ) { innerPadding ->
         if (uiState.isLoading) {

@@ -15,6 +15,7 @@ data class RoomTypeDto(
     val capacity: Int,
     val nightlyPriceVnd: Long,
     val active: Boolean,
+    val photo: String? = null,
 )
 
 @kotlinx.serialization.Serializable
@@ -53,6 +54,7 @@ data class AdminServiceDto(
     val category: String = "STANDARD",
     val meetingPlaceId: String? = null,
     val maxParticipants: Int = 1,
+    val photo: String? = null,
 )
 
 @kotlinx.serialization.Serializable

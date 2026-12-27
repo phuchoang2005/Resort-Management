@@ -1,6 +1,8 @@
 "use client";
 import { Form, Input, InputNumber, Select, Switch } from "antd";
+import { roomStatusLabels, type RoomStatus } from "../../lib/api-contract";
 import type { AdminCatalog, AdminResource } from "../../lib/admin-api";
+const roomStatuses = Object.keys(roomStatusLabels) as RoomStatus[];
 export function Fields({
   editing,
   resource,
@@ -41,9 +43,11 @@ export function Fields({
           <SelectField
             name="status"
             label="Trạng thái"
-            options={["AVAILABLE", "OCCUPIED", "DIRTY", "MAINTENANCE"].map(
-              (value) => ({ value, label: value }),
-            )}
+            options={roomStatuses.map((value) => ({
+              value,
+              label: roomStatusLabels[value],
+              disabled: value === "OCCUPIED" || value === "DIRTY",
+            }))}
           />{" "}
           {active}
         </>
@@ -162,7 +166,7 @@ function SelectField({
 }: {
   name: string;
   label: string;
-  options: Array<{ value: string; label: string }>;
+  options: Array<{ value: string; label: string; disabled?: boolean }>;
 }) {
   return (
     <Form.Item

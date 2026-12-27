@@ -9,12 +9,18 @@ export type ApiErrorResponse = { error: ApiError };
 export type AdminList<T> = { items: T[] };
 
 export type RoomStatus = 'AVAILABLE' | 'OCCUPIED' | 'DIRTY' | 'MAINTENANCE';
+export const roomStatusLabels: Record<RoomStatus, string> = {
+  AVAILABLE: 'Trống',
+  OCCUPIED: 'Có khách',
+  DIRTY: 'Cần dọn',
+  MAINTENANCE: 'Bảo trì',
+};
 export type RequestStatus = 'NEW' | 'IN_PROGRESS' | 'DONE' | 'CANCELLED';
 export type RequestType = 'HOUSEKEEPING' | 'AMENITY' | 'MAINTENANCE' | 'OTHER';
 
-export type RoomType = { id: string; name: string; description: string | null; capacity: number; nightlyPriceVnd: number; active: boolean };
+export type RoomType = { id: string; name: string; description: string | null; capacity: number; nightlyPriceVnd: number; active: boolean; photo?: string | null };
 export type Room = { id: string; number: string; roomTypeId: string; status: RoomStatus; active: boolean };
-export type Service = { id: string; name: string; description: string | null; priceVnd: number; active: boolean; category: "STANDARD" | "EXPERIENCE"; meetingPlaceId: string | null; maxParticipants: number };
+export type Service = { id: string; name: string; description: string | null; priceVnd: number; active: boolean; category: "STANDARD" | "EXPERIENCE"; meetingPlaceId: string | null; maxParticipants: number; photo?: string | null };
 export type ServiceSlot = { id: string; serviceId: string; startsAt: string; capacity: number; remaining: number; active: boolean };
 export type StaffAccount = { id: string; fullName: string; email: string; active: boolean };
 

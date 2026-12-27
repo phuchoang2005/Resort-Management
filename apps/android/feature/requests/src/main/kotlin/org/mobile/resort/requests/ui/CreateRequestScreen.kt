@@ -3,6 +3,7 @@ package org.mobile.resort.requests.ui
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -29,7 +30,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import org.mobile.resort.core.model.RequestType
+import org.mobile.resort.core.ui.DateField
+import org.mobile.resort.core.ui.TimeField
 import org.mobile.resort.requests.data.RequestPlace
+import java.time.LocalDate
+import java.time.LocalTime
 
 @Composable
 fun CreateRequestScreen(
@@ -105,10 +110,12 @@ private fun TransferFields(state: CreateRequestUiState, change: (TransferDraft) 
     }
     PlacePicker("Điểm đón", draft.fromPlaceId, state.places, state.canEdit) { change(draft.copy(fromPlaceId = it)) }
     PlacePicker("Điểm đến", draft.toPlaceId, state.places, state.canEdit) { change(draft.copy(toPlaceId = it)) }
-    OutlinedTextField(draft.date, { change(draft.copy(date = it)) }, enabled = state.canEdit,
-        modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("Ngày đón (YYYY-MM-DD)") })
-    OutlinedTextField(draft.time, { change(draft.copy(time = it)) }, enabled = state.canEdit,
-        modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("Giờ resort (HH:mm)") })
+    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        DateField("Ngày đón", draft.date.ifEmpty { null }?.let(LocalDate::parse),
+            { change(draft.copy(date = it.toString())) }, Modifier.weight(1f), enabled = state.canEdit)
+        TimeField("Giờ đón", draft.time.ifEmpty { null }?.let(LocalTime::parse),
+            { change(draft.copy(time = it.toString())) }, Modifier.weight(1f), enabled = state.canEdit)
+    }
     OutlinedTextField(draft.passengers, { change(draft.copy(passengers = it)) }, enabled = state.canEdit,
         modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("Số khách") },
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))

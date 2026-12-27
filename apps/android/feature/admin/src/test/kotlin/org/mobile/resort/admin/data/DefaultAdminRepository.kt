@@ -42,6 +42,8 @@ class DefaultAdminRepository : AdminRepository {
         result
     }
 
+    override suspend fun saveRoomTypePhoto(id: String, jpeg: ByteArray) = Unit
+
     override suspend fun rooms(): List<AdminRoomDto> = synchronized(lock) { rooms.toList() }
 
     override suspend fun saveRoom(id: String?, input: RoomInputDto): AdminRoomDto = synchronized(lock) {
@@ -65,6 +67,8 @@ class DefaultAdminRepository : AdminRepository {
         services.replaceOrAdd(id, result)
         result
     }
+
+    override suspend fun saveServicePhoto(id: String, jpeg: ByteArray) = Unit
 
     override suspend fun serviceSlots(): List<AdminServiceSlotDto> = synchronized(lock) { slots.toList() }
 

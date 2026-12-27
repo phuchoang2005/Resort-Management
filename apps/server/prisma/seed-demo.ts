@@ -1,5 +1,8 @@
 import { PrismaClient, type BookingStatus, type RequestStatus, type RequestType, ServiceCategory } from '@prisma/client';
 import { randomUUID } from 'node:crypto';
+import { copyFile, mkdir } from 'node:fs/promises';
+import { join } from 'node:path';
+import { mediaRoot } from '../src/messaging/media.service.js';
 
 const prisma = new PrismaClient();
 const id = (n: number) => `de000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
@@ -51,6 +54,16 @@ async function seed() {
     const service = { id: id(n), name, description, priceVnd, category, maxParticipants, meetingPlaceId };
     await prisma.service.upsert({ where: { id: service.id }, update: {}, create: service });
   }
+  const photos = join(mediaRoot(), 'photos');
+  await mkdir(photos, { recursive: true });
+  for (const [serviceId, name] of [
+    ['66666666-6666-4666-8666-666666666666', 'spa'], [id(31), 'seafood'], [id(32), 'sup'], [id(33), 'cooking'], [id(34), 'yoga'],
+  ]) {
+    const photo = `${randomUUID()}.jpg`;
+    const { count } = await prisma.service.updateMany({ where: { id: serviceId, photo: null }, data: { photo } });
+    if (count) await copyFile(join(import.meta.dirname, 'photos', `${name}.jpg`), join(photos, photo));
+  }
+
   for (const [serviceId, time, capacity] of [
     ['66666666-6666-4666-8666-666666666666', '15:00', 4], [id(31), '18:30', 30], [id(32), '05:30', 8], [id(33), '09:30', 10], [id(34), '06:30', 12],
   ] as const) {

@@ -8,6 +8,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 @Composable
 fun StaffRequestsRoute(
     viewModel: StaffRequestsViewModel,
+    onBack: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -19,6 +20,7 @@ fun StaffRequestsRoute(
         onReasonChange = viewModel::updateReason,
         onDismissDialog = viewModel::dismissDialog,
         onRetry = viewModel::refresh,
+        onBack = onBack,
         modifier = modifier
     )
 }

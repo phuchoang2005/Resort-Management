@@ -28,21 +28,28 @@ abstract class AdminCatalogViewModel<T>(
 
     init { load() }
 
-    fun load() {
+    fun load() = reload(null)
+
+    private fun reload(warning: String?) {
         uiState = uiState.copy(isLoading = true)
         viewModelScope.launch {
             runCatching { loader() to options() }
-                .onSuccess { uiState = uiState.copy(isLoading = false, items = it.first, options = it.second, errorMessage = null) }
+                .onSuccess { uiState = uiState.copy(isLoading = false, items = it.first, options = it.second, errorMessage = warning) }
                 .onFailure { uiState = uiState.copy(isLoading = false, errorMessage = ApiErrorMapper.display(it)) }
         }
     }
 
-    protected fun save(action: suspend () -> Unit) {
+    protected fun <R> save(uploadPhoto: (suspend (R) -> Unit)? = null, action: suspend () -> R) {
         if (uiState.saving) return
         uiState = uiState.copy(saving = true, errorMessage = null)
         viewModelScope.launch {
             runCatching { action() }
-                .onSuccess { uiState = uiState.copy(saving = false, saveVersion = uiState.saveVersion + 1, errorMessage = null); load() }
+                .onSuccess { saved ->
+                    // The record exists now, so a failed photo must not keep the form open and create it twice.
+                    val photoError = uploadPhoto?.let { upload -> runCatching { upload(saved) }.exceptionOrNull() }
+                    uiState = uiState.copy(saving = false, saveVersion = uiState.saveVersion + 1)
+                    reload(photoError?.let { "Đã lưu nhưng chưa tải được ảnh: ${ApiErrorMapper.display(it)}" })
+                }
                 .onFailure { uiState = uiState.copy(saving = false, errorMessage = ApiErrorMapper.display(it)) }
         }
     }

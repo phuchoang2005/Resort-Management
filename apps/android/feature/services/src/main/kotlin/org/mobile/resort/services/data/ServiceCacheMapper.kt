@@ -8,6 +8,7 @@ class ServiceCacheMapper {
         priceVnd = dto.priceVnd, active = dto.active,
         category = ServiceCategory.valueOf(dto.category),
         meetingPlaceId = dto.meetingPlaceId, maxParticipants = dto.maxParticipants,
+        photo = dto.photo,
     )
 
     fun slot(dto: ServiceSlotDto) = ServiceSlotDemoModel(

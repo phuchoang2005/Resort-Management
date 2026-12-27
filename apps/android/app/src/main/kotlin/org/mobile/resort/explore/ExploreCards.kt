@@ -35,6 +35,8 @@ import org.mobile.resort.core.ui.ErrorView
 import org.mobile.resort.core.ui.Loading
 import org.mobile.resort.core.ui.LoadingView
 import org.mobile.resort.core.ui.UiState
+import org.mobile.resort.core.ui.CatalogPhoto
+import org.mobile.resort.core.ui.roomPhoto
 import org.mobile.resort.core.util.formatVnd
 
 @Composable
@@ -91,11 +93,10 @@ internal fun RoomTypeRow(roomTypes: UiState<List<RoomTypeDto>>, onRetry: () -> U
 @Composable
 private fun RoomTypeCard(roomType: RoomTypeDto, onClick: () -> Unit) {
     Card(onClick = onClick, modifier = Modifier.width(220.dp)) {
-        Image(
-            painterResource(roomPhoto(roomType.name)),
-            contentDescription = null,
-            modifier = Modifier.fillMaxWidth().height(120.dp),
-            contentScale = ContentScale.Crop,
+        CatalogPhoto(
+            roomType.photo,
+            roomPhoto(roomType.name),
+            Modifier.fillMaxWidth().height(120.dp),
         )
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(roomType.name, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)

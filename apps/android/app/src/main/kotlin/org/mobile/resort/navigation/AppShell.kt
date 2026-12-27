@@ -17,6 +17,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.navigation.NavController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import org.mobile.resort.R
+import org.mobile.resort.core.ui.BackButton
 
 private data class GuestTab(val route: String, val label: String, val icon: Int, val selectedIcon: Int)
 
@@ -29,9 +30,9 @@ private val guestTabs = listOf(
 
 private val screenTitles = mapOf(
     GUEST_PLACE_DETAIL to "Địa điểm",
-    GUEST_STAY_SEARCH to "Đặt phòng",
-    GUEST_STAY_DETAIL to "Lưu trú",
-    GUEST_STAY_INVOICE to "Lưu trú",
+    GUEST_STAY_SEARCH to "Tìm phòng",
+    GUEST_STAY_DETAIL to "Chi tiết đơn",
+    GUEST_STAY_INVOICE to "Hóa đơn",
     GUEST_REQUEST_CREATE to "Tạo yêu cầu hỗ trợ",
     GUEST_REQUEST_DETAIL to "Chi tiết yêu cầu",
     ADMIN_ROOM_TYPES to "Loại phòng",
@@ -62,9 +63,7 @@ fun AppShell(
             if (title != null) TopAppBar(
                 title = { Text(title) },
                 navigationIcon = {
-                    if (route in screenTitles) IconButton(onClick = { navController.navigateUp() }) {
-                        Icon(painterResource(R.drawable.ic_arrow_back), contentDescription = "Quay lại")
-                    }
+                    if (route in screenTitles) BackButton { navController.navigateUp() }
                 },
                 actions = {
                     if (isTab) IconButton(onClick = { navController.navigate(MESSAGING_INBOX) }) {

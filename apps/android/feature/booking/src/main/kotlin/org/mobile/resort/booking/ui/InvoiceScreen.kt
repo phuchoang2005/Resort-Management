@@ -7,7 +7,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Card
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -28,14 +30,14 @@ import org.mobile.resort.core.ui.Error
 import org.mobile.resort.core.ui.ErrorView
 import org.mobile.resort.core.ui.Loading
 import org.mobile.resort.core.ui.LoadingView
+import org.mobile.resort.core.util.formatVnd
 
 @Composable
 fun InvoiceScreen(state: InvoiceUiState, onRetry: () -> Unit, modifier: Modifier = Modifier) {
     Column(
-        modifier.fillMaxSize().safeDrawingPadding().padding(24.dp),
+        modifier.fillMaxSize().padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text("Hóa đơn", style = MaterialTheme.typography.headlineSmall)
         Box(Modifier.weight(1f).fillMaxWidth()) {
             when (val invoice = state.invoice) {
                 Loading -> LoadingView()
@@ -49,18 +51,20 @@ fun InvoiceScreen(state: InvoiceUiState, onRetry: () -> Unit, modifier: Modifier
 
 @Composable
 private fun InvoiceContent(invoice: Invoice) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        invoice.items.forEach { InvoiceItemRow(it) }
-        HorizontalDivider()
-        AmountRow("Tổng cộng", invoice.totalVnd)
-        AmountRow("Đã thanh toán", invoice.paidVnd)
-        AmountRow("Còn lại", invoice.balanceVnd, MaterialTheme.typography.titleMedium)
-        if (invoice.balanceVnd > 0) {
-            Text(
-                "Thanh toán tại quầy lễ tân khi trả phòng",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+    Card(Modifier.verticalScroll(rememberScrollState())) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            invoice.items.forEach { InvoiceItemRow(it) }
+            HorizontalDivider()
+            AmountRow("Tổng cộng", invoice.totalVnd)
+            AmountRow("Đã thanh toán", invoice.paidVnd)
+            AmountRow("Còn lại", invoice.balanceVnd, MaterialTheme.typography.titleMedium)
+            if (invoice.balanceVnd > 0) {
+                Text(
+                    "Thanh toán tại quầy lễ tân khi trả phòng",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
     }
 }

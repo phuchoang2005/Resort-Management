@@ -179,6 +179,12 @@ export class CatalogService {
     }
   }
 
+  async updateRoomStatus(rawId: string, input: unknown) {
+    const { status } = fields(input, ['status'], ['status']);
+    if (status !== RoomStatus.AVAILABLE && status !== RoomStatus.MAINTENANCE) throw validationError();
+    return this.updateRoom(rawId, { status });
+  }
+
   async createService(input: unknown) {
     const data = serviceData(input, true) as Prisma.ServiceUncheckedCreateInput;
     try { return serviceJson(await this.prisma.service.create({ data })); }

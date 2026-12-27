@@ -22,6 +22,19 @@ export class CatalogController {
   places(@Query('category') category: unknown) { return this.catalog.places(category); }
 }
 
+@ApiTags('rooms')
+@ApiBearerAuth()
+@UseGuards(AuthGuard)
+@Roles(Role.STAFF, Role.ADMIN)
+@Controller('rooms')
+export class RoomStatusController {
+  constructor(private readonly catalog: CatalogService) {}
+
+  @Patch(':id/status')
+  @ApiOkResponse({ type: RoomDto })
+  update(@Param('id') id: string, @Body() body: unknown) { return this.catalog.updateRoomStatus(id, body); }
+}
+
 @ApiExtraModels(ServiceDto, ServiceSlotDto, StaffDto)
 @ApiTags('admin catalog')
 @ApiBearerAuth()

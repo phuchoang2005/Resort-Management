@@ -9,6 +9,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 @Composable
 fun StaffCustomServicesRoute(
     viewModel: StaffCustomServicesViewModel,
+    onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -28,6 +29,7 @@ fun StaffCustomServicesRoute(
         onConfirmDecline = viewModel::confirmDecline,
         onDismissDialog = viewModel::dismissDialog,
         onRetry = viewModel::loadRequests,
+        onBack = onBack,
         modifier = modifier,
     )
 }

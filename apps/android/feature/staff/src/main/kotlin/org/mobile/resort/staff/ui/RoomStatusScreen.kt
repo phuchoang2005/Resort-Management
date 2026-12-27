@@ -24,8 +24,8 @@ import org.mobile.resort.staff.ui.components.RoomStatusCard
 import org.mobile.resort.staff.ui.components.RoomStatusEmptyView
 import org.mobile.resort.staff.ui.components.RoomStatusFilterRow
 import org.mobile.resort.staff.ui.components.RoomStatusSummaryHeader
-import org.mobile.resort.staff.ui.components.RoomStatusTopAppBar
 import org.mobile.resort.staff.ui.components.StaffFeedbackBanner
+import org.mobile.resort.staff.ui.components.StaffTopAppBar
 import org.mobile.resort.staff.ui.model.StaffRoomItem
 import org.mobile.resort.staff.ui.model.dummyStaffRoomsList
 
@@ -38,11 +38,12 @@ fun RoomStatusScreen(
     onConfirmAction: () -> Unit,
     onDismissDialog: () -> Unit,
     onRetry: () -> Unit,
+    onBack: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Scaffold(
         topBar = {
-            RoomStatusTopAppBar(totalRooms = uiState.rooms.size)
+            StaffTopAppBar("Trạng thái phòng", onBack, "${uiState.rooms.size} phòng")
         },
         modifier = modifier
     ) { innerPadding ->
@@ -127,6 +128,7 @@ fun RoomStatusScreenPreview() {
 
     MaterialTheme {
         RoomStatusScreen(
+            onBack = {},
             uiState = state,
             onFilterSelected = { filter ->
                 state = state.copy(selectedFilter = filter)

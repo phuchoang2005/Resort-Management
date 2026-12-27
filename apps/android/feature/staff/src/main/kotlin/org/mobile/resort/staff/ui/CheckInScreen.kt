@@ -25,7 +25,7 @@ import org.mobile.resort.staff.ui.components.CheckInGuestCard
 import org.mobile.resort.staff.ui.components.CheckInRoomAlert
 import org.mobile.resort.staff.ui.components.CheckInRoomCard
 import org.mobile.resort.staff.ui.components.CheckInSuccessDialog
-import org.mobile.resort.staff.ui.components.CheckInTopAppBar
+import org.mobile.resort.staff.ui.components.StaffTopAppBar
 import org.mobile.resort.staff.ui.model.dummyStaffBookings
 import org.mobile.resort.staff.ui.model.dummyStaffRoom
 
@@ -38,7 +38,7 @@ fun CheckInScreen(
     modifier: Modifier = Modifier
 ) {
     Scaffold(
-        topBar = { CheckInTopAppBar(onBack = onBack) },
+        topBar = { StaffTopAppBar("Nhận phòng", onBack) },
         modifier = modifier
     ) { innerPadding ->
         if (uiState.isLoading) {

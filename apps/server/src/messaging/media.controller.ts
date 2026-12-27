@@ -14,7 +14,7 @@ import { AttachmentDto } from './messaging.dto.js';
 import { maximumMediaBytes, MediaService, sizeError, type UploadedMedia } from './media.service.js';
 
 @Catch(PayloadTooLargeException, BadRequestException)
-class UploadExceptionFilter implements ExceptionFilter {
+export class UploadExceptionFilter implements ExceptionFilter {
   catch(error: PayloadTooLargeException | BadRequestException, host: ArgumentsHost) {
     const response = host.switchToHttp().getResponse<Response>();
     const envelope = error.getStatus() === 413 ? sizeError() : validationError();

@@ -51,7 +51,14 @@ export interface AdminApi {
     draft: AdminDraft,
     id?: string,
   ): Promise<AdminRecordMap[K]>;
+  savePhoto(resource: PhotoResource, id: string, file: File): Promise<void>;
 }
+
+export type PhotoResource = "roomTypes" | "services";
+export const hasPhoto = (resource: AdminResource): resource is PhotoResource =>
+  resource === "roomTypes" || resource === "services";
+export const photoUrl = (photo: string) =>
+  `${import.meta.env?.VITE_API_BASE_URL ?? "http://localhost:3000/api/v1"}/photos/${photo}`;
 
 export function createLiveAdminApi(token: string): AdminApi {
   const base =
@@ -61,7 +68,7 @@ export function createLiveAdminApi(token: string): AdminApi {
       ...init,
       headers: {
         Authorization: `Bearer ${token}`,
-        "Content-Type": "application/json",
+        ...(init?.body instanceof FormData ? {} : { "Content-Type": "application/json" }),
         ...init?.headers,
       },
     });
@@ -110,6 +117,11 @@ export function createLiveAdminApi(token: string): AdminApi {
         method: id ? "PATCH" : "POST",
         body: JSON.stringify(payload),
       })) as AdminRecordMap[typeof resource];
+    },
+    async savePhoto(resource, id, file) {
+      const body = new FormData();
+      body.append("file", file);
+      await call(`${resourcePaths[resource]}/${id}/photo`, { method: "POST", body });
     },
   };
 }

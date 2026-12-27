@@ -12,7 +12,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
@@ -40,6 +42,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import org.mobile.resort.admin.R
 
+internal val numberKeyboard = KeyboardOptions(keyboardType = KeyboardType.Number)
 private val LocalSaving = compositionLocalOf { false }
 private val LocalAdminError = compositionLocalOf<String?> { null }
 
@@ -89,7 +92,7 @@ internal fun <T> AdminCatalogScreen(
             modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp),
             containerColor = MaterialTheme.colorScheme.tertiary,
             contentColor = MaterialTheme.colorScheme.onTertiary,
-            icon = { Icon(painterResource(R.drawable.ic_add), contentDescription = null) },
+            icon = { Icon(painterResource(R.drawable.ic_add), contentDescription = "Thêm mới") },
             text = { Text("Thêm mới") },
         )
     }

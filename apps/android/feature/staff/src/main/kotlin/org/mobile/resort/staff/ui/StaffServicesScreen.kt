@@ -19,13 +19,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import org.mobile.resort.core.model.ServiceBookingStatus
+import org.mobile.resort.staff.ui.components.StaffFeedbackBanner
 import org.mobile.resort.staff.ui.components.StaffServiceCard
 import org.mobile.resort.staff.ui.components.StaffServiceConfirmDialog
 import org.mobile.resort.staff.ui.components.StaffServicesEmptyView
 import org.mobile.resort.staff.ui.components.StaffServicesFilterRow
 import org.mobile.resort.staff.ui.components.StaffServicesSummaryHeader
-import org.mobile.resort.staff.ui.components.StaffServicesTopAppBar
-import org.mobile.resort.staff.ui.components.StaffFeedbackBanner
+import org.mobile.resort.staff.ui.components.StaffTopAppBar
 import org.mobile.resort.staff.ui.model.StaffServiceItem
 import org.mobile.resort.staff.ui.model.dummyStaffServicesList
 
@@ -39,11 +39,12 @@ fun StaffServicesScreen(
     onReasonChange: (String) -> Unit = {},
     onDismissDialog: () -> Unit,
     onRetry: () -> Unit,
+    onBack: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Scaffold(
         topBar = {
-            StaffServicesTopAppBar(totalServices = uiState.services.size)
+            StaffTopAppBar("Lượt dịch vụ", onBack, "${uiState.services.size} lượt đặt")
         },
         modifier = modifier
     ) { innerPadding ->
@@ -134,6 +135,7 @@ fun StaffServicesScreenPreview() {
 
     MaterialTheme {
         StaffServicesScreen(
+            onBack = {},
             uiState = state,
             onFilterSelected = { filter ->
                 state = state.copy(selectedFilter = filter)

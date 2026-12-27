@@ -14,7 +14,7 @@ import org.mobile.resort.core.model.BookingStatus
 data class ItemsDto<T>(val items: List<T>)
 
 @Serializable
-data class AvailableRoomTypeDto(val id: String, val name: String, val capacity: Int)
+data class AvailableRoomTypeDto(val id: String, val name: String, val capacity: Int, val photo: String? = null)
 
 @Serializable
 data class AvailableRoomDto(
@@ -59,7 +59,7 @@ data class InvoiceDto(
 fun AvailableRoomDto.toModel() = AvailableRoom(
     id = id,
     number = number,
-    roomType = RoomType(roomType.id, roomType.name, roomType.capacity),
+    roomType = RoomType(roomType.id, roomType.name, roomType.capacity, roomType.photo),
     nightlyPriceVnd = nightlyPriceVnd,
     totalVnd = totalVnd,
     checkIn = LocalDate.parse(checkIn),

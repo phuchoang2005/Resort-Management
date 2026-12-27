@@ -7,10 +7,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -34,6 +32,8 @@ import org.mobile.resort.core.ui.Error
 import org.mobile.resort.core.ui.ErrorView
 import org.mobile.resort.core.ui.Loading
 import org.mobile.resort.core.ui.LoadingView
+import org.mobile.resort.core.ui.PrimaryActionButton
+import org.mobile.resort.core.util.formatVnd
 
 @Composable
 fun MyBookingsScreen(
@@ -44,10 +44,9 @@ fun MyBookingsScreen(
     modifier: Modifier = Modifier,
 ) {
     Column(
-        modifier.fillMaxSize().safeDrawingPadding().padding(24.dp),
+        modifier.fillMaxSize().padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text("Phòng đã đặt", style = MaterialTheme.typography.headlineSmall)
         state.refreshError?.let { message ->
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
@@ -64,12 +63,12 @@ fun MyBookingsScreen(
                 Loading -> LoadingView()
                 Empty -> EmptyView("Bạn chưa đặt phòng nào")
                 is Error -> ErrorView(bookings, onRetry = onRetry)
-                is Content -> LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                is Content -> LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     items(bookings.data, key = { it.id }) { BookingCard(it, onClick = { onOpenBooking(it.id) }) }
                 }
             }
         }
-        Button(onClick = onSearchRooms, modifier = Modifier.fillMaxWidth()) { Text("Tìm phòng mới") }
+        PrimaryActionButton("Tìm phòng mới", onSearchRooms)
     }
 }
 
@@ -87,7 +86,11 @@ private fun BookingCard(booking: BookingSummary, onClick: () -> Unit, modifier: 
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Text("Tổng ${formatVnd(booking.totalAmountVnd)}", style = MaterialTheme.typography.titleSmall)
+            Text(
+                formatVnd(booking.totalAmountVnd),
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.primary,
+            )
         }
     }
 }
@@ -100,7 +103,9 @@ internal fun StatusLabel(status: BookingStatus) {
         BookingStatus.CHECKED_OUT -> "Đã trả phòng" to MaterialTheme.colorScheme.onSurfaceVariant
         BookingStatus.CANCELLED -> "Đã hủy" to MaterialTheme.colorScheme.error
     }
-    Text(text, style = MaterialTheme.typography.labelLarge, color = color)
+    Surface(shape = MaterialTheme.shapes.small, color = color.copy(alpha = 0.12f), contentColor = color) {
+        Text(text, Modifier.padding(horizontal = 8.dp, vertical = 4.dp), style = MaterialTheme.typography.labelMedium)
+    }
 }
 
 private val previewBookings = listOf(

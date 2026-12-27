@@ -17,6 +17,7 @@ import org.mobile.resort.core.session.AndroidSecureSessionStore
 import org.mobile.resort.core.session.SessionManager
 import org.mobile.resort.explore.ExploreApi
 import org.mobile.resort.requests.data.RequestFeatureFactory
+import org.mobile.resort.services.data.ServiceFeatureFactory
 import org.mobile.resort.staff.data.StaffFeatureFactory
 
 class AppContainer(private val context: Context) {
@@ -27,6 +28,7 @@ class AppContainer(private val context: Context) {
     val exploreApi by lazy { ExploreApi() }
     val bookingFeatureFactory by lazy { BookingFeatureFactory(sessionManager, database.bookingDao()) }
     val requestFeatureFactory = RequestFeatureFactory(sessionManager, database.requestDao())
+    val serviceFeatureFactory = ServiceFeatureFactory(sessionManager)
     val staffFeatureFactory = StaffFeatureFactory(sessionManager)
     val adminFeatureFactory = AdminFeatureFactory(sessionManager)
 
