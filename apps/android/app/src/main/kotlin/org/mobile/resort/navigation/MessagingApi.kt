@@ -5,6 +5,8 @@ import io.ktor.client.call.body
 import io.ktor.client.engine.okhttp.OkHttp
 import io.ktor.client.plugins.websocket.WebSockets
 import io.ktor.client.plugins.websocket.webSocket
+import io.ktor.client.request.forms.MultiPartFormDataContent
+import io.ktor.client.request.forms.formData
 import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.client.request.post
@@ -13,10 +15,10 @@ import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
 import io.ktor.http.Headers
 import io.ktor.http.HttpHeaders
-import io.ktor.client.request.forms.MultiPartFormDataContent
-import io.ktor.client.request.forms.formData
 import io.ktor.http.contentType
 import io.ktor.websocket.Frame
+import java.util.UUID
+import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
@@ -24,12 +26,10 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
+import org.mobile.resort.core.model.Role
 import org.mobile.resort.core.network.ApiClientFactory
 import org.mobile.resort.core.network.ApiErrorMapper
 import org.mobile.resort.core.session.SessionManager
-import org.mobile.resort.core.model.Role
-import kotlinx.coroutines.CancellationException
-import java.util.UUID
 
 data class MessageContact(val id: String, val fullName: String, val role: String)
 data class ConversationPreview(val id: String, val memberIds: List<String>, val bookingId: String?, val lastSeq: Int)
@@ -87,7 +87,7 @@ class MessagingApi(
         val path = if (session.session.value?.role == Role.GUEST) "bookings/mine" else "staff/bookings"
         return request(path).getValue("items").jsonArray.map { it.jsonObject }
             .filter { it.text("status") == "CHECKED_IN" }
-            .map { ChatStay(it.text("id"), "${it.text("code")} • ${it.get("roomNumber")?.jsonPrimitive?.content ?: "Phòng"}") }
+            .map { ChatStay(it.text("id"), it.text("code") + (it.optional("roomNumber")?.let { room -> " · Phòng $room" } ?: "")) }
     }
 
     suspend fun conversations(): List<ConversationPreview> = request("conversations").getValue("items").jsonArray.map { it.jsonObject.preview() }

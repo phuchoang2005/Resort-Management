@@ -5,11 +5,12 @@ import android.content.Intent
 import android.graphics.BitmapFactory
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -19,6 +20,7 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -36,11 +38,15 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
+import java.io.ByteArrayOutputStream
+import java.io.File
+import java.util.UUID
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -48,9 +54,7 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.mobile.resort.core.model.Role
-import java.io.ByteArrayOutputStream
-import java.io.File
-import java.util.UUID
+import org.mobile.resort.core.ui.BackButton
 
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
@@ -99,7 +103,7 @@ fun MessagingInbox(
             catch (_: Exception) { delay(2000) }
         }
     }
-    Scaffold(topBar = { TopAppBar(title = { Text("Tin nhắn") }, navigationIcon = { TextButton(onClick = onBack) { Text("Quay lại") } }) }) { padding ->
+    Scaffold(topBar = { TopAppBar(title = { Text("Tin nhắn") }, navigationIcon = { BackButton(onBack) }) }) { padding ->
         LazyColumn(modifier = Modifier.fillMaxSize().padding(padding).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             item { if (loading) CircularProgressIndicator() }
             item { error?.let { Text(it, color = MaterialTheme.colorScheme.error) } }
@@ -131,7 +135,7 @@ fun MessagingInbox(
                     Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.SpaceBetween) {
                         Column {
                             Text(contact.fullName, style = MaterialTheme.typography.titleMedium)
-                            Text(contact.role, style = MaterialTheme.typography.bodySmall)
+                            Text(roleLabel(contact.role), style = MaterialTheme.typography.bodySmall)
                         }
                         Button(enabled = opening == null, onClick = {
                             opening = contact.id
@@ -173,6 +177,21 @@ fun MessagingThread(api: MessagingApi, conversationId: String, userId: String, o
     val visualPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         selectedMedia = uri
         pending = null
+    }
+    val listState = rememberLazyListState()
+    var peerName by remember(conversationId) { mutableStateOf("Hội thoại") }
+    LaunchedEffect(api, conversationId) {
+        try {
+            val conversation = api.conversations().firstOrNull { it.id == conversationId }
+            api.contacts(conversation?.bookingId).firstOrNull { it.id != userId && it.id in conversation?.memberIds.orEmpty() }
+                ?.let { peerName = it.fullName }
+        } catch (cause: CancellationException) { throw cause }
+        catch (_: Exception) { /* The generic title stays */ }
+    }
+    val newest = messages.lastOrNull()
+    LaunchedEffect(newest?.id) {
+        // Do not pull the reader away from older messages when the other side writes
+        if (newest != null && (newest.senderId == userId || listState.firstVisibleItemIndex <= 1)) listState.animateScrollToItem(0)
     }
     fun merge(incoming: List<ChatMessage>) {
         timeline = timeline.merge(incoming)
@@ -273,23 +292,21 @@ fun MessagingThread(api: MessagingApi, conversationId: String, userId: String, o
             BitmapFactory.decodeByteArray(bytes, 0, bytes.size)?.let { bitmap -> Image(bitmap.asImageBitmap(), contentDescription = "Ảnh đính kèm") }
         })
     }
-    Scaffold(topBar = { TopAppBar(title = { Text("Hội thoại") }, navigationIcon = { TextButton(onClick = onBack) { Text("Quay lại") } }) }) { padding ->
+    Scaffold(topBar = { TopAppBar(title = { Text(peerName) }, navigationIcon = { BackButton(onBack) }) }) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).imePadding().padding(12.dp)) {
             error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-            LazyColumn(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                item {
-                    TextButton(onClick = { loadOlder() }, enabled = hasOlder && !loadingOld) { Text(if (loadingOld) "Đang tải..." else "Tải tin cũ") }
+            LazyColumn(
+                modifier = Modifier.weight(1f).fillMaxWidth(),
+                state = listState,
+                reverseLayout = true,
+                contentPadding = PaddingValues(vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.Bottom),
+            ) {
+                items(messages.asReversed(), key = { it.id }) { message ->
+                    ChatBubble(message, isMine = message.senderId == userId, onOpenAttachment = ::openAttachment)
                 }
-                items(messages, key = { it.id }) { message ->
-                    Card(modifier = Modifier.fillMaxWidth()) {
-                        Column(Modifier.padding(12.dp)) {
-                            Text(if (message.senderId == userId) "Bạn" else "Người đối thoại", style = MaterialTheme.typography.labelMedium)
-                            message.body?.let { Text(it) }
-                            message.attachments.forEach { attachment ->
-                                TextButton(onClick = { openAttachment(attachment) }) { Text("Mở ${attachment.mimeType} (${attachment.byteSize / 1024} KiB)") }
-                            }
-                        }
-                    }
+                if (messages.isNotEmpty() && hasOlder) item {
+                    TextButton(onClick = { loadOlder() }, enabled = !loadingOld) { Text(if (loadingOld) "Đang tải..." else "Tải tin cũ") }
                 }
             }
             selectedMedia?.let { Text("Đã chọn: ${context.contentResolver.getType(it) ?: "tệp"}") }
@@ -304,6 +321,12 @@ fun MessagingThread(api: MessagingApi, conversationId: String, userId: String, o
             if (sending) { Spacer(Modifier.height(4.dp)); CircularProgressIndicator() }
         }
     }
+}
+
+private fun roleLabel(role: String) = when (role) {
+    "GUEST" -> "Khách"
+    "ADMIN" -> "Quản trị"
+    else -> "Nhân viên"
 }
 
 private fun readBounded(input: java.io.InputStream, maxBytes: Int): ByteArray {
