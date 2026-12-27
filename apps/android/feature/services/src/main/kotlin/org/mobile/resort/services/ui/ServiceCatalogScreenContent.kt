@@ -2,12 +2,13 @@ package org.mobile.resort.services.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -27,11 +28,15 @@ fun ServiceCatalogScreenContent(
     val service = state.services.firstOrNull { it.id == state.selectedServiceId }
     val slot = state.slots.firstOrNull { it.id == state.selectedSlotId }
     val visible = state.services.filter { state.selectedCategory == null || it.category == state.selectedCategory }
-    LazyColumn(Modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    LazyColumn(
+        Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
         item { ServiceCatalogHeader(onOpenHistory) }
         item { ServiceCategoryFilter(state.selectedCategory, onCategory) }
-        state.bookingMessage?.let { item { Text(it) } }
-        state.bookingError?.let { item { Text(it) } }
+        state.bookingMessage?.let { item { Text(it, color = MaterialTheme.colorScheme.primary) } }
+        state.bookingError?.let { item { Text(it, color = MaterialTheme.colorScheme.error) } }
         state.guestContextError?.let { message -> item {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(message)
@@ -40,7 +45,7 @@ fun ServiceCatalogScreenContent(
         } }
         if (state.isLoadingGuestContext) item { Text("Đang kiểm tra lượt lưu trú...") }
         else if (!state.isGuestCheckedIn && state.guestContextError == null) {
-            item { Text("Chỉ có thể đặt dịch vụ khi lượt lưu trú đang CHECKED_IN.") }
+            item { Text("Bạn có thể đặt dịch vụ sau khi nhận phòng.") }
         }
         when {
             state.isLoading -> item { CircularProgressIndicator() }
