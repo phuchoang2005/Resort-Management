@@ -4,12 +4,12 @@ import org.mobile.resort.core.network.ApiClientFactory
 import org.mobile.resort.core.session.SessionManager
 
 class ServiceFeatureFactory(session: SessionManager) {
+    private val token = { session.session.value?.accessToken }
+    private val unauthorized = session::logout
     val repository: ServiceRepository = DefaultServiceRepository(
-        api = KtorServiceApi(
-            client = ApiClientFactory.client,
-            baseUrl = { ApiClientFactory.baseUrl },
-            accessToken = { session.session.value?.accessToken },
-            onUnauthorized = session::logout,
-        ),
+        KtorServiceApi(ApiClientFactory.client, { ApiClientFactory.baseUrl }, token, unauthorized),
+    )
+    val customServiceRepository: CustomServiceRepository = DefaultCustomServiceRepository(
+        KtorCustomServiceApi(ApiClientFactory.client, { ApiClientFactory.baseUrl }, token, unauthorized),
     )
 }
