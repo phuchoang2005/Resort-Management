@@ -98,13 +98,6 @@ describe('staff check-in and invoice API against PostgreSQL', () => {
 
   it('serializes staff payments and replays only the original intent', async () => {
     await checkIn().expect(200);
-    const [schema] = await prisma.$queryRaw<{ ready: boolean }[]>
-      `SELECT to_regclass('service_bookings') IS NOT NULL AS ready`;
-    if (!schema.ready) {
-      await payment(randomUUID()).send({ method: 'CASH' }).expect(503);
-      expect(await prisma.paymentRecord.count({ where: { invoice: { bookingId: booking.id } } })).toBe(0);
-      return;
-    }
     const staff = [staffId, 'c1000000-0000-4000-8000-000000000004'];
     const key = randomUUID();
     const results = await Promise.all(staff.map(actor => payment(key, actor).send({ method: 'CASH' })));
@@ -140,17 +133,6 @@ describe('staff check-in and invoice API against PostgreSQL', () => {
 
   it('rolls back a failed cleaning insert and hands one concurrent checkout to the assignee', async () => {
     await checkIn().expect(200);
-    const [schema] = await prisma.$queryRaw<{ ready: boolean }[]>
-      `SELECT to_regclass('service_bookings') IS NOT NULL AS ready`;
-    if (!schema.ready) {
-      const invoice = await prisma.invoice.findUniqueOrThrow({ where: { bookingId: booking.id } });
-      await prisma.paymentRecord.create({ data: {
-        invoiceId: invoice.id, amountVnd: booking.totalAmountVnd, method: 'CASH',
-        key: randomUUID(), recordedBy: staffId, response: {},
-      } });
-      await checkOut().expect(503);
-      return;
-    }
     await payment(randomUUID()).send({ method: 'CASH' }).expect(200);
     const duplicate = await prisma.supportRequest.create({ data: {
       bookingId: booking.id, roomId: room.id, type: 'HOUSEKEEPING', source: 'CHECKOUT', description: 'Dọn phòng',

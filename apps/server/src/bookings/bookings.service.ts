@@ -1,5 +1,5 @@
 import { requestFields } from '../requests/requests.service.js';
-import { ServiceUnavailableException, ConflictException, Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
+import { ConflictException, Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
 import { Booking, BookingStatus, InvoiceItemType, Prisma, RoomStatus } from '@prisma/client';
 import { createHash, randomBytes } from 'node:crypto';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -46,7 +46,7 @@ function staffBookingJson(row: Prisma.BookingGetPayload<{ include: typeof staffB
 }
 const overlap = (from: Date, to: Date): Prisma.BookingWhereInput => ({ status: { in: [BookingStatus.CONFIRMED, BookingStatus.CHECKED_IN] }, checkInDate: { lt: to }, checkOutDate: { gt: from } });
 
-async function readInvoice(db: Prisma.TransactionClient, bookingId: string) {
+export async function readInvoice(db: Prisma.TransactionClient, bookingId: string) {
   const invoice = await db.invoice.findUnique({
     where: { bookingId },
     include: {
@@ -70,16 +70,8 @@ async function readInvoice(db: Prisma.TransactionClient, bookingId: string) {
   return { invoiceId: invoice.id, result };
 }
 
-// Replace this adapter with the PB-16 Prisma model when TV3's migration lands.
 async function hasPendingServices(tx: Prisma.TransactionClient, bookingId: string) {
-  const [schema] = await tx.$queryRaw<{ ready: boolean }[]>
-    `SELECT to_regclass('service_bookings') IS NOT NULL AS ready`;
-  if (!schema.ready) throw new ServiceUnavailableException(err('SERVICE_UNAVAILABLE', 'Chưa có dữ liệu lượt dịch vụ'));
-  const [state] = await tx.$queryRaw<{ pending: boolean }[]>`
-    SELECT EXISTS (
-      SELECT 1 FROM service_bookings WHERE booking_id = ${bookingId}::uuid AND status = 'BOOKED'
-    ) AS pending`;
-  return state.pending;
+  return await tx.serviceBooking.count({ where: { bookingId, status: 'BOOKED' } }) > 0;
 }
 
 @Injectable()

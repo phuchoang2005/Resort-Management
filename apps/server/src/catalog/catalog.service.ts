@@ -1,8 +1,9 @@
-import { ConflictException, ServiceUnavailableException, Injectable, NotFoundException } from '@nestjs/common';
+import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { hash } from 'bcryptjs';
 import { Prisma, RoomStatus, type Service } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { emailConflict, validationError } from '../auth/auth.errors.js';
+import { offsetTime } from '../request-input.js';
 
 const errorBody = (code: string, message: string) => ({ error: { code, message, details: {} } });
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -89,11 +90,7 @@ function slotData(input: unknown, create: boolean) {
   if ('capacity' in data) result.capacity = count(data.capacity);
   if ('active' in data) result.active = boolean(data.active);
   if ('startsAt' in data) {
-    const time = string(data.startsAt);
-    if (!/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?(Z|[+-]\d\d:\d\d)$/.test(time) ||
-        !Number.isFinite(Date.parse(time)) ||
-        new Date(time.slice(0, 10)).toISOString().slice(0, 10) !== time.slice(0, 10)) throw validationError();
-    result.startsAt = new Date(time);
+    result.startsAt = offsetTime(data.startsAt);
   }
   return result;
 }
@@ -107,17 +104,11 @@ function writeError(error: unknown): never {
   throw error;
 }
 
-// PB-16 owns the booking table. Do not assume all seats are free before it lands.
-async function slotUsage(tx: Prisma.TransactionClient, ids: string[]) {
-  const [schema] = await tx.$queryRaw<{ ready: boolean }[]>
-    `SELECT to_regclass('service_bookings') IS NOT NULL AS ready`;
-  if (!schema.ready) throw new ServiceUnavailableException(errorBody('SERVICE_UNAVAILABLE', 'Chưa có dữ liệu lượt dịch vụ'));
-  const totals = await tx.$queryRaw<{ slot_id: string; used: bigint }[]>`
-    SELECT slot_id, SUM(participants) AS used FROM service_bookings
-    WHERE slot_id IN (${Prisma.join(ids.map(value => Prisma.sql`${value}::uuid`))})
-      AND status IN ('BOOKED', 'DONE')
-    GROUP BY slot_id`;
-  return new Map(totals.map(row => [row.slot_id, Number(row.used)]));
+export async function slotUsage(tx: Prisma.TransactionClient, ids: string[]) {
+  const totals = await tx.serviceBooking.groupBy({
+    by: ['slotId'], where: { slotId: { in: ids }, status: { in: ['BOOKED', 'DONE'] } }, _sum: { participants: true },
+  });
+  return new Map(totals.map(row => [row.slotId!, row._sum.participants ?? 0]));
 }
 
 @Injectable()
