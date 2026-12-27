@@ -177,3 +177,12 @@ Tuần 1, nhóm chốt tên field/path, enum, ví dụ JSON và fixture để l�
 TV4 sửa `DefaultStaffRepositoryTest.checkOut_blockedWhenUnpaidOrPendingServicesExist` và mock tương ứng theo [quy tắc thu tiền](08-server-erd.md#L273). Với b-002, kiểm tra CASH thất bại và số dư giữ nguyên khi còn hai lượt BOOKED và sau khi hoàn thành lượt đầu. Hoàn thành lượt thứ hai, kiểm tra trả phòng còn bị chặn khi chưa trả tiền, sau đó thu đủ và trả phòng thành công.
 
 Khi mất phản hồi thu tiền, gửi lại cùng UUID và method để nhận lại Invoice. Đổi method với khóa cũ trả 409 IDEMPOTENCY_KEY_REUSED. Khi mất phản hồi trả phòng, lần gọi lại trả 409 INVALID_STATE nếu đã đóng. Tải lại booking, phòng và yêu cầu, đối chiếu CHECKED_OUT và request CHECKOUT theo bookingId kể cả khi phòng đã dọn xong.
+
+### S4-01 · TV4 kiểm tra hàng đợi sau trả phòng
+
+Dùng token STAFF và booking CHECKED_IN đã thu đủ, không còn lượt BOOKED. Xem [ví dụ trả phòng](s4-01.openapi.json) và [ca kiểm thử PostgreSQL](../apps/server/test/check-in.db-spec.ts).
+
+1. Gọi `POST /staff/bookings/{id}/check-out` không body. Lưu `request.id` từ 200. Đối chiếu `GET /staff/requests?status=NEW` theo ID đó và `GET /staff/rooms` theo `room.id` (DIRTY).
+2. Gọi `POST /staff/requests/{id}/claim` bằng ID việc dọn. Người khác gọi `complete` nhận 403. Gọi `decline` kèm lý do trả 409 cho việc CHECKOUT.
+3. Người nhận gọi `POST /staff/requests/{id}/complete`. Tải lại `GET /staff/requests?status=DONE` và `GET /staff/rooms` để đối chiếu DONE và AVAILABLE.
+4. Nếu thiếu bảng PB-16, API trả 503 trước khi ghi. Nếu còn nợ, 409 PAYMENT_REQUIRED. Nếu trả lại phòng đã đóng, 409 INVALID_STATE và tải lại dữ liệu như hướng dẫn trên.

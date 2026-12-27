@@ -1,3 +1,4 @@
+import { requestFields } from '../requests/requests.service.js';
 import { ServiceUnavailableException, ConflictException, Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
 import { Booking, BookingStatus, InvoiceItemType, Prisma, RoomStatus } from '@prisma/client';
 import { createHash, randomUUID } from 'node:crypto';
@@ -147,6 +148,48 @@ export class BookingsService {
       });
       return { booking: staffBookingJson(updated), room };
     }, { isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted });
+  }
+
+  async checkOut(id: string) {
+    if (!uuid.test(id)) throw validationError();
+    const invalid = () => new ConflictException(err('INVALID_STATE', 'Không thể trả phòng ở trạng thái hiện tại'));
+    return this.prisma.$transaction(async (tx) => {
+      const initial = await tx.booking.findUnique({ where: { id }, select: { roomId: true } });
+      if (!initial) throw missing();
+
+      await tx.$queryRaw`SELECT id FROM rooms WHERE id = ${initial.roomId}::uuid FOR UPDATE`;
+      await tx.$queryRaw`SELECT id FROM bookings WHERE id = ${id}::uuid FOR UPDATE`;
+      const booking = await tx.booking.findUnique({ where: { id }, include: staffBookingInclude });
+      if (!booking || booking.roomId !== initial.roomId || booking.status !== BookingStatus.CHECKED_IN ||
+          booking.room.status !== RoomStatus.OCCUPIED) throw invalid();
+
+      const { result } = await readInvoice(tx, booking.id);
+      if (result.balanceVnd > 0) throw new ConflictException(err('PAYMENT_REQUIRED', 'Hóa đơn chưa thanh toán đủ'));
+      if (result.balanceVnd !== 0 || await hasPendingServices(tx, booking.id)) throw invalid();
+
+      const updated = await tx.booking.update({
+        where: { id },
+        data: { status: BookingStatus.CHECKED_OUT },
+        include: staffBookingInclude,
+      });
+      const room = await tx.room.update({
+        where: { id: booking.roomId },
+        data: { status: RoomStatus.DIRTY },
+        select: { id: true, number: true, status: true },
+      });
+      const request = await tx.supportRequest.create({
+        data: {
+          bookingId: booking.id,
+          roomId: room.id,
+          type: 'HOUSEKEEPING',
+          source: 'CHECKOUT',
+          description: `Dọn phòng ${room.number}`,
+          history: { create: { toStatus: 'NEW' } },
+        },
+        select: requestFields,
+      });
+      return { booking: staffBookingJson(updated), room, request };
+    });
   }
 
   async invoice(id: string, request: AuthenticatedRequest) {

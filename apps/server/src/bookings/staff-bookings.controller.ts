@@ -1,3 +1,4 @@
+import { SupportRequestDto } from '../requests/requests.dto.js';
 import { Body, Headers, Req, Controller, Get, HttpCode, Param, Post, Query, UseGuards } from '@nestjs/common';
 import {
   ApiBody, ApiHeader, ApiBadRequestResponse, ApiBearerAuth, ApiConflictResponse, ApiForbiddenResponse,
@@ -34,6 +35,10 @@ class CheckedInRoomDto extends PickType(RoomDto, ['id', 'number', 'status']) {}
 class CheckInDto {
   @ApiProperty({ type: StaffBookingDto }) booking!: StaffBookingDto;
   @ApiProperty({ type: CheckedInRoomDto }) room!: CheckedInRoomDto;
+}
+
+class CheckOutDto extends CheckInDto {
+  @ApiProperty({ type: SupportRequestDto }) request!: SupportRequestDto;
 }
 
 @ApiTags('staff bookings')
@@ -79,6 +84,16 @@ export class StaffBookingsController {
     @Body() body: unknown,
   ) {
     return this.bookings.recordPayment(request.user.id, id, key, body);
+  }
+
+  @Post('bookings/:id/check-out')
+  @HttpCode(200)
+  @ApiOkResponse({ type: CheckOutDto })
+  @ApiBadRequestResponse({ description: 'VALIDATION_ERROR' })
+  @ApiNotFoundResponse({ description: 'NOT_FOUND' })
+  @ApiConflictResponse({ description: 'PAYMENT_REQUIRED / INVALID_STATE' })
+  checkOut(@Param('id') id: string) {
+    return this.bookings.checkOut(id);
   }
 
   @Post('bookings/:id/check-in')
