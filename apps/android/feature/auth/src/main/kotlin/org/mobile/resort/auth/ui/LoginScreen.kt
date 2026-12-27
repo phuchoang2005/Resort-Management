@@ -31,6 +31,8 @@ fun LoginScreen(
     onPasswordChange: (String) -> Unit,
     onLogin: () -> Unit,
     onRegister: () -> Unit,
+    demoAccounts: List<DemoAccount>,
+    onDemoLogin: (DemoAccount) -> Unit,
 ) {
     Column(
         Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(24.dp),
@@ -62,5 +64,6 @@ fun LoginScreen(
             if (state.isLoading) CircularProgressIndicator(Modifier.padding(2.dp)) else Text("Đăng nhập")
         }
         TextButton(onClick = onRegister, modifier = Modifier.fillMaxWidth()) { Text("Chưa có tài khoản? Đăng ký") }
+        if (demoAccounts.isNotEmpty()) DemoLoginRow(demoAccounts, enabled = !state.isLoading, onSelect = onDemoLogin)
     }
 }
