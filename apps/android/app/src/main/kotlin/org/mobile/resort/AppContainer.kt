@@ -15,6 +15,7 @@ import org.mobile.resort.booking.data.BookingFeatureFactory
 import org.mobile.resort.core.database.AppDatabase
 import org.mobile.resort.core.session.AndroidSecureSessionStore
 import org.mobile.resort.core.session.SessionManager
+import org.mobile.resort.explore.ExploreApi
 import org.mobile.resort.requests.data.RequestFeatureFactory
 import org.mobile.resort.staff.data.StaffFeatureFactory
 
@@ -23,6 +24,7 @@ class AppContainer(private val context: Context) {
     private val applicationScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     val sessionManager = SessionManager(AndroidSecureSessionStore(context))
     val authRepository = AuthRepository()
+    val exploreApi by lazy { ExploreApi() }
     val bookingFeatureFactory by lazy { BookingFeatureFactory(sessionManager, database.bookingDao()) }
     val requestFeatureFactory = RequestFeatureFactory(sessionManager, database.requestDao())
     val staffFeatureFactory = StaffFeatureFactory(sessionManager)
