@@ -14,12 +14,14 @@ import { Fields } from "./record-fields";
 export type EditState = { resource: AdminResource; record?: { id: string } };
 export function RecordModal({
   api,
+  onUnauthorized,
   editState,
   catalog,
   onClose,
   onSaved,
 }: {
   api: AdminApi;
+  onUnauthorized?: () => void;
   editState: EditState | undefined;
   catalog: AdminCatalog;
   onClose: () => void;
@@ -35,6 +37,7 @@ export function RecordModal({
       : undefined;
   useEffect(() => {
     if (resource) {
+      form.resetFields();
       form.setFieldsValue(record ? recordDraft(record) : emptyDraft(resource));
       setSaveError(undefined);
     }
@@ -46,14 +49,13 @@ export function RecordModal({
       setSaving(true);
       setSaveError(undefined);
       await api.save(resource, values, record?.id);
-      message.success(
-        resource === "roomTypes" || resource === "rooms"
-          ? "Đã lưu vào PostgreSQL."
-          : "Đã lưu bản xem trước.",
-      );
+      message.success("Đã lưu thay đổi.");
       await onSaved();
     } catch (reason) {
-      if (reason instanceof Error) setSaveError(reason.message);
+      if (reason instanceof Error) {
+        if (reason.message.startsWith("UNAUTHENTICATED:")) onUnauthorized?.();
+        else setSaveError(reason.message);
+      }
     } finally {
       setSaving(false);
     }
@@ -78,7 +80,7 @@ export function RecordModal({
         />
       )}
       <Form form={form} layout="vertical" preserve={false}>
-        <Fields resource={resource} catalog={catalog} />
+        <Fields editing={!!record} resource={resource} catalog={catalog} />
       </Form>
     </Modal>
   );

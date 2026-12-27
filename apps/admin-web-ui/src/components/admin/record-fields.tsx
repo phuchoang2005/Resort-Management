@@ -2,9 +2,11 @@
 import { Form, Input, InputNumber, Select, Switch } from "antd";
 import type { AdminCatalog, AdminResource } from "../../lib/admin-api";
 export function Fields({
+  editing,
   resource,
   catalog,
 }: {
+  editing: boolean;
   resource: AdminResource;
   catalog: AdminCatalog;
 }) {
@@ -51,7 +53,16 @@ export function Fields({
         <>
           <TextField name="name" label="Tên dịch vụ" />{" "}
           <TextField name="description" label="Mô tả" optional />{" "}
-          <NumberField name="priceVnd" label="Giá (VND)" min={0} /> {active}
+          <NumberField name="priceVnd" label="Giá (VND)" min={1} />
+          <SelectField name="category" label="Loại dịch vụ" options={[
+            { value: "STANDARD", label: "Tiêu chuẩn" },
+            { value: "EXPERIENCE", label: "Trải nghiệm" },
+          ]} />
+          <NumberField name="maxParticipants" label="Số người tối đa" min={1} />
+          <Form.Item name="meetingPlaceId" label="Điểm gặp" normalize={value => value ?? null}>
+            <Select allowClear options={(catalog.places ?? []).map(place => ({ value: place.id, label: place.name }))} />
+          </Form.Item>
+          {active}
         </>
       );
     case "serviceSlots":
@@ -67,20 +78,26 @@ export function Fields({
           />{" "}
           <Form.Item
             name="startsAt"
-            label="Bắt đầu"
+            label="Bắt đầu (giờ Việt Nam)"
             rules={[{ required: true, message: "Vui lòng chọn thời điểm." }]}
           >
-            <Input type="datetime-local" />
+            <Input type="datetime-local" step={1} />
           </Form.Item>{" "}
           <NumberField name="capacity" label="Sức chứa" min={1} />{" "}
-          <NumberField name="remaining" label="Chỗ còn lại" min={0} /> {active}
+          {active}
         </>
       );
     case "staff":
       return (
         <>
           <TextField name="fullName" label="Họ tên" />{" "}
-          <TextField name="email" label="Email" type="email" /> {active}
+          {editing ? <Form.Item label="Email" name="email"><Input disabled /></Form.Item> : <>
+            <TextField name="email" label="Email" type="email" />
+            <Form.Item name="initialPassword" label="Mật khẩu ban đầu" rules={[{ required: true, min: 8 }]}>
+              <Input.Password autoComplete="new-password" />
+            </Form.Item>
+          </>}
+          {active}
         </>
       );
   }

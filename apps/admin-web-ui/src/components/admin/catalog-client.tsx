@@ -39,7 +39,8 @@ export function CatalogClient({ resource }: { resource: AdminResource }) {
       const entries = await Promise.all(
         needed.map(async (key) => [key, await api.list(key)] as const),
       );
-      setCatalog((current) => ({ ...current, ...Object.fromEntries(entries) }));
+      const places = resource === "services" ? await api.places() : [];
+      setCatalog((current) => ({ ...current, places, ...Object.fromEntries(entries) }));
     } catch (reason) {
       const msg =
         reason instanceof Error ? reason.message : "Không tải được dữ liệu.";
@@ -66,6 +67,7 @@ export function CatalogClient({ resource }: { resource: AdminResource }) {
       />
       <RecordModal
         api={api}
+        onUnauthorized={logout}
         editState={editing}
         catalog={catalog}
         onClose={() => setEditing(undefined)}
@@ -121,7 +123,7 @@ export function CatalogPage({
           <Spin size="large" />
         </div>
       ) : items.length === 0 ? (
-        <Empty description="Chưa có dữ liệu mô phỏng" />
+        <Empty description="Chưa có dữ liệu" />
       ) : (
         <Table
           rowKey="id"

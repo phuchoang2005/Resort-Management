@@ -1,6 +1,7 @@
 "use client";
 import { Button, Tag } from "antd";
 import type { ColumnsType } from "antd/es/table";
+import { resortTime } from "../../lib/admin-api";
 import type { AdminCatalog, AdminResource } from "../../lib/admin-api";
 import type {
   Room,
@@ -61,7 +62,7 @@ export function columnsFor(
             catalog.services.find((service) => service.id === item.serviceId)
               ?.name ?? item.serviceId,
         },
-        textColumn<ServiceSlot>("startsAt", "Bắt đầu"),
+        { title: "Bắt đầu (giờ Việt Nam)", render: (_, row: ServiceSlot) => resortTime(row.startsAt).replace("T", " ") },
         textColumn<ServiceSlot>("remaining", "Còn lại"),
         activeColumn<ServiceSlot>(),
         action,
