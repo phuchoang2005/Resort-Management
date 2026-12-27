@@ -9,7 +9,7 @@ object ServiceBookingRules {
         context: ServiceGuestDemoContext, participants: Int = 1,
         specialInstructions: String? = null,
     ) {
-        check(context.isCheckedIn) { "Bạn cần có lượt lưu trú đang CHECKED_IN." }
+        check(context.isCheckedIn) { "Bạn cần nhận phòng trước khi đặt dịch vụ." }
         check(!context.invoiceFullyPaid) { "Hóa đơn đã thanh toán đủ, không thể đặt thêm." }
         check(service.active) { "Dịch vụ hiện không hoạt động." }
         check(service.id == slot.serviceId) { "Khung giờ không thuộc dịch vụ này." }
@@ -30,7 +30,7 @@ object ServiceBookingRules {
     ) {
         check(!context.invoiceFullyPaid) { "Hóa đơn đã thanh toán đủ, không thể hủy." }
         check(booking.status == ServiceBookingStatus.BOOKED) {
-            "Chỉ lượt đặt đang BOOKED mới được hủy."
+            "Chỉ lượt đang ở trạng thái đã đặt mới được hủy."
         }
         check(OffsetDateTime.parse(booking.startsAt).isAfter(OffsetDateTime.now())) {
             "Không thể hủy dịch vụ đã đến giờ bắt đầu."

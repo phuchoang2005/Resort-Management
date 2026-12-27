@@ -31,7 +31,7 @@ fun ServiceBookingDetailScreen(
         state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         when {
             state.isLoading -> CircularProgressIndicator()
-            state.error != null -> Button(onClick = onRetry) { Text("Thử lại") }
+            state.error != null && state.bookings.isEmpty() -> Button(onClick = onRetry) { Text("Thử lại") }
             state.bookings.isEmpty() -> Text("Bạn chưa có lượt đặt dịch vụ nào.")
             else -> LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 items(state.bookings, key = { it.id }) { booking ->
