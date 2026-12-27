@@ -13,23 +13,20 @@ import org.mobile.resort.core.network.dto.StaffAccountDto
 import org.mobile.resort.core.network.dto.UpdateStaffAccountDto
 
 interface AdminRepository {
-    suspend fun liveRoomTypes(): List<RoomTypeDto> = roomTypes()
-    suspend fun liveSaveRoomType(id: String?, input: RoomTypeInputDto): RoomTypeDto = saveRoomType(id, input)
-    suspend fun liveRooms(): List<AdminRoomDto> = rooms()
-    suspend fun liveSaveRoom(id: String?, input: RoomInputDto): AdminRoomDto = saveRoom(id, input)
-    fun roomTypes(): List<RoomTypeDto>
-    fun saveRoomType(id: String?, input: RoomTypeInputDto): RoomTypeDto
+    suspend fun places(): List<org.mobile.resort.core.network.dto.AdminPlaceDto>
+    suspend fun roomTypes(): List<RoomTypeDto>
+    suspend fun saveRoomType(id: String?, input: RoomTypeInputDto): RoomTypeDto
 
-    fun rooms(): List<AdminRoomDto>
-    fun saveRoom(id: String?, input: RoomInputDto): AdminRoomDto
+    suspend fun rooms(): List<AdminRoomDto>
+    suspend fun saveRoom(id: String?, input: RoomInputDto): AdminRoomDto
 
-    fun services(): List<AdminServiceDto>
-    fun saveService(id: String?, input: ServiceInputDto): AdminServiceDto
+    suspend fun services(): List<AdminServiceDto>
+    suspend fun saveService(id: String?, input: ServiceInputDto): AdminServiceDto
 
-    fun serviceSlots(): List<AdminServiceSlotDto>
-    fun saveServiceSlot(id: String?, input: ServiceSlotInputDto): AdminServiceSlotDto
+    suspend fun serviceSlots(): List<AdminServiceSlotDto>
+    suspend fun saveServiceSlot(id: String?, input: ServiceSlotInputDto): AdminServiceSlotDto
 
-    fun staff(): List<StaffAccountDto>
-    fun createStaff(input: CreateStaffAccountDto): StaffAccountDto
-    fun updateStaff(id: String, input: UpdateStaffAccountDto): StaffAccountDto
+    suspend fun staff(): List<StaffAccountDto>
+    suspend fun createStaff(input: CreateStaffAccountDto): StaffAccountDto
+    suspend fun updateStaff(id: String, input: UpdateStaffAccountDto): StaffAccountDto
 }

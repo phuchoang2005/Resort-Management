@@ -16,7 +16,7 @@ import {
     requestText,
 } from './requests.input.js';
 
-const requestFields = {
+export const requestFields = {
     id: true,
     bookingId: true,
     roomId: true,

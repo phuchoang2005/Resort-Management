@@ -52,3 +52,10 @@ class ResortPlaceDto {
 export class ResortPlacesDto {
   @ApiProperty({ type: [ResortPlaceDto] }) items!: ResortPlaceDto[];
 }
+
+export class StaffDto {
+  @ApiProperty({ format: 'uuid' }) id!: string;
+  @ApiProperty() fullName!: string;
+  @ApiProperty({ format: 'email' }) email!: string;
+  @ApiProperty() active!: boolean;
+}

@@ -8,7 +8,7 @@ type RootLayoutProps = { children: ReactNode };
 export default async function RootLayout({ children }: RootLayoutProps) {
   return (
     <div>
-      <meta name="description" content="Resort administration fixture spike" />
+      <meta name="description" content="Quản lý phòng, dịch vụ và tài khoản nhân viên" />
       <link rel="icon" type="image/png" href="/images/favicon.png" />
       <AuthProvider><main>{children}</main></AuthProvider>
     </div>

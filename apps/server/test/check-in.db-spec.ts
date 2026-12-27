@@ -28,7 +28,7 @@ describe('staff check-in and invoice API against PostgreSQL', () => {
   let booking: Booking;
   let roomTypeId: string;
 
-  beforeAll(async () => {
+  async function startApp() {
     vi.stubEnv('JWT_SECRET', 'phase-one-test-secret-more-than-32-bytes');
     const module = await Test.createTestingModule({ imports: [AppModule] }).compile();
     app = module.createNestApplication({ logger: false });
@@ -38,6 +38,10 @@ describe('staff check-in and invoice API against PostgreSQL', () => {
     prisma = app.get(PrismaService);
     const tokens = app.get(TokenService);
     token = (id) => tokens.sign(id);
+  }
+
+  beforeAll(async () => {
+    await startApp();
     const roomType = await prisma.roomType.create({
       data: { name: 'Check-in test', capacity: 2, nightlyPriceVnd: 900000n },
     });
@@ -56,6 +60,11 @@ describe('staff check-in and invoice API against PostgreSQL', () => {
   });
 
   afterEach(async () => {
+    await prisma.pushJob.deleteMany({ where: { message: { conversation: { bookingId: booking.id } } } });
+    await prisma.message.deleteMany({ where: { conversation: { bookingId: booking.id } } });
+    await prisma.conversation.deleteMany({ where: { bookingId: booking.id } });
+    await prisma.supportRequest.deleteMany({ where: { bookingId: booking.id } });
+    await prisma.paymentRecord.deleteMany({ where: { invoice: { bookingId: booking.id } } });
     await prisma.invoiceItem.deleteMany({ where: { invoice: { bookingId: booking.id } } });
     await prisma.invoice.deleteMany({ where: { bookingId: booking.id } });
     await prisma.booking.delete({ where: { id: booking.id } });
@@ -72,6 +81,123 @@ describe('staff check-in and invoice API against PostgreSQL', () => {
     .post(`${prefix}/staff/bookings/${booking.id}/check-in`).set('Authorization', `Bearer ${token(id)}`);
   const get = (path: string, id: string) => request(app.getHttpServer())
     .get(`${prefix}${path}`).set('Authorization', `Bearer ${token(id)}`);
+
+  const payment = (key: string, actor = staffId, id = booking.id) => request(app.getHttpServer())
+    .post(`${prefix}/staff/bookings/${id}/record-payment`)
+    .set('Authorization', `Bearer ${token(actor)}`).set('Idempotency-Key', key);
+
+  it('checks staff access and rejects client payment overrides', async () => {
+    const key = randomUUID();
+    await payment(key, guestId).send({ method: 'CASH' }).expect(403);
+    await payment('invalid').send({ method: 'CASH' }).expect(400);
+    await payment(key).send({ method: 'CASH', amountVnd: 1 }).expect(400);
+    await payment(key).send({ method: 'CASH', recordedBy: staffId }).expect(400);
+    await payment(key).send({ method: 'CARD' }).expect(400);
+    await payment(key).send({ method: 'TRANSFER' }).expect(409);
+  });
+
+  it('serializes staff payments and replays only the original intent', async () => {
+    await checkIn().expect(200);
+    const [schema] = await prisma.$queryRaw<{ ready: boolean }[]>
+      `SELECT to_regclass('service_bookings') IS NOT NULL AS ready`;
+    if (!schema.ready) {
+      await payment(randomUUID()).send({ method: 'CASH' }).expect(503);
+      expect(await prisma.paymentRecord.count({ where: { invoice: { bookingId: booking.id } } })).toBe(0);
+      return;
+    }
+    const staff = [staffId, 'c1000000-0000-4000-8000-000000000004'];
+    const key = randomUUID();
+    const results = await Promise.all(staff.map(actor => payment(key, actor).send({ method: 'CASH' })));
+    expect(results.map(r => r.status).sort()).toEqual([200, 409]);
+    const winner = results.findIndex(r => r.status === 200);
+    const paid = results[winner].body;
+    expect(paid).toMatchObject({ paidVnd: 1800000, balanceVnd: 0 });
+    expect(await prisma.paymentRecord.count({ where: { invoice: { bookingId: booking.id } } })).toBe(1);
+    expect((await payment(key, staff[winner]).send({ method: 'CASH' }).expect(200)).body).toEqual(paid);
+    const changedMethod = await payment(key, staff[winner]).send({ method: 'TRANSFER' }).expect(409);
+    const changedBooking = await payment(key, staff[winner], randomUUID()).send({ method: 'CASH' }).expect(409);
+    expect(changedMethod.body.error.code).toBe('IDEMPOTENCY_KEY_REUSED');
+    expect(changedBooking.body.error.code).toBe('IDEMPOTENCY_KEY_REUSED');
+    await app.close();
+    await startApp();
+    for (const actor of [guestId, staffId]) {
+      expect((await get(`/bookings/${booking.id}/invoice`, actor).expect(200)).body).toEqual(paid);
+    }
+  });
+
+  const checkOut = (actor = staffId) => request(app.getHttpServer())
+    .post(`${prefix}/staff/bookings/${booking.id}/check-out`).set('Authorization', `Bearer ${token(actor)}`);
+
+  it('rejects unauthorized, closed and unpaid stays without creating cleaning work', async () => {
+    await checkOut(guestId).expect(403);
+    await checkOut().expect(409);
+    await checkIn().expect(200);
+    expect((await checkOut().expect(409)).body.error.code).toBe('PAYMENT_REQUIRED');
+    expect(await prisma.supportRequest.count({ where: { bookingId: booking.id } })).toBe(0);
+    expect(await prisma.room.findUnique({ where: { id: room.id } })).toMatchObject({ status: 'OCCUPIED' });
+    expect(await prisma.booking.findUnique({ where: { id: booking.id } })).toMatchObject({ status: 'CHECKED_IN' });
+  });
+
+  it('rolls back a failed cleaning insert and hands one concurrent checkout to the assignee', async () => {
+    await checkIn().expect(200);
+    const [schema] = await prisma.$queryRaw<{ ready: boolean }[]>
+      `SELECT to_regclass('service_bookings') IS NOT NULL AS ready`;
+    if (!schema.ready) {
+      const invoice = await prisma.invoice.findUniqueOrThrow({ where: { bookingId: booking.id } });
+      await prisma.paymentRecord.create({ data: {
+        invoiceId: invoice.id, amountVnd: booking.totalAmountVnd, method: 'CASH',
+        key: randomUUID(), recordedBy: staffId, response: {},
+      } });
+      await checkOut().expect(503);
+      return;
+    }
+    await payment(randomUUID()).send({ method: 'CASH' }).expect(200);
+    const duplicate = await prisma.supportRequest.create({ data: {
+      bookingId: booking.id, roomId: room.id, type: 'HOUSEKEEPING', source: 'CHECKOUT', description: 'Dọn phòng',
+    } });
+    await checkOut().expect(500);
+    expect(await prisma.booking.findUnique({ where: { id: booking.id } })).toMatchObject({ status: 'CHECKED_IN' });
+    expect(await prisma.room.findUnique({ where: { id: room.id } })).toMatchObject({ status: 'OCCUPIED' });
+    await prisma.supportRequest.delete({ where: { id: duplicate.id } });
+
+    const conversation = await request(app.getHttpServer()).post(`${prefix}/conversations`)
+      .set('Authorization', `Bearer ${token(guestId)}`).send({ peerId: staffId, bookingId: booking.id }).expect(201);
+    const path = `/conversations/${conversation.body.id}/messages`;
+    const send = (key: string) => request(app.getHttpServer()).post(prefix + path)
+      .set('Authorization', `Bearer ${token(guestId)}`).set('Idempotency-Key', key).send({ body: 'Trả phòng' });
+    const originalKey = randomUUID();
+    const original = await send(originalKey).expect(201);
+    const raceKey = randomUUID();
+    const [first, second, message] = await Promise.all([checkOut(), checkOut(), send(raceKey)]);
+    const attempts = [first, second];
+    expect([201, 409]).toContain(message.status);
+    if (message.status === 201) expect((await send(raceKey).expect(201)).body).toEqual(message.body);
+    await send(randomUUID()).expect(409);
+    expect((await send(originalKey).expect(201)).body).toEqual(original.body);
+    expect((await get(path, guestId).expect(200)).body.items).toContainEqual(original.body);
+    expect(attempts.map(r => r.status).sort()).toEqual([200, 409]);
+    expect(attempts.find(r => r.status === 409)?.body.error.code).toBe('INVALID_STATE');
+    const result = attempts.find(r => r.status === 200)!.body;
+    expect(result.booking.status).toBe('CHECKED_OUT');
+    expect(result.room).toMatchObject({ id: room.id, status: 'DIRTY' });
+    expect(result.request).toMatchObject({
+      bookingId: booking.id, roomId: room.id, type: 'HOUSEKEEPING', source: 'CHECKOUT',
+      status: 'NEW', history: [{ fromStatus: null, toStatus: 'NEW' }],
+    });
+    expect(await prisma.supportRequest.count({ where: { bookingId: booking.id } })).toBe(1);
+    const queue = await get('/staff/requests?status=NEW', staffId).expect(200);
+    expect(queue.body.items).toContainEqual(expect.objectContaining({ id: result.request.id }));
+    const action = (name: string, actor = staffId) => request(app.getHttpServer())
+      .post(`${prefix}/staff/requests/${result.request.id}/${name}`).set('Authorization', `Bearer ${token(actor)}`);
+    await action('decline').send({ reason: 'Bận' }).expect(409);
+    await action('claim').expect(200);
+    await action('complete', 'c1000000-0000-4000-8000-000000000004').expect(403);
+    expect(await prisma.room.findUnique({ where: { id: room.id } })).toMatchObject({ status: 'DIRTY' });
+    await action('complete').expect(200);
+    const rooms = await get('/staff/rooms', staffId).expect(200);
+    expect(rooms.body.items).toContainEqual(expect.objectContaining({ id: room.id, status: 'AVAILABLE' }));
+    await checkOut().expect(409);
+  });
 
   async function expectUnchanged(roomStatus: RoomStatus) {
     expect(await prisma.booking.findUniqueOrThrow({ where: { id: booking.id } })).toMatchObject({ status: 'CONFIRMED' });

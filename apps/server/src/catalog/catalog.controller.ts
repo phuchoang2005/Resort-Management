@@ -1,12 +1,13 @@
 import { Body, Controller, Get, Param, Patch, Post, Query, UseGuards } from '@nestjs/common';
-import { ApiBadRequestResponse, ApiBearerAuth, ApiCreatedResponse, ApiOkResponse, ApiQuery, ApiTags } from '@nestjs/swagger';
+import { ApiBadRequestResponse, ApiBearerAuth, ApiCreatedResponse, ApiExtraModels, ApiOkResponse, ApiQuery, ApiTags } from '@nestjs/swagger';
 import { Role } from '@prisma/client';
 import { AuthGuard, Roles } from '../auth/auth.guard.js';
 import { CatalogService } from './catalog.service.js';
-import { ResortPlacesDto, RoomDto, RoomTypeDto } from './catalog.dto.js';
+import { ServiceDto, ServiceSlotDto, StaffDto, ResortPlacesDto, RoomDto, RoomTypeDto } from './catalog.dto.js';
 
 const listOf = (model: string) => ({ schema: { type: 'object', properties: { items: { type: 'array', items: { $ref: `#/components/schemas/${model}` } } } } });
 
+@ApiExtraModels(ServiceDto)
 @ApiTags('catalog')
 @Controller()
 export class CatalogController {
@@ -21,6 +22,7 @@ export class CatalogController {
   places(@Query('category') category: unknown) { return this.catalog.places(category); }
 }
 
+@ApiExtraModels(ServiceDto, ServiceSlotDto, StaffDto)
 @ApiTags('admin catalog')
 @ApiBearerAuth()
 @UseGuards(AuthGuard)
@@ -34,4 +36,46 @@ export class AdminCatalogController {
   @Get('rooms') @ApiOkResponse(listOf('RoomDto')) rooms() { return this.catalog.rooms(); }
   @Post('rooms') @ApiCreatedResponse({ type: RoomDto }) createRoom(@Body() body: unknown) { return this.catalog.createRoom(body); }
   @Patch('rooms/:id') @ApiOkResponse({ type: RoomDto }) updateRoom(@Param('id') id: string, @Body() body: unknown) { return this.catalog.updateRoom(id, body); }
+
+  @Get('services')
+  @ApiOkResponse(listOf('ServiceDto'))
+  services() { return this.catalog.services(false); }
+
+  @Post('services')
+  @ApiCreatedResponse({ type: ServiceDto })
+  createService(@Body() body: unknown) { return this.catalog.createService(body); }
+
+  @Patch('services/:id')
+  @ApiOkResponse({ type: ServiceDto })
+  updateService(@Param('id') id: string, @Body() body: unknown) {
+    return this.catalog.updateService(id, body);
+  }
+
+  @Get('service-slots')
+  @ApiOkResponse(listOf('ServiceSlotDto'))
+  serviceSlots() { return this.catalog.serviceSlots(); }
+
+  @Post('service-slots')
+  @ApiCreatedResponse({ type: ServiceSlotDto })
+  createServiceSlot(@Body() body: unknown) { return this.catalog.createServiceSlot(body); }
+
+  @Patch('service-slots/:id')
+  @ApiOkResponse({ type: ServiceSlotDto })
+  updateServiceSlot(@Param('id') id: string, @Body() body: unknown) {
+    return this.catalog.updateServiceSlot(id, body);
+  }
+
+  @Get('staff')
+  @ApiOkResponse(listOf('StaffDto'))
+  staff() { return this.catalog.staff(); }
+
+  @Post('staff')
+  @ApiCreatedResponse({ type: StaffDto })
+  createStaff(@Body() body: unknown) { return this.catalog.createStaff(body); }
+
+  @Patch('staff/:id')
+  @ApiOkResponse({ type: StaffDto })
+  updateStaff(@Param('id') id: string, @Body() body: unknown) {
+    return this.catalog.updateStaff(id, body);
+  }
 }

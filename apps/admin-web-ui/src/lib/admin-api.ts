@@ -1,8 +1,5 @@
-import fixture from "../../../../fixtures/api/v1/demo-read-models.json";
-
 import type {
   Room,
-  RoomStatus,
   RoomType,
   Service,
   ServiceSlot,
@@ -43,10 +40,11 @@ export type AdminRecordMap = {
   staff: StaffAccount;
 };
 
-export type AdminCatalog = { [K in AdminResource]: AdminRecordMap[K][] };
+export type AdminCatalog = { [K in AdminResource]: AdminRecordMap[K][] } & { places?: { id: string; name: string }[] };
 export type AdminDraft = Record<string, string | number | boolean | null>;
 
 export interface AdminApi {
+  places(): Promise<{ id: string; name: string }[]>;
   list<K extends AdminResource>(resource: K): Promise<AdminRecordMap[K][]>;
   save<K extends AdminResource>(
     resource: K,
@@ -56,15 +54,10 @@ export interface AdminApi {
 }
 
 export function createLiveAdminApi(token: string): AdminApi {
-  const preview = createFakeAdminApi();
-  const paths: Partial<Record<AdminResource, string>> = {
-    roomTypes: "room-types",
-    rooms: "rooms",
-  };
   const base =
     import.meta.env?.VITE_API_BASE_URL ?? "http://localhost:3000/api/v1";
   async function call(path: string, init?: RequestInit): Promise<unknown> {
-    const response = await fetch(`${base}/${path}`, {
+    const response = await fetch(`${base}${path}`, {
       ...init,
       headers: {
         Authorization: `Bearer ${token}`,
@@ -72,29 +65,48 @@ export function createLiveAdminApi(token: string): AdminApi {
         ...init?.headers,
       },
     });
+    if (response.status === 401) throw new Error("UNAUTHENTICATED: Phiên đăng nhập đã hết hạn.");
     const body: unknown = await response.json();
     if (!response.ok) {
       const parsed = parseApiError(body);
-      throw new Error(`${parsed.error.code}: ${parsed.error.message}`);
+      const prefix = response.status === 400 ? "Dữ liệu không hợp lệ" :
+        response.status === 409 ? "Không thể lưu do xung đột" : parsed.error.code;
+      throw new Error(`${prefix}: ${parsed.error.message}`);
     }
     return body;
   }
   return {
+    async places() {
+      return parseAdminList(await call("/resort/places"), item => item as { id: string; name: string }).items;
+    },
     async list(resource) {
-      const path = paths[resource];
-      if (!path) return preview.list(resource);
+      const path = resourcePaths[resource];
       return parseAdminList(
-        await call(`admin/${path}`),
+        await call(path),
         (item) => item as AdminRecordMap[typeof resource],
       ).items;
     },
     async save(resource, draft, id) {
-      const path = paths[resource];
-      if (!path) return preview.save(resource, draft, id);
-      const payload = { ...draft };
-      if (resource === "roomTypes" && !payload.description)
+      const path = resourcePaths[resource];
+      const payload: AdminDraft = { ...draft };
+      delete payload.id;
+      if (resource === "staff" && id) {
+        delete payload.email;
+        delete payload.initialPassword;
+      }
+      if (resource === "serviceSlots") {
+        delete payload.remaining;
+        const time = String(payload.startsAt);
+        if (payload.startsAt && !/(Z|[+-]\d\d:\d\d)$/.test(time))
+          payload.startsAt = (time.length === 16 ? time + ":00" : time) + "+07:00";
+      }
+      if (resource === "services") {
+        if ("description" in draft) payload.description ||= null;
+        if ("meetingPlaceId" in draft) payload.meetingPlaceId ||= null;
+      }
+      if (resource === "roomTypes" && "description" in draft && !payload.description)
         payload.description = null;
-      return (await call(`admin/${path}${id ? `/${id}` : ""}`, {
+      return (await call(`${path}${id ? `/${id}` : ""}`, {
         method: id ? "PATCH" : "POST",
         body: JSON.stringify(payload),
       })) as AdminRecordMap[typeof resource];
@@ -133,33 +145,6 @@ export async function loginAdmin(
   return body.accessToken;
 }
 
-const roomStatuses: RoomStatus[] = [
-  "AVAILABLE",
-  "OCCUPIED",
-  "DIRTY",
-  "MAINTENANCE",
-];
-
-export function createFakeAdminApi(): AdminApi {
-  const records: AdminCatalog = cloneFixture();
-
-  return {
-    async list(resource) {
-      await wait();
-      return structuredClone(records[resource]);
-    },
-    async save(resource, draft, id) {
-      await wait();
-      const record = recordFromDraft(resource, draft, id);
-      const collection = records[resource] as Array<{ id: string }>;
-      const index = collection.findIndex((item) => item.id === record.id);
-      if (index === -1) collection.unshift(record);
-      else collection[index] = record;
-      return structuredClone(record);
-    },
-  };
-}
-
 export function emptyDraft(resource: AdminResource): AdminDraft {
   switch (resource) {
     case "roomTypes":
@@ -167,19 +152,18 @@ export function emptyDraft(resource: AdminResource): AdminDraft {
         name: "",
         description: "",
         capacity: 1,
-        nightlyPriceVnd: 0,
+        nightlyPriceVnd: 1,
         active: true,
       };
     case "rooms":
       return { number: "", roomTypeId: "", status: "AVAILABLE", active: true };
     case "services":
-      return { name: "", description: "", priceVnd: 0, active: true };
+      return { name: "", description: "", priceVnd: 1, active: true, category: "STANDARD", maxParticipants: 1, meetingPlaceId: null };
     case "serviceSlots":
       return {
         serviceId: "",
         startsAt: "",
         capacity: 1,
-        remaining: 1,
         active: true,
       };
     case "staff":
@@ -191,114 +175,12 @@ export function recordDraft(record: { id: string }): AdminDraft {
   const { id: _id, ...draft } = record;
   const values = { ...draft } as AdminDraft;
   if (typeof values.startsAt === "string")
-    values.startsAt = values.startsAt.slice(0, 16);
+    values.startsAt = resortTime(values.startsAt);
   return values;
 }
 
-function cloneFixture(): AdminCatalog {
-  return structuredClone({
-    roomTypes: fixture.roomTypes,
-    rooms: fixture.rooms,
-    services: fixture.services,
-    serviceSlots: fixture.serviceSlots,
-    staff: fixture.staff,
-  }) as AdminCatalog;
-}
 
-function recordFromDraft<K extends AdminResource>(
-  resource: K,
-  draft: AdminDraft,
-  id?: string,
-): AdminRecordMap[K] {
-  const recordId = id ?? crypto.randomUUID();
-  const text = (field: string) => requiredString(draft[field], field);
-  const boolean = (field: string) => draft[field] === true;
-  const number = (field: string, minimum: number) =>
-    requiredNumber(draft[field], field, minimum);
-
-  switch (resource) {
-    case "roomTypes":
-      return {
-        id: recordId,
-        name: text("name"),
-        description: nullableText(draft.description),
-        capacity: number("capacity", 1),
-        nightlyPriceVnd: number("nightlyPriceVnd", 0),
-        active: boolean("active"),
-      } as AdminRecordMap[K];
-    case "rooms": {
-      const status = text("status") as RoomStatus;
-      if (!roomStatuses.includes(status))
-        throw new Error("Trạng thái phòng không hợp lệ.");
-      return {
-        id: recordId,
-        number: text("number"),
-        roomTypeId: text("roomTypeId"),
-        status,
-        active: boolean("active"),
-      } as AdminRecordMap[K];
-    }
-    case "services":
-      return {
-        id: recordId,
-        name: text("name"),
-        description: nullableText(draft.description),
-        priceVnd: number("priceVnd", 0),
-        active: boolean("active"),
-      } as AdminRecordMap[K];
-    case "serviceSlots":
-      return {
-        id: recordId,
-        serviceId: text("serviceId"),
-        startsAt: isoWithOffset(text("startsAt")),
-        capacity: number("capacity", 1),
-        remaining: number("remaining", 0),
-        active: boolean("active"),
-      } as AdminRecordMap[K];
-    case "staff": {
-      const email = text("email");
-      if (!/^\S+@\S+\.\S+$/.test(email)) throw new Error("Email không hợp lệ.");
-      return {
-        id: recordId,
-        fullName: text("fullName"),
-        email,
-        active: boolean("active"),
-      } as AdminRecordMap[K];
-    }
-  }
-}
-
-function requiredString(value: unknown, field: string): string {
-  if (typeof value !== "string" || value.trim().length === 0)
-    throw new Error(`Vui lòng nhập ${field}.`);
-  return value.trim();
-}
-
-function nullableText(value: unknown): string | null {
-  return typeof value === "string" && value.trim().length > 0
-    ? value.trim()
-    : null;
-}
-
-function requiredNumber(
-  value: unknown,
-  field: string,
-  minimum: number,
-): number {
-  const parsed = typeof value === "number" ? value : Number(value);
-  if (!Number.isFinite(parsed) || parsed < minimum || !Number.isInteger(parsed))
-    throw new Error(`${field} phải là số nguyên từ ${minimum}.`);
-  return parsed;
-}
-
-function isoWithOffset(value: string): string {
-  if (
-    !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?([+-]\d{2}:\d{2}|Z)?$/.test(value)
-  )
-    throw new Error("Thời điểm không hợp lệ.");
-  return /([+-]\d{2}:\d{2}|Z)$/.test(value) ? value : `${value}:00+07:00`;
-}
-
-function wait() {
-  return new Promise<void>((resolve) => window.setTimeout(resolve, 180));
+export function resortTime(iso: string) {
+  const date = new Date(iso);
+  return new Date(date.getTime() + 7 * 3600000).toISOString().slice(0, 19);
 }

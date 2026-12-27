@@ -1,13 +1,14 @@
-import { Controller, Get, HttpCode, Param, Post, Query, UseGuards } from '@nestjs/common';
+import { SupportRequestDto } from '../requests/requests.dto.js';
+import { Body, Headers, Req, Controller, Get, HttpCode, Param, Post, Query, UseGuards } from '@nestjs/common';
 import {
-  ApiBadRequestResponse, ApiBearerAuth, ApiConflictResponse, ApiForbiddenResponse,
+  ApiBody, ApiHeader, ApiBadRequestResponse, ApiBearerAuth, ApiConflictResponse, ApiForbiddenResponse,
   ApiNotFoundResponse, ApiOkResponse, ApiProperty, ApiQuery, ApiTags, ApiUnauthorizedResponse,
   PickType,
 } from '@nestjs/swagger';
 import { BookingStatus, Role } from '@prisma/client';
-import { AuthGuard, Roles } from '../auth/auth.guard.js';
+import { AuthGuard, Roles, type AuthenticatedRequest } from '../auth/auth.guard.js';
 import { RoomDto, RoomTypeDto } from '../catalog/catalog.dto.js';
-import { BookingDto } from './bookings.controller.js';
+import { BookingDto, InvoiceDto } from './bookings.controller.js';
 import { BookingsService } from './bookings.service.js';
 
 class StaffBookingDto extends BookingDto {
@@ -36,6 +37,10 @@ class CheckInDto {
   @ApiProperty({ type: CheckedInRoomDto }) room!: CheckedInRoomDto;
 }
 
+class CheckOutDto extends CheckInDto {
+  @ApiProperty({ type: SupportRequestDto }) request!: SupportRequestDto;
+}
+
 @ApiTags('staff bookings')
 @ApiBearerAuth()
 @ApiUnauthorizedResponse({ description: 'UNAUTHENTICATED' })
@@ -59,6 +64,36 @@ export class StaffBookingsController {
   @ApiOkResponse({ type: StaffRoomsDto })
   rooms() {
     return this.bookings.staffRooms();
+  }
+
+  @Post('bookings/:id/record-payment')
+  @HttpCode(200)
+  @ApiHeader({ name: 'Idempotency-Key', required: true, schema: { type: 'string', format: 'uuid' } })
+  @ApiBody({ schema: {
+    type: 'object', required: ['method'], additionalProperties: false,
+    properties: { method: { type: 'string', enum: ['CASH', 'TRANSFER'] } },
+  } })
+  @ApiOkResponse({ type: InvoiceDto })
+  @ApiBadRequestResponse({ description: 'VALIDATION_ERROR' })
+  @ApiNotFoundResponse({ description: 'NOT_FOUND' })
+  @ApiConflictResponse({ description: 'INVALID_STATE / IDEMPOTENCY_KEY_REUSED' })
+  recordPayment(
+    @Req() request: AuthenticatedRequest,
+    @Param('id') id: string,
+    @Headers('idempotency-key') key: string | undefined,
+    @Body() body: unknown,
+  ) {
+    return this.bookings.recordPayment(request.user.id, id, key, body);
+  }
+
+  @Post('bookings/:id/check-out')
+  @HttpCode(200)
+  @ApiOkResponse({ type: CheckOutDto })
+  @ApiBadRequestResponse({ description: 'VALIDATION_ERROR' })
+  @ApiNotFoundResponse({ description: 'NOT_FOUND' })
+  @ApiConflictResponse({ description: 'PAYMENT_REQUIRED / INVALID_STATE' })
+  checkOut(@Param('id') id: string) {
+    return this.bookings.checkOut(id);
   }
 
   @Post('bookings/:id/check-in')

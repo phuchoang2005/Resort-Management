@@ -2,6 +2,7 @@ package org.mobile.resort.core.model
 
 enum class BookingStatus { CONFIRMED, CHECKED_IN, CHECKED_OUT, CANCELLED }
 
+@kotlinx.serialization.Serializable
 enum class RoomStatus { AVAILABLE, OCCUPIED, DIRTY, MAINTENANCE }
 
 enum class ServiceBookingStatus { BOOKED, DONE, CANCELLED }

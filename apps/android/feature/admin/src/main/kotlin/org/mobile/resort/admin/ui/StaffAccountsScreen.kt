@@ -42,11 +42,10 @@ private fun StaffEditor(
     EditorDialog(if (item == null) "Thêm nhân viên" else "Sửa nhân viên", onDismiss, {
         if (item == null) onCreate(CreateStaffAccountDto(name, email, initialPassword, active))
         else onUpdate(item.id, UpdateStaffAccountDto(name, active))
-        onDismiss()
     }) {
         OutlinedTextField(name, { name = it }, label = { Text("Họ tên") })
         OutlinedTextField(email, { email = it }, enabled = item == null, label = { Text("Email") })
-        if (item == null) OutlinedTextField(initialPassword, { initialPassword = it }, label = { Text("Mật khẩu khởi tạo") })
+        if (item == null) OutlinedTextField(initialPassword, visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(), onValueChange = { initialPassword = it }, label = { Text("Mật khẩu khởi tạo") })
         Checkbox(checked = active, onCheckedChange = { active = it })
         Text("Đang hoạt động")
     }

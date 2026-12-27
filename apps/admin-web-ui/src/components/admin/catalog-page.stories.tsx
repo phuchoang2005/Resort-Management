@@ -3,7 +3,7 @@ import fixture from "../../../../../fixtures/api/v1/demo-read-models.json";
 import type { AdminCatalog } from "../../lib/admin-api";
 import { CatalogPage } from "./catalog-client";
 
-const catalog = fixture as AdminCatalog;
+const catalog = { ...fixture, services: fixture.services.map(item => ({ ...item, category: "STANDARD", meetingPlaceId: null, maxParticipants: 1 })) } as AdminCatalog;
 
 const meta = {
   title: "Admin/Catalog",

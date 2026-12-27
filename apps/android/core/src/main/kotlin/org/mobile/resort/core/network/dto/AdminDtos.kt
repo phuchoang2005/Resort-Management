@@ -2,10 +2,12 @@ package org.mobile.resort.core.network.dto
 
 import org.mobile.resort.core.model.RoomStatus
 
+@kotlinx.serialization.Serializable
 data class AdminListDto<T>(
     val items: List<T>,
 )
 
+@kotlinx.serialization.Serializable
 data class RoomTypeDto(
     val id: String,
     val name: String,
@@ -15,6 +17,7 @@ data class RoomTypeDto(
     val active: Boolean,
 )
 
+@kotlinx.serialization.Serializable
 data class RoomTypeInputDto(
     val name: String,
     val description: String?,
@@ -23,6 +26,7 @@ data class RoomTypeInputDto(
     val active: Boolean,
 )
 
+@kotlinx.serialization.Serializable
 data class AdminRoomDto(
     val id: String,
     val number: String,
@@ -31,6 +35,7 @@ data class AdminRoomDto(
     val active: Boolean,
 )
 
+@kotlinx.serialization.Serializable
 data class RoomInputDto(
     val number: String,
     val roomTypeId: String,
@@ -38,21 +43,30 @@ data class RoomInputDto(
     val active: Boolean,
 )
 
+@kotlinx.serialization.Serializable
 data class AdminServiceDto(
     val id: String,
     val name: String,
     val description: String?,
     val priceVnd: Long,
     val active: Boolean,
+    val category: String = "STANDARD",
+    val meetingPlaceId: String? = null,
+    val maxParticipants: Int = 1,
 )
 
+@kotlinx.serialization.Serializable
 data class ServiceInputDto(
     val name: String,
     val description: String?,
     val priceVnd: Long,
     val active: Boolean,
+    val category: String = "STANDARD",
+    val meetingPlaceId: String? = null,
+    val maxParticipants: Int = 1,
 )
 
+@kotlinx.serialization.Serializable
 data class AdminServiceSlotDto(
     val id: String,
     val serviceId: String,
@@ -62,6 +76,7 @@ data class AdminServiceSlotDto(
     val active: Boolean,
 )
 
+@kotlinx.serialization.Serializable
 data class ServiceSlotInputDto(
     val serviceId: String,
     val startsAt: String,
@@ -69,6 +84,7 @@ data class ServiceSlotInputDto(
     val active: Boolean,
 )
 
+@kotlinx.serialization.Serializable
 data class StaffAccountDto(
     val id: String,
     val fullName: String,
@@ -76,6 +92,7 @@ data class StaffAccountDto(
     val active: Boolean,
 )
 
+@kotlinx.serialization.Serializable
 data class CreateStaffAccountDto(
     val fullName: String,
     val email: String,
@@ -83,7 +100,11 @@ data class CreateStaffAccountDto(
     val active: Boolean,
 )
 
+@kotlinx.serialization.Serializable
 data class UpdateStaffAccountDto(
     val fullName: String,
     val active: Boolean,
 )
+
+@kotlinx.serialization.Serializable
+data class AdminPlaceDto(val id: String, val name: String)
