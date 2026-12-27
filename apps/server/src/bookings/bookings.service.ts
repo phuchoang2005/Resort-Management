@@ -1,4 +1,4 @@
-import { ConflictException, Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
+import { ServiceUnavailableException, ConflictException, Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
 import { Booking, BookingStatus, InvoiceItemType, Prisma, RoomStatus } from '@prisma/client';
 import { createHash, randomUUID } from 'node:crypto';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -44,6 +44,42 @@ function staffBookingJson(row: Prisma.BookingGetPayload<{ include: typeof staffB
   return { ...bookingJson(row), guestName: row.guest.fullName, roomNumber: row.room.number };
 }
 const overlap = (from: Date, to: Date): Prisma.BookingWhereInput => ({ status: { in: [BookingStatus.CONFIRMED, BookingStatus.CHECKED_IN] }, checkInDate: { lt: to }, checkOutDate: { gt: from } });
+
+async function readInvoice(db: Prisma.TransactionClient, bookingId: string) {
+  const invoice = await db.invoice.findUnique({
+    where: { bookingId },
+    include: {
+      items: { orderBy: [{ type: 'asc' }, { id: 'asc' }] },
+      payment: { select: { amountVnd: true } },
+    },
+  });
+  if (!invoice) throw new NotFoundException(err('NOT_FOUND', 'Chưa có hóa đơn cho booking'));
+
+  const totalVnd = moneyJson(invoice.items.reduce((sum, item) => item.active ? sum + item.amountVnd : sum, 0n));
+  const paidVnd = moneyJson(invoice.payment?.amountVnd ?? 0n);
+  const result = {
+    bookingId,
+    items: invoice.items.map(({ id, type, referenceId, amountVnd, active }) => ({
+      id, type, referenceId, amountVnd: moneyJson(amountVnd), active,
+    })),
+    totalVnd,
+    paidVnd,
+    balanceVnd: totalVnd - paidVnd,
+  };
+  return { invoiceId: invoice.id, result };
+}
+
+// Replace this adapter with the PB-16 Prisma model when TV3's migration lands.
+async function hasPendingServices(tx: Prisma.TransactionClient, bookingId: string) {
+  const [schema] = await tx.$queryRaw<{ ready: boolean }[]>
+    `SELECT to_regclass('service_bookings') IS NOT NULL AS ready`;
+  if (!schema.ready) throw new ServiceUnavailableException(err('SERVICE_UNAVAILABLE', 'Chưa có dữ liệu lượt dịch vụ'));
+  const [state] = await tx.$queryRaw<{ pending: boolean }[]>`
+    SELECT EXISTS (
+      SELECT 1 FROM service_bookings WHERE booking_id = ${bookingId}::uuid AND status = 'BOOKED'
+    ) AS pending`;
+  return state.pending;
+}
 
 @Injectable()
 export class BookingsService {
@@ -119,22 +155,44 @@ export class BookingsService {
     if (!booking) throw missing();
     assertBookingAccess(request.user, booking.guestId);
 
-    const invoice = await this.prisma.invoice.findUnique({
-      where: { bookingId: id },
-      include: { items: { orderBy: [{ type: 'asc' }, { id: 'asc' }] } },
-    });
-    if (!invoice) throw new NotFoundException(err('NOT_FOUND', 'Chưa có hóa đơn cho booking'));
+    return (await readInvoice(this.prisma, id)).result;
+  }
 
-    const totalVnd = moneyJson(invoice.items.reduce((sum, item) => item.active ? sum + item.amountVnd : sum, 0n));
-    return {
-      bookingId: id,
-      items: invoice.items.map(({ id, type, referenceId, amountVnd, active }) => ({
-        id, type, referenceId, amountVnd: moneyJson(amountVnd), active,
-      })),
-      totalVnd,
-      paidVnd: 0,
-      balanceVnd: totalVnd,
-    };
+  async recordPayment(staffId: string, id: string, key: string | undefined, body: unknown) {
+    if (!uuid.test(id) || !key || !uuid.test(key)) throw validationError();
+    if (!body || typeof body !== 'object' || Object.keys(body).length !== 1 || !Object.hasOwn(body, 'method')) {
+      throw validationError();
+    }
+    const method = (body as Record<string, unknown>).method;
+    if (method !== 'CASH' && method !== 'TRANSFER') throw validationError();
+    const invalid = () => new ConflictException(err('INVALID_STATE', 'Không thể thu tiền cho booking ở trạng thái hiện tại'));
+    const bookingId = id.toLowerCase();
+
+    return this.prisma.$transaction(async (tx) => {
+      // Serialize retries even when the same staff key targets different bookings.
+      await tx.$queryRaw`SELECT id FROM users WHERE id = ${staffId}::uuid FOR UPDATE`;
+      const previous = await tx.paymentRecord.findUnique({
+        where: { recordedBy_key: { recordedBy: staffId, key } },
+        include: { invoice: { select: { bookingId: true } } },
+      });
+      if (previous) {
+        if (previous.invoice.bookingId !== bookingId || previous.method !== method) throw reused();
+        return previous.response;
+      }
+
+      await tx.$queryRaw`SELECT id FROM bookings WHERE id = ${bookingId}::uuid FOR UPDATE`;
+      const booking = await tx.booking.findUnique({ where: { id: bookingId } });
+      if (!booking) throw missing();
+      if (booking.status !== BookingStatus.CHECKED_IN) throw invalid();
+      const { invoiceId, result } = await readInvoice(tx, bookingId);
+      if (result.paidVnd || result.balanceVnd <= 0 || await hasPendingServices(tx, bookingId)) throw invalid();
+
+      const response = { ...result, paidVnd: result.totalVnd, balanceVnd: 0 };
+      await tx.paymentRecord.create({
+        data: { invoiceId, amountVnd: BigInt(result.balanceVnd), method, recordedBy: staffId, key, response },
+      });
+      return response;
+    });
   }
 
   async available(query: Record<string, unknown>) {

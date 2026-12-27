@@ -44,6 +44,7 @@ model User {
   assignedRequests SupportRequest[] @relation("RequestAssignee")
   requestHistory RequestHistory[]
   requestKeys    RequestKey[]
+  payments       PaymentRecord[]
 
   @@map("users")
 }
@@ -128,6 +129,8 @@ model Invoice {
   bookingId String        @unique @map("booking_id") @db.Uuid
   booking   Booking       @relation(fields: [bookingId], references: [id])
   items     InvoiceItem[]
+
+  payment PaymentRecord?
 
   @@map("invoices")
 }
@@ -377,4 +380,25 @@ model RequestKey {
 
   @@id([guestId, key])
   @@map("request_keys")
+}
+
+enum PaymentMethod {
+  CASH
+  TRANSFER
+}
+
+model PaymentRecord {
+  id         String        @id @default(uuid()) @db.Uuid
+  invoiceId  String        @unique @map("invoice_id") @db.Uuid
+  invoice    Invoice       @relation(fields: [invoiceId], references: [id])
+  amountVnd  BigInt        @map("amount_vnd")
+  method     PaymentMethod
+  recordedBy String        @map("recorded_by") @db.Uuid
+  staff      User          @relation(fields: [recordedBy], references: [id])
+  recordedAt DateTime      @default(now()) @map("recorded_at") @db.Timestamptz(3)
+  key        String        @db.Uuid
+  response   Json
+
+  @@unique([recordedBy, key])
+  @@map("payment_records")
 }

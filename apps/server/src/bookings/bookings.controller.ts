@@ -25,7 +25,7 @@ class InvoiceItemDto {
   @ApiProperty() active!: boolean;
 }
 
-class InvoiceDto {
+export class InvoiceDto {
   @ApiProperty({ format: 'uuid' }) bookingId!: string;
   @ApiProperty({ type: [InvoiceItemDto] }) items!: InvoiceItemDto[];
   @ApiProperty({ type: 'integer' }) totalVnd!: number;
