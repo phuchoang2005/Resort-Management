@@ -4,6 +4,7 @@ import org.mobile.resort.core.model.Role
 import org.mobile.resort.core.session.Session
 
 const val LOGIN = "login"
+internal const val REGISTER = "register"
 const val GUEST = "guest"
 const val STAFF = "staff"
 const val ADMIN = "admin"

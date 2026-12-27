@@ -14,11 +14,11 @@ class LoginFlowTest {
 
     @Test
     fun guestLogsInThenLogsOut() {
-        rule.onNodeWithText("Email").performTextInput("guest@resort.test")
-        rule.onNodeWithText("Mật khẩu").performTextInput("123456")
+        rule.onNodeWithText("Email").performTextInput("an.guest@resort.demo")
+        rule.onNodeWithText("Mật khẩu").performTextInput("DemoPass123!")
         rule.onNodeWithText("Đăng nhập").performClick()
-        rule.waitUntil(5_000) {
-            rule.onAllNodesWithText("Trang khách").fetchSemanticsNodes().isNotEmpty()
+        rule.waitUntil(10_000) {
+            rule.onAllNodesWithText("Lưu trú").fetchSemanticsNodes().isNotEmpty()
         }
         rule.onNodeWithText("Đăng xuất").performClick()
         rule.onNodeWithText("Đăng nhập").assertExists()

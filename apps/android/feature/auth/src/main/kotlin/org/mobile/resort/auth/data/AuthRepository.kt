@@ -6,6 +6,7 @@ import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
 import io.ktor.http.contentType
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -17,12 +18,7 @@ import org.mobile.resort.core.session.Session
 
 class AuthRepository {
     suspend fun login(email: String, password: String): Result<Session> = runCatching {
-        val response = ApiClientFactory.client.post("${ApiClientFactory.baseUrl}/auth/login") {
-            contentType(ContentType.Application.Json)
-            setBody(buildJsonObject { put("email", email.trim()); put("password", password) }.toString())
-        }
-        val body = response.bodyAsText()
-        if (response.status.value !in 200..299) throw ApiErrorMapper.parse(response.status.value, body)
+        val body = post("login", buildJsonObject { put("email", email.trim()); put("password", password) })
         val json = Json.parseToJsonElement(body).jsonObject
         val user = json.getValue("user").jsonObject
         Session(
@@ -31,5 +27,24 @@ class AuthRepository {
             Role.valueOf(user.getValue("role").jsonPrimitive.content),
             json.getValue("accessToken").jsonPrimitive.content,
         )
+    }
+
+    suspend fun register(fullName: String, email: String, password: String): Result<Unit> = runCatching {
+        post("register", buildJsonObject {
+            put("fullName", fullName.trim())
+            put("email", email.trim())
+            put("password", password)
+        })
+        Unit
+    }
+
+    private suspend fun post(path: String, json: JsonObject): String {
+        val response = ApiClientFactory.client.post("${ApiClientFactory.baseUrl}/auth/$path") {
+            contentType(ContentType.Application.Json)
+            setBody(json.toString())
+        }
+        val body = response.bodyAsText()
+        if (response.status.value !in 200..299) throw ApiErrorMapper.parse(response.status.value, body)
+        return body
     }
 }
