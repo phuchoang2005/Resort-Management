@@ -32,6 +32,7 @@ private fun SearchRoomsDateErrorPreview() {
             onBook = {},
             onBookingDismissed = {},
             onBookingShown = {},
+            onOpenBooking = {},
         )
     }
 }
@@ -55,6 +56,7 @@ private fun SearchRoomsEmptyPreview() {
             onBook = {},
             onBookingDismissed = {},
             onBookingShown = {},
+            onOpenBooking = {},
         )
     }
 }

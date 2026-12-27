@@ -7,11 +7,14 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -33,6 +36,7 @@ import org.mobile.resort.core.ui.Error
 import org.mobile.resort.core.ui.ErrorView
 import org.mobile.resort.core.ui.Loading
 import org.mobile.resort.core.ui.LoadingView
+import org.mobile.resort.core.util.formatVnd
 
 @Composable
 fun BookingDetailScreen(
@@ -45,10 +49,9 @@ fun BookingDetailScreen(
     modifier: Modifier = Modifier,
 ) {
     Column(
-        modifier.fillMaxSize().safeDrawingPadding().padding(24.dp),
+        modifier.fillMaxSize().padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text("Chi tiết đơn đặt phòng", style = MaterialTheme.typography.headlineSmall)
         Box(Modifier.weight(1f).fillMaxWidth()) {
             when (val booking = state.booking) {
                 Loading -> LoadingView()
@@ -71,17 +74,29 @@ private fun BookingDetailContent(
     onOpenInvoice: (String) -> Unit,
 ) {
     val nights = ChronoUnit.DAYS.between(booking.checkIn, booking.checkOut)
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(booking.code, Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
             StatusLabel(booking.status)
         }
-        DetailRow("Ngày đến", formatDate(booking.checkIn))
-        DetailRow("Ngày đi", formatDate(booking.checkOut))
-        DetailRow("Số đêm", "$nights")
-        DetailRow("Số khách", "${booking.guests}")
-        DetailRow("Giá một đêm", formatVnd(booking.nightlyPriceSnapshotVnd))
-        DetailRow("Tổng tiền", formatVnd(booking.totalAmountVnd))
+        Card {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                DetailRow("Ngày đến", formatDate(booking.checkIn))
+                DetailRow("Ngày đi", formatDate(booking.checkOut))
+                DetailRow("Số đêm", "$nights")
+                DetailRow("Số khách", "${booking.guests}")
+                DetailRow("Giá một đêm", formatVnd(booking.nightlyPriceSnapshotVnd))
+                HorizontalDivider()
+                Row {
+                    Text("Tổng tiền", Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        formatVnd(booking.totalAmountVnd),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                }
+            }
+        }
         if (booking.status == BookingStatus.CONFIRMED) {
             OutlinedButton(
                 onClick = onCancelClick,
@@ -96,7 +111,7 @@ private fun BookingDetailContent(
 }
 
 @Composable
-private fun DetailRow(label: String, value: String) {
+internal fun DetailRow(label: String, value: String) {
     Row {
         Text(label, Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(value, style = MaterialTheme.typography.bodyLarge)

@@ -10,9 +10,8 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.navigation
 import androidx.navigation.navArgument
+import java.time.LocalDate
 import org.mobile.resort.AppContainer
-import org.mobile.resort.core.model.RequestType
-import org.mobile.resort.services.ui.ServiceCatalogRoute
 import org.mobile.resort.booking.ui.BookingDetailRoute
 import org.mobile.resort.booking.ui.BookingDetailViewModel
 import org.mobile.resort.booking.ui.InvoiceRoute
@@ -20,13 +19,16 @@ import org.mobile.resort.booking.ui.InvoiceViewModel
 import org.mobile.resort.booking.ui.MyBookingsRoute
 import org.mobile.resort.booking.ui.MyBookingsViewModel
 import org.mobile.resort.booking.ui.SearchRoomsRoute
+import org.mobile.resort.booking.ui.SearchRoomsUiState
 import org.mobile.resort.booking.ui.SearchRoomsViewModel
+import org.mobile.resort.core.model.RequestType
 import org.mobile.resort.requests.ui.CreateRequestRoute
 import org.mobile.resort.requests.ui.CreateRequestViewModel
 import org.mobile.resort.requests.ui.MyRequestsRoute
 import org.mobile.resort.requests.ui.MyRequestsViewModel
 import org.mobile.resort.requests.ui.RequestDetailRoute
 import org.mobile.resort.requests.ui.RequestDetailViewModel
+import org.mobile.resort.services.ui.ServiceCatalogRoute
 
 fun NavGraphBuilder.guestGraph(
     navController: NavController,
@@ -46,9 +48,15 @@ fun NavGraphBuilder.guestGraph(
         }
         composable(GUEST_STAY_SEARCH) {
             val vm: SearchRoomsViewModel = viewModel(factory = viewModelFactory {
-                initializer { SearchRoomsViewModel(container.bookingFeatureFactory.repository) }
+                initializer {
+                    val today = LocalDate.now()
+                    val initial = SearchRoomsUiState(checkIn = today, checkOut = today.plusDays(2), guests = 2)
+                    SearchRoomsViewModel(container.bookingFeatureFactory.repository, initial).also { it.search() }
+                }
             })
-            SearchRoomsRoute(vm)
+            SearchRoomsRoute(vm, onOpenBooking = { id ->
+                navController.navigate(stayDetail(id)) { popUpTo(GUEST_STAY_SEARCH) { inclusive = true } }
+            })
         }
         composable(GUEST_STAY_DETAIL, arguments = listOf(navArgument("bookingId") { type = NavType.StringType })) { entry ->
             val id = entry.arguments?.getString("bookingId").orEmpty()

@@ -4,14 +4,15 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Button
+import androidx.compose.material3.Card
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -43,6 +44,7 @@ import org.mobile.resort.core.ui.Error
 import org.mobile.resort.core.ui.ErrorView
 import org.mobile.resort.core.ui.Loading
 import org.mobile.resort.core.ui.LoadingView
+import org.mobile.resort.core.ui.PrimaryActionButton
 
 @Composable
 fun SearchRoomsScreen(
@@ -55,37 +57,28 @@ fun SearchRoomsScreen(
     onBook: () -> Unit,
     onBookingDismissed: () -> Unit,
     onBookingShown: () -> Unit,
+    onOpenBooking: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(
-        modifier.fillMaxSize().safeDrawingPadding().padding(24.dp),
+    LazyColumn(
+        modifier.fillMaxSize(),
+        contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text("Tìm phòng", style = MaterialTheme.typography.headlineSmall)
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            DateField("Ngày đến", state.checkIn, state.checkInError, onCheckInChange, Modifier.weight(1f))
-            DateField("Ngày đi", state.checkOut, state.checkOutError, onCheckOutChange, Modifier.weight(1f))
-        }
-        GuestsStepper(state.guests, onGuestsChange)
-        Button(onClick = onSearch, enabled = state.results != Loading, modifier = Modifier.fillMaxWidth()) {
-            Text("Tìm phòng")
-        }
-        Box(Modifier.weight(1f).fillMaxWidth()) {
-            when (val results = state.results) {
-                null -> EmptyView("Chọn ngày và số khách để xem phòng trống")
-                Loading -> LoadingView()
-                Empty -> EmptyView("Không còn phòng phù hợp trong khoảng ngày này")
-                is Error -> ErrorView(results, onRetry = onSearch)
-                is Content -> LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    items(results.data, key = { it.id }) { room ->
-                        AvailableRoomCard(room, Modifier.clickable(onClickLabel = "Đặt phòng") { onRoomSelected(room) })
-                    }
-                }
+        item { SearchForm(state, onCheckInChange, onCheckOutChange, onGuestsChange, onSearch) }
+        when (val results = state.results) {
+            null -> item { EmptyView("Bấm Tìm phòng để xem phòng trống", Modifier.height(160.dp)) }
+            Loading -> item { LoadingView(Modifier.height(160.dp)) }
+            Empty -> item { EmptyView("Không còn phòng phù hợp trong khoảng ngày này", Modifier.height(160.dp)) }
+            is Error -> item { ErrorView(results, onRetry = onSearch, Modifier.height(160.dp)) }
+            is Content -> {
+                item { Text("${results.data.size} phòng trống", style = MaterialTheme.typography.titleMedium) }
+                items(results.data, key = { it.id }) { room -> AvailableRoomCard(room, onClick = { onRoomSelected(room) }) }
             }
         }
     }
     state.selectedRoom?.let { room ->
-        BookingConfirmDialog(
+        RoomDetailSheet(
             room = room,
             guests = state.guests,
             isSubmitting = state.isSubmitting,
@@ -94,7 +87,29 @@ fun SearchRoomsScreen(
             onDismiss = onBookingDismissed,
         )
     }
-    state.createdBooking?.let { BookingSuccessDialog(it, onDismiss = onBookingShown) }
+    state.createdBooking?.let { booking ->
+        BookingSuccessDialog(booking, onOpenBooking = { onOpenBooking(booking.id) }, onDismiss = onBookingShown)
+    }
+}
+
+@Composable
+private fun SearchForm(
+    state: SearchRoomsUiState,
+    onCheckInChange: (LocalDate) -> Unit,
+    onCheckOutChange: (LocalDate) -> Unit,
+    onGuestsChange: (Int) -> Unit,
+    onSearch: () -> Unit,
+) {
+    Card {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                DateField("Ngày đến", state.checkIn, state.checkInError, onCheckInChange, Modifier.weight(1f))
+                DateField("Ngày đi", state.checkOut, state.checkOutError, onCheckOutChange, Modifier.weight(1f))
+            }
+            GuestsStepper(state.guests, onGuestsChange)
+            PrimaryActionButton("Tìm phòng", onSearch, enabled = state.results != Loading)
+        }
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

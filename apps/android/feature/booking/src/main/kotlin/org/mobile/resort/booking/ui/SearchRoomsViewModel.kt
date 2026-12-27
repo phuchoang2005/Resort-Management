@@ -19,8 +19,11 @@ import org.mobile.resort.core.ui.UiState
 const val MIN_GUESTS = 1
 const val MAX_GUESTS = 10
 
-class SearchRoomsViewModel(private val repository: BookingRepository) : ViewModel() {
-    private val _state = MutableStateFlow(SearchRoomsUiState())
+class SearchRoomsViewModel(
+    private val repository: BookingRepository,
+    initial: SearchRoomsUiState = SearchRoomsUiState(),
+) : ViewModel() {
+    private val _state = MutableStateFlow(initial)
     val state: StateFlow<SearchRoomsUiState> = _state
 
     fun onCheckInChange(value: LocalDate) =
