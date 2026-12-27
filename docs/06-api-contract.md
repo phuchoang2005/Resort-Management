@@ -30,8 +30,8 @@ Trả object trực tiếp hoặc danh sách `{ items: [...] }`. Không bọc nh
 | Nhân viên | `GET /staff/bookings?date=&status=` | bộ lọc tùy chọn | danh sách vận hành |
 | Nhân viên | `POST /staff/bookings/{id}/check-in` | — | booking `CHECKED_IN`, room `OCCUPIED` |
 | Khách sở hữu/nhân viên | `GET /bookings/{id}/invoice` | — | items, totalVnd, paidVnd, balanceVnd |
-| Nhân viên | `POST /staff/bookings/{id}/record-payment` | `method: CASH/TRANSFER` | ghi toàn bộ `balanceVnd`, header `Idempotency-Key` bắt buộc |
-| Nhân viên | `POST /staff/bookings/{id}/check-out` | — | booking `CHECKED_OUT`, room `DIRTY`, request dọn phòng |
+| Nhân viên | `POST /staff/bookings/{id}/record-payment` | `method: CASH/TRANSFER` | trả trực tiếp `Invoice` sau khi thu đủ, header `Idempotency-Key` bắt buộc |
+| Nhân viên | `POST /staff/bookings/{id}/check-out` | — | trả `{ booking, room, request }` với `CHECKED_OUT`, `DIRTY`, `NEW` |
 | Đã đăng nhập | `GET /messaging/contacts?bookingId=` | booking tùy theo cặp | `items[{id,fullName,role}]` gồm người có thể nhắn trong ngữ cảnh đã chọn |
 | Đã đăng nhập | `POST /conversations` | `peerId, bookingId?` | mở lại cặp đã có (200) hoặc tạo (201), trả Conversation |
 | Thành viên | `GET /conversations` | — | danh sách hội thoại của phiên hiện tại |
@@ -165,3 +165,15 @@ Content-Type: application/json
 ## Quy trình chốt contract
 
 Tuần 1, nhóm chốt tên field/path, enum, ví dụ JSON và fixture để làm **UI tương tác trước**; chưa cần triển khai nghiệp vụ server. Ứng dụng Android và WebUI tạo fake repository theo đúng shape response, không hardcode dữ liệu trong Screen. Từ tuần 3, NestJS dựng DTO và xuất OpenAPI bằng `@nestjs/swagger`; file xuất từ server (hoặc endpoint Swagger của môi trường demo) là đặc tả máy đọc được. Bảng endpoint và quy tắc trong trang này là mốc phạm vi; khi thay tên field/path, sửa DTO, ví dụ request/response và trang này trong cùng PR. Mỗi endpoint có một fixture thành công và ít nhất một fixture lỗi nghiệp vụ trong repo; không để client Android, server và WebUI tự đoán tên field hoặc enum.
+
+### S4-01 · Bàn giao TV3 và TV4 (Sprint 4)
+
+[OpenAPI và ví dụ 200, 400, 403, 409 cho từng POST](s4-01.openapi.json). Tại `e546888`, Prisma có ServiceSlot nhưng còn thiếu ServiceBooking và liên kết phí. Tách nền S3-03 trước PB-27. TV3 xác nhận ngày có thể chạy trên PostgreSQL và TV4 xác nhận payload trước khi tích hợp.
+
+1. TV3 merge migration PB-16 tạo ServiceBooking, index (slotId, status), FK unique nullable InvoiceItem.serviceBookingId và API đọc lượt. Kiểm tra một lượt BOOKED liên kết đúng một phí trên cùng booking, sau khi hủy phí chuyển active=false. Cho phép slotId null cho CUSTOM.
+2. TV6 merge migration PaymentRecord unique theo invoice và khóa retry, sau đó migration giới hạn một request CHECKOUT mỗi booking. TV3 thêm migration PB-27 sau nền PB-16, dùng lại lượt và liên kết phí khi nhận báo giá.
+3. TV3 và TV6 khóa phòng trước booking nếu cần cả hai. Mọi thay đổi phí, hoàn tất lượt, thu tiền và trả phòng đều khóa cùng hàng booking trong transaction, đọc lại trạng thái kỳ ở, lượt và thanh toán trước khi ghi. Khi cần slot, khóa slot sau booking rồi tính lại sức chứa. Tạo lượt và phí hoặc hủy lượt và vô hiệu phí cùng transaction. Từ chối thay đổi phí sau thu tiền.
+
+TV4 sửa `DefaultStaffRepositoryTest.checkOut_blockedWhenUnpaidOrPendingServicesExist` và mock tương ứng theo [quy tắc thu tiền](08-server-erd.md#L273). Với b-002, kiểm tra CASH thất bại và số dư giữ nguyên khi còn hai lượt BOOKED và sau khi hoàn thành lượt đầu. Hoàn thành lượt thứ hai, kiểm tra trả phòng còn bị chặn khi chưa trả tiền, sau đó thu đủ và trả phòng thành công.
+
+Khi mất phản hồi thu tiền, gửi lại cùng UUID và method để nhận lại Invoice. Đổi method với khóa cũ trả 409 IDEMPOTENCY_KEY_REUSED. Khi mất phản hồi trả phòng, lần gọi lại trả 409 INVALID_STATE nếu đã đóng. Tải lại booking, phòng và yêu cầu, đối chiếu CHECKED_OUT và request CHECKOUT theo bookingId kể cả khi phòng đã dọn xong.
