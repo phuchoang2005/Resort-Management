@@ -1,7 +1,8 @@
-import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
-import { Prisma, RoomStatus } from '@prisma/client';
+import { ConflictException, ServiceUnavailableException, Injectable, NotFoundException } from '@nestjs/common';
+import { hash } from 'bcryptjs';
+import { Prisma, RoomStatus, type Service } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { validationError } from '../auth/auth.errors.js';
+import { emailConflict, validationError } from '../auth/auth.errors.js';
 
 const errorBody = (code: string, message: string) => ({ error: { code, message, details: {} } });
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -54,6 +55,71 @@ function roomData(input: unknown, create: boolean): Prisma.RoomUncheckedCreateIn
 }
 const roomTypeJson = (value: { nightlyPriceVnd: bigint }) => ({ ...value, nightlyPriceVnd: Number(value.nightlyPriceVnd) });
 
+const serviceJson = (row: Service) => ({ ...row, priceVnd: Number(row.priceVnd) });
+const staffSelect = { id: true, fullName: true, email: true, active: true };
+
+function count(value: unknown) {
+  const n = positive(value);
+  if (n > 2147483647) throw validationError();
+  return n;
+}
+
+function serviceData(input: unknown, create: boolean) {
+  const required = ['name', 'description', 'priceVnd', 'active', 'category', 'maxParticipants'];
+  const data = fields(input, [...required, 'meetingPlaceId'], create ? required : []);
+  const result: Partial<Prisma.ServiceUncheckedCreateInput> = {};
+  if ('name' in data) result.name = string(data.name);
+  if ('description' in data) result.description = data.description === null ? null : string(data.description);
+  if ('priceVnd' in data) result.priceVnd = BigInt(positive(data.priceVnd));
+  if ('active' in data) result.active = boolean(data.active);
+  if ('category' in data) {
+    if (data.category !== 'STANDARD' && data.category !== 'EXPERIENCE') throw validationError();
+    result.category = data.category;
+  }
+  if ('meetingPlaceId' in data) result.meetingPlaceId = data.meetingPlaceId === null ? null : id(data.meetingPlaceId);
+  if ('maxParticipants' in data) result.maxParticipants = count(data.maxParticipants);
+  return result;
+}
+
+function slotData(input: unknown, create: boolean) {
+  const names = ['serviceId', 'startsAt', 'capacity', 'active'];
+  const data = fields(input, names, create ? names : []);
+  const result: Partial<Prisma.ServiceSlotUncheckedCreateInput> = {};
+  if ('serviceId' in data) result.serviceId = id(data.serviceId);
+  if ('capacity' in data) result.capacity = count(data.capacity);
+  if ('active' in data) result.active = boolean(data.active);
+  if ('startsAt' in data) {
+    const time = string(data.startsAt);
+    if (!/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?(Z|[+-]\d\d:\d\d)$/.test(time) ||
+        !Number.isFinite(Date.parse(time)) ||
+        new Date(time.slice(0, 10)).toISOString().slice(0, 10) !== time.slice(0, 10)) throw validationError();
+    result.startsAt = new Date(time);
+  }
+  return result;
+}
+
+function writeError(error: unknown): never {
+  if (error instanceof Prisma.PrismaClientKnownRequestError) {
+    if (error.code === 'P2025') throw new NotFoundException(errorBody('NOT_FOUND', 'Không tìm thấy bản ghi'));
+    if (error.code === 'P2003') throw validationError();
+    if (error.code === 'P2002') throw new ConflictException(errorBody('INVALID_STATE', 'Khung giờ đã tồn tại'));
+  }
+  throw error;
+}
+
+// PB-16 owns the booking table. Do not assume all seats are free before it lands.
+async function slotUsage(tx: Prisma.TransactionClient, ids: string[]) {
+  const [schema] = await tx.$queryRaw<{ ready: boolean }[]>
+    `SELECT to_regclass('service_bookings') IS NOT NULL AS ready`;
+  if (!schema.ready) throw new ServiceUnavailableException(errorBody('SERVICE_UNAVAILABLE', 'Chưa có dữ liệu lượt dịch vụ'));
+  const totals = await tx.$queryRaw<{ slot_id: string; used: bigint }[]>`
+    SELECT slot_id, SUM(participants) AS used FROM service_bookings
+    WHERE slot_id IN (${Prisma.join(ids.map(value => Prisma.sql`${value}::uuid`))})
+      AND status IN ('BOOKED', 'DONE')
+    GROUP BY slot_id`;
+  return new Map(totals.map(row => [row.slot_id, Number(row.used)]));
+}
+
 @Injectable()
 export class CatalogService {
   constructor(private readonly prisma: PrismaService) {}
@@ -61,9 +127,9 @@ export class CatalogService {
     const rows = await this.prisma.roomType.findMany({ where: activeOnly ? { active: true } : {}, orderBy: { name: 'asc' } });
     return { items: rows.map(roomTypeJson) };
   }
-  async services() {
-    const rows = await this.prisma.service.findMany({ where: { active: true }, orderBy: { name: 'asc' } });
-    return { items: rows.map((row) => ({ ...row, priceVnd: Number(row.priceVnd) })) };
+  async services(activeOnly = true) {
+    const rows = await this.prisma.service.findMany({ where: activeOnly ? { active: true } : {}, orderBy: { name: 'asc' } });
+    return { items: rows.map(serviceJson) };
   }
   async places(category: unknown) {
     if (category !== undefined && (typeof category !== 'string' || !/^[A-Z][A-Z0-9_]*$/.test(category))) {
@@ -111,5 +177,90 @@ export class CatalogService {
       }
       throw error;
     }
+  }
+
+  async createService(input: unknown) {
+    const data = serviceData(input, true) as Prisma.ServiceUncheckedCreateInput;
+    try { return serviceJson(await this.prisma.service.create({ data })); }
+    catch (error) { writeError(error); }
+  }
+
+  async updateService(rawId: string, input: unknown) {
+    const where = { id: id(rawId) };
+    const data = serviceData(input, false);
+    try { return serviceJson(await this.prisma.service.update({ where, data })); }
+    catch (error) { writeError(error); }
+  }
+
+  async staff() {
+    const items = await this.prisma.user.findMany({
+      where: { role: 'STAFF' }, select: staffSelect, orderBy: [{ fullName: 'asc' }, { id: 'asc' }],
+    });
+    return { items };
+  }
+
+  async createStaff(input: unknown) {
+    const names = ['fullName', 'email', 'initialPassword', 'active'];
+    const data = fields(input, names, names);
+    const fullName = string(data.fullName);
+    const email = string(data.email).toLowerCase();
+    const active = boolean(data.active);
+    const password = data.initialPassword;
+    if (fullName.length > 100 || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
+        typeof password !== 'string' || password.length < 8 || Buffer.byteLength(password) > 72) throw validationError();
+    try {
+      return await this.prisma.user.create({
+        data: { fullName, email, active, role: 'STAFF', passwordHash: await hash(password, 12) },
+        select: staffSelect,
+      });
+    } catch (error) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') throw emailConflict();
+      throw error;
+    }
+  }
+
+  async updateStaff(rawId: string, input: unknown) {
+    const where = { id: id(rawId), role: 'STAFF' as const };
+    const data = fields(input, ['fullName', 'active'], []);
+    const fullName = 'fullName' in data ? string(data.fullName) : undefined;
+    if (fullName && fullName.length > 100) throw validationError();
+    const active = 'active' in data ? boolean(data.active) : undefined;
+    try { return await this.prisma.user.update({ where, data: { fullName, active }, select: staffSelect }); }
+    catch (error) { writeError(error); }
+  }
+
+  async serviceSlots() {
+    return this.prisma.$transaction(async tx => {
+      const items = await tx.serviceSlot.findMany({ orderBy: [{ startsAt: 'asc' }, { id: 'asc' }] });
+      if (!items.length) return { items: [] };
+      const usage = await slotUsage(tx, items.map(row => row.id));
+      return { items: items.map(row => ({ ...row, remaining: row.capacity - (usage.get(row.id) ?? 0) })) };
+    }, { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead });
+  }
+
+  async createServiceSlot(input: unknown) {
+    const data = slotData(input, true) as Prisma.ServiceSlotUncheckedCreateInput;
+    try {
+      const row = await this.prisma.serviceSlot.create({ data });
+      return { ...row, remaining: row.capacity };
+    } catch (error) { writeError(error); }
+  }
+
+  async updateServiceSlot(rawId: string, input: unknown) {
+    const slotId = id(rawId).toLowerCase();
+    const data = slotData(input, false);
+    try {
+      return await this.prisma.$transaction(async tx => {
+        const rows = await tx.$queryRaw<{ capacity: number }[]>
+          `SELECT capacity FROM service_slots WHERE id = ${slotId}::uuid FOR UPDATE`;
+        if (!rows.length) throw new NotFoundException(errorBody('NOT_FOUND', 'Không tìm thấy khung giờ'));
+        const used = (await slotUsage(tx, [slotId])).get(slotId) ?? 0;
+        if ((data.capacity ?? rows[0].capacity) < used) {
+          throw new ConflictException(errorBody('INVALID_STATE', 'Sức chứa thấp hơn số chỗ đã dùng'));
+        }
+        const row = await tx.serviceSlot.update({ where: { id: slotId }, data });
+        return { ...row, remaining: row.capacity - used };
+      });
+    } catch (error) { writeError(error); }
   }
 }
