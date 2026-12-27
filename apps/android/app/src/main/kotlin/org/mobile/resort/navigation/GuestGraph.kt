@@ -33,7 +33,7 @@ fun NavGraphBuilder.guestGraph(
     container: AppContainer,
 ) {
     navigation(startDestination = GUEST_EXPLORE, route = GUEST) {
-        composable(GUEST_EXPLORE) { ComingSoon() }
+        exploreDestinations(navController, container)
         composable(GUEST_STAYS) {
             val vm: MyBookingsViewModel = viewModel(factory = viewModelFactory {
                 initializer { MyBookingsViewModel(container.bookingFeatureFactory.repository) }

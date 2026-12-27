@@ -6,10 +6,10 @@ import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 @Composable
-fun RegisterRoute(viewModel: RegisterViewModel, onBack: () -> Unit) {
+fun RegisterRoute(viewModel: RegisterViewModel, onRegistered: () -> Unit, onBack: () -> Unit) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(state.isRegistered) {
-        if (state.isRegistered) onBack()
+        if (state.isRegistered) onRegistered()
     }
     RegisterScreen(
         state,

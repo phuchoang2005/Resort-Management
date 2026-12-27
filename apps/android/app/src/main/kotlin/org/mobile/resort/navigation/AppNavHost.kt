@@ -53,17 +53,31 @@ private fun AccountNavHost(container: AppContainer, session: Session?) {
 
     AppShell(navController, logout) { padding ->
         NavHost(navController, startDestination = graphFor(session), modifier = Modifier.padding(padding)) {
-            composable(LOGIN) {
+            composable(LOGIN) { entry ->
                 val vm: LoginViewModel = viewModel(factory = viewModelFactory {
                     initializer { LoginViewModel(container.authRepository, container.sessionManager) }
                 })
-                LoginRoute(vm, onRegister = { navController.navigate(REGISTER) { launchSingleTop = true } })
+                val registered = entry.savedStateHandle.get<Boolean>("registered") == true
+                LoginRoute(
+                    viewModel = vm,
+                    registered = registered,
+                    onRegister = { navController.navigate(REGISTER) { launchSingleTop = true } },
+                    demoAccounts = demoAccounts,
+                )
             }
             composable(REGISTER) {
                 val vm: RegisterViewModel = viewModel(factory = viewModelFactory {
                     initializer { RegisterViewModel(container.authRepository) }
                 })
-                RegisterRoute(vm, onBack = { navController.popBackStack(LOGIN, inclusive = false) })
+                val toLogin: () -> Unit = { navController.popBackStack(LOGIN, inclusive = false) }
+                RegisterRoute(
+                    viewModel = vm,
+                    onRegistered = {
+                        navController.previousBackStackEntry?.savedStateHandle?.set("registered", true)
+                        toLogin()
+                    },
+                    onBack = toLogin,
+                )
             }
             guestGraph(navController, container)
             staffGraph(navController, container, name, session?.userId, logout)
