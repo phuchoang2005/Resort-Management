@@ -82,7 +82,7 @@ private fun AccountNavHost(container: AppContainer, session: Session?) {
             }
             guestGraph(navController, container)
             staffGraph(navController, container, name, session?.userId, logout)
-            adminGraph(navController, container, logout)
+            adminGraph(navController, container)
             composable(MESSAGING_INBOX) {
                 MessagingInbox(
                     api = messagingApi,
