@@ -45,7 +45,7 @@ fun InvoiceLineItemRow(
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.Medium
             )
-            Surface(
+            if (typeLabel != item.description) Surface(
                 shape = RoundedCornerShape(4.dp),
                 color = containerColor,
                 contentColor = contentColor,

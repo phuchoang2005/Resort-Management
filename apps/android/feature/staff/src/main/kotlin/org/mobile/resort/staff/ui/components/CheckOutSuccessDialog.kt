@@ -25,7 +25,7 @@ fun CheckOutSuccessDialog(
         },
         text = {
             Text(
-                text = "Đã hoàn tất trả phòng cho khách $guestName. Phòng $roomNumber đã được chuyển sang trạng thái Cần dọn dẹp (DIRTY) và tự động tạo việc dọn buồng phòng.",
+                text = "Đã hoàn tất trả phòng cho khách $guestName. Phòng $roomNumber đã được chuyển sang trạng thái Cần dọn dẹp và tự động tạo việc dọn buồng phòng.",
                 style = MaterialTheme.typography.bodyMedium
             )
         },

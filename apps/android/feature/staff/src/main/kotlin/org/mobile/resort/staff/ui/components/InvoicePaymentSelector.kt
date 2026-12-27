@@ -35,14 +35,14 @@ fun InvoicePaymentSelector(
             FilterChip(
                 selected = selectedMethod == "CASH",
                 onClick = { onSelectMethod("CASH") },
-                label = { Text("Tiền mặt (CASH)") },
+                label = { Text("Tiền mặt") },
                 modifier = Modifier.weight(1f)
             )
 
             FilterChip(
                 selected = selectedMethod == "TRANSFER",
                 onClick = { onSelectMethod("TRANSFER") },
-                label = { Text("Chuyển khoản (TRANSFER)") },
+                label = { Text("Chuyển khoản") },
                 modifier = Modifier.weight(1f)
             )
         }

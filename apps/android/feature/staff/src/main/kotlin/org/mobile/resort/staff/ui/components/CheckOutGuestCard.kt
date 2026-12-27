@@ -38,7 +38,7 @@ fun CheckOutGuestCard(
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold
                     )
-                    Text(
+                    if (item.guestPhone.isNotEmpty()) Text(
                         text = "SĐT: ${item.guestPhone}",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant

@@ -28,7 +28,7 @@ fun CheckInSuccessDialog(
         },
         text = {
             Text(
-                text = "Khách đã hoàn tất thủ tục nhận phòng. Trạng thái phòng được cập nhật thành Đang ở (OCCUPIED)."
+                text = "Khách đã hoàn tất thủ tục nhận phòng. Trạng thái phòng được cập nhật thành Đang ở."
             )
         },
         confirmButton = {
