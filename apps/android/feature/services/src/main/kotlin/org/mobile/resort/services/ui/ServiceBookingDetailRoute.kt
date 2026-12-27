@@ -7,13 +7,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import org.mobile.resort.services.data.ServiceBookingDemoRepository
+import org.mobile.resort.services.data.ServiceRepository
 import org.mobile.resort.services.data.ServiceWorkflowDemoRepositoryProvider
 
 @Composable
 fun ServiceBookingDetailRoute(
     onBack: () -> Unit,
-    repository: ServiceBookingDemoRepository = ServiceWorkflowDemoRepositoryProvider.instance,
+    repository: ServiceRepository = ServiceWorkflowDemoRepositoryProvider.instance,
 ) {
     val vm: ServiceBookingDetailViewModel = viewModel(factory = viewModelFactory {
         initializer { ServiceBookingDetailViewModel(repository) }

@@ -36,6 +36,7 @@ fun ServiceBookingDetailScreen(
                 items(state.bookings, key = { it.id }) { booking ->
                     ServiceBookingCard(
                         booking, state.cancellingBookingId == booking.id, onCancel,
+                        allowCancel = state.isGuestCheckedIn,
                     )
                 }
             }

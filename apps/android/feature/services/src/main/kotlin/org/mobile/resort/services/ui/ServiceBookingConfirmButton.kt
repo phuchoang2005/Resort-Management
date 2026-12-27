@@ -7,8 +7,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import java.text.NumberFormat
 import java.time.OffsetDateTime
 import java.time.ZoneId
@@ -21,6 +19,7 @@ import org.mobile.resort.services.data.ServiceSlotDemoModel
 fun ServiceBookingConfirmButton(
     service: ServiceDemoModel, slot: ServiceSlotDemoModel,
     isBooking: Boolean, onConfirm: (String) -> Unit,
+    participants: Int = 1, instructions: String = "",
 ) {
     val showDialog = remember { mutableStateOf(false) }
     Button(onClick = { showDialog.value = true }, enabled = !isBooking) {
@@ -29,7 +28,13 @@ fun ServiceBookingConfirmButton(
     if (showDialog.value) AlertDialog(
         onDismissRequest = { showDialog.value = false },
         title = { Text("Xác nhận đặt dịch vụ") },
-        text = { Text("${service.name}\n${dateTime(slot.startsAt)}\n${price(service.priceVnd)}") },
+        text = { Text(buildString {
+            append(service.name)
+            append("\n").append(dateTime(slot.startsAt))
+            append("\nSố người: ").append(participants)
+            append("\n").append(price(service.priceVnd))
+            if (instructions.isNotBlank()) append("\nGhi chú: ").append(instructions.trim())
+        }) },
         confirmButton = { Button(onClick = {
             showDialog.value = false
             onConfirm(slot.id)
