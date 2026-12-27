@@ -31,9 +31,9 @@ class StaffCustomServicesUiStateTest {
     fun offerFormRequiresCapacityConfirmationAndValidFields() {
         val unconfirmed = CustomServiceOfferForm(
             description = "BBQ bãi biển",
-            startsAt = "2026-10-20T18:30:00+07:00",
+            startsAt = "2099-10-20T18:30:00+07:00",
             priceVndText = "1500000",
-            expiresAt = "2026-10-20T12:00:00+07:00",
+            expiresAt = "2099-10-20T12:00:00+07:00",
             capacityConfirmed = false,
         )
         assertFalse(unconfirmed.isValid)
@@ -43,5 +43,21 @@ class StaffCustomServicesUiStateTest {
         assertTrue(valid.isValid)
         assertNull(valid.validationError)
         assertEquals(1500000L, valid.parsedPriceVnd)
+    }
+
+    @Test
+    fun offerFormRejectsPastTimesAndLateDeadline() {
+        val valid = CustomServiceOfferForm(
+            description = "BBQ bãi biển",
+            startsAt = "2099-10-20T18:30:00+07:00",
+            priceVndText = "0",
+            expiresAt = "2099-10-20T18:30:00+07:00",
+            capacityConfirmed = true,
+        )
+        assertTrue(valid.isValid)
+        assertFalse(valid.copy(expiresAt = "2099-10-20T18:31:00+07:00").isValid)
+        assertFalse(valid.copy(expiresAt = "2020-10-20T12:00:00+07:00").isValid)
+        assertFalse(valid.copy(startsAt = "2020-10-20T18:30:00+07:00").isValid)
+        assertFalse(valid.copy(priceVndText = "").isValid)
     }
 }

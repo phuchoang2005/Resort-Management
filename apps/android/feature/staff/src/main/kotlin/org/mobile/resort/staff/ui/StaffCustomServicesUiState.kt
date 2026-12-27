@@ -1,5 +1,6 @@
 package org.mobile.resort.staff.ui
 
+import java.time.OffsetDateTime
 import org.mobile.resort.core.model.CustomServiceStatus
 import org.mobile.resort.staff.ui.model.StaffCustomServiceItem
 
@@ -18,14 +19,22 @@ data class CustomServiceOfferForm(
         get() = priceVndText.trim().takeIf { it.isNotEmpty() }?.toLongOrNull()
 
     val validationError: String?
-        get() = when {
-            !capacityConfirmed -> "Cần xác nhận khả năng phục vụ trước khi gửi phương án"
-            description.trim().isEmpty() -> "Vui lòng nhập mô tả phương án"
-            description.trim().length > 500 -> "Mô tả phương án tối đa 500 ký tự"
-            startsAt.trim().isEmpty() -> "Vui lòng nhập giờ thực hiện (ISO 8601)"
-            parsedPriceVnd == null || parsedPriceVnd!! < 0L -> "Giá trọn gói VND không hợp lệ"
-            expiresAt.trim().isEmpty() -> "Vui lòng nhập hạn phản hồi (ISO 8601)"
-            else -> null
+        get() {
+            val start = runCatching { OffsetDateTime.parse(startsAt) }.getOrNull()
+            val deadline = runCatching { OffsetDateTime.parse(expiresAt) }.getOrNull()
+            val now = OffsetDateTime.now()
+            return when {
+                !capacityConfirmed -> "Cần xác nhận khả năng phục vụ trước khi gửi phương án"
+                description.trim().isEmpty() -> "Vui lòng nhập mô tả phương án"
+                description.trim().length > 500 -> "Mô tả phương án tối đa 500 ký tự"
+                parsedPriceVnd.let { it == null || it < 0L } -> "Giá trọn gói phải là số nguyên từ 0 trở lên"
+                start == null -> "Vui lòng chọn giờ thực hiện"
+                deadline == null -> "Vui lòng chọn hạn phản hồi"
+                !start.isAfter(now) -> "Giờ thực hiện phải ở tương lai"
+                !deadline.isAfter(now) -> "Hạn phản hồi phải ở tương lai"
+                deadline.isAfter(start) -> "Hạn phản hồi không được sau giờ thực hiện"
+                else -> null
+            }
         }
 
     val isValid: Boolean

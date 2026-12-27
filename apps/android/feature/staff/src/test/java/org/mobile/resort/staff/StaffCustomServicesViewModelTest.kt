@@ -42,6 +42,8 @@ class StaffCustomServicesViewModelTest {
         assertEquals(CustomServiceStatus.PENDING_REVIEW, repository.customServiceRequests.value.first { it.id == pending.id }.status)
 
         viewModel.updateCapacityConfirmed(true)
+        viewModel.updateOfferStartsAt("2099-01-15T18:00:00+07:00")
+        viewModel.updateOfferExpiresAt("2099-01-15T12:00:00+07:00")
         viewModel.confirmOffer()
         advanceUntilIdle()
 
