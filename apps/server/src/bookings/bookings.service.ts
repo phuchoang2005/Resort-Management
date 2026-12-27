@@ -1,7 +1,7 @@
 import { requestFields } from '../requests/requests.service.js';
 import { ServiceUnavailableException, ConflictException, Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
 import { Booking, BookingStatus, InvoiceItemType, Prisma, RoomStatus } from '@prisma/client';
-import { createHash, randomUUID } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { assertBookingAccess, type AuthenticatedRequest } from '../auth/auth.guard.js';
 import { validationError } from '../auth/auth.errors.js';
@@ -266,7 +266,7 @@ export class BookingsService {
       if (await tx.booking.count({ where: { roomId, ...overlap(parsed.from, parsed.to) } })) throw unavailable();
       const total = room.roomType.nightlyPriceVnd * BigInt(parsed.nights);
       if (total > BigInt(Number.MAX_SAFE_INTEGER)) throw validationError();
-      const booking = await tx.booking.create({ data: { code: `BK-${randomUUID()}`, guestId: userId, roomId, checkInDate: parsed.from, checkOutDate: parsed.to, guests: parsed.guests, nightlyPriceSnapshotVnd: room.roomType.nightlyPriceVnd, totalAmountVnd: total } });
+      const booking = await tx.booking.create({ data: { code: `BK-${randomBytes(4).toString('hex').toUpperCase()}`, guestId: userId, roomId, checkInDate: parsed.from, checkOutDate: parsed.to, guests: parsed.guests, nightlyPriceSnapshotVnd: room.roomType.nightlyPriceVnd, totalAmountVnd: total } });
       await tx.bookingKey.create({ data: { guestId: userId, key, bodyHash, bookingId: booking.id } });
       return bookingJson(booking);
     });

@@ -30,6 +30,7 @@ describe('booking transaction against PostgreSQL', () => {
     expect(losses).toHaveLength(1);
     const winner = wins[0] as PromiseFulfilledResult<Awaited<ReturnType<typeof service.create>>>;
     bookingIds.push(winner.value.id);
+    expect(winner.value.code).toMatch(/^BK-[0-9A-F]{8}$/);
     expect((losses[0] as PromiseRejectedResult).reason.getResponse().error.code).toBe('ROOM_UNAVAILABLE');
     expect(await prisma.booking.count({ where: { roomId, checkInDate: new Date(`${checkIn}T00:00:00Z`), checkOutDate: new Date(`${checkOut}T00:00:00Z`) } })).toBe(1);
     const winnerGuest = results[0].status === 'fulfilled' ? guestA : guestB;
