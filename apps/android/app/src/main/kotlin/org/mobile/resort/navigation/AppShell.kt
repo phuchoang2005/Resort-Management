@@ -3,23 +3,28 @@ package org.mobile.resort.navigation
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.res.painterResource
 import androidx.navigation.NavController
 import androidx.navigation.compose.currentBackStackEntryAsState
+import org.mobile.resort.R
+
+private data class GuestTab(val route: String, val label: String, val icon: Int, val selectedIcon: Int)
 
 private val guestTabs = listOf(
-    GUEST_EXPLORE to "Khám phá",
-    GUEST_STAYS to "Lưu trú",
-    GUEST_SERVICES to "Dịch vụ",
-    GUEST_SUPPORT to "Hỗ trợ",
+    GuestTab(GUEST_EXPLORE, "Khám phá", R.drawable.ic_explore, R.drawable.ic_explore_filled),
+    GuestTab(GUEST_STAYS, "Lưu trú", R.drawable.ic_bed, R.drawable.ic_bed_filled),
+    GuestTab(GUEST_SERVICES, "Dịch vụ", R.drawable.ic_room_service, R.drawable.ic_room_service_filled),
+    GuestTab(GUEST_SUPPORT, "Hỗ trợ", R.drawable.ic_support_agent, R.drawable.ic_support_agent_filled),
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -30,21 +35,25 @@ fun AppShell(
     content: @Composable (PaddingValues) -> Unit,
 ) {
     val route = navController.currentBackStackEntryAsState().value?.destination?.route
-    val isTab = guestTabs.any { it.first == route }
+    val isTab = guestTabs.any { it.route == route }
     val insetsHere = route?.startsWith("guest") == true || route?.startsWith("admin") == true
     Scaffold(
         topBar = {
             if (isTab) TopAppBar(
                 title = { Text("Resort") },
                 actions = {
-                    TextButton(onClick = { navController.navigate(MESSAGING_INBOX) }) { Text("Tin nhắn") }
-                    TextButton(onClick = logout) { Text("Đăng xuất") }
+                    IconButton(onClick = { navController.navigate(MESSAGING_INBOX) }) {
+                        Icon(painterResource(R.drawable.ic_chat), contentDescription = "Tin nhắn")
+                    }
+                    IconButton(onClick = logout) {
+                        Icon(painterResource(R.drawable.ic_logout), contentDescription = "Đăng xuất")
+                    }
                 },
             )
         },
         bottomBar = {
             if (isTab) NavigationBar {
-                guestTabs.forEach { (tab, label) ->
+                guestTabs.forEach { (tab, label, icon, selectedIcon) ->
                     NavigationBarItem(
                         selected = route == tab,
                         onClick = {
@@ -54,7 +63,7 @@ fun AppShell(
                                 restoreState = true
                             }
                         },
-                        icon = {},
+                        icon = { Icon(painterResource(if (route == tab) selectedIcon else icon), contentDescription = null) },
                         label = { Text(label) },
                         alwaysShowLabel = true,
                     )
