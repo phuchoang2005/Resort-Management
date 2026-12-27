@@ -12,6 +12,7 @@ const err = (code: string, message: string) => ({ error: { code, message, detail
 const unavailable = () => new ConflictException(err('ROOM_UNAVAILABLE', 'Phòng không còn trống trong khoảng ngày đã chọn'));
 const reused = () => new ConflictException(err('IDEMPOTENCY_KEY_REUSED', 'Khóa đã dùng cho yêu cầu khác'));
 const missing = () => new NotFoundException(err('NOT_FOUND', 'Không tìm thấy booking'));
+const pendingServices = () => new ConflictException(err('INVALID_STATE', 'Còn dịch vụ chưa hoàn tất. Hãy hoàn thành hoặc hủy trước.'));
 const invalidCheckIn = () => new ConflictException(err('INVALID_STATE', 'Không thể nhận phòng cho booking ở trạng thái hiện tại'));
 const resortDate = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh', year: 'numeric', month: '2-digit', day: '2-digit' });
 const staffBookingInclude = { guest: { select: { fullName: true } }, room: true } satisfies Prisma.BookingInclude;
@@ -157,7 +158,8 @@ export class BookingsService {
 
       const { result } = await readInvoice(tx, booking.id);
       if (result.balanceVnd > 0) throw new ConflictException(err('PAYMENT_REQUIRED', 'Hóa đơn chưa thanh toán đủ'));
-      if (result.balanceVnd !== 0 || await hasPendingServices(tx, booking.id)) throw invalid();
+      if (result.balanceVnd !== 0) throw invalid();
+      if (await hasPendingServices(tx, booking.id)) throw pendingServices();
 
       const updated = await tx.booking.update({
         where: { id },
@@ -220,7 +222,8 @@ export class BookingsService {
       if (!booking) throw missing();
       if (booking.status !== BookingStatus.CHECKED_IN) throw invalid();
       const { invoiceId, result } = await readInvoice(tx, bookingId);
-      if (result.paidVnd || result.balanceVnd <= 0 || await hasPendingServices(tx, bookingId)) throw invalid();
+      if (result.paidVnd || result.balanceVnd <= 0) throw invalid();
+      if (await hasPendingServices(tx, bookingId)) throw pendingServices();
 
       const response = { ...result, paidVnd: result.totalVnd, balanceVnd: 0 };
       await tx.paymentRecord.create({
