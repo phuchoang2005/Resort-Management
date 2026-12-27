@@ -7,6 +7,8 @@ import { BookingsModule } from './bookings/bookings.module.js';
 import { MessagingModule } from './messaging/messaging.module.js';
 import { PushModule } from './push/push.module.js';
 import { RequestsModule } from './requests/requests.module.js';
+import { ServiceBookingsModule } from './service-bookings/service-bookings.module.js';
+import { CustomServicesModule } from './custom-services/custom-services.module.js';
 
 @Module({
   imports: [
@@ -17,6 +19,8 @@ import { RequestsModule } from './requests/requests.module.js';
     MessagingModule,
     PushModule,
     RequestsModule,
+    ServiceBookingsModule,
+    CustomServicesModule,
   ],
   controllers: [HealthController],
 })
