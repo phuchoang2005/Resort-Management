@@ -1,47 +1,55 @@
 package org.mobile.resort.admin.ui
 
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import org.mobile.resort.admin.R
 
 private val LocalSaving = compositionLocalOf { false }
 private val LocalAdminError = compositionLocalOf<String?> { null }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun <T> AdminCatalogScreen(
-    title: String,
     uiState: AdminListUiState<T>,
     onRefresh: () -> Unit,
     itemKey: (T) -> String,
-    itemSummary: (T) -> String,
+    itemRow: (T) -> AdminRow,
     editor: @Composable (T?, () -> Unit) -> Unit,
 ) {
     var editing by remember {
@@ -57,37 +65,33 @@ internal fun <T> AdminCatalogScreen(
         editor(selected) { editing = false }
     }
 
-    when {
-        uiState.isLoading -> Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
-            CircularProgressIndicator()
-        }
-        else -> LazyColumn(
-            modifier = Modifier.fillMaxSize().padding(16.dp),
+    PullToRefreshBox(isRefreshing = uiState.isLoading, onRefresh = onRefresh, modifier = Modifier.fillMaxSize()) {
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 88.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            item {
-                Text(title, style = MaterialTheme.typography.headlineSmall)
-                Button(onClick = { selected = null; editing = true }, modifier = Modifier.padding(top = 8.dp)) { Text("Thêm mới") }
-                uiState.errorMessage?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(top = 8.dp)) }
-            }
-            if (uiState.items.isEmpty()) {
+            uiState.errorMessage?.let { message ->
                 item {
-                    Text("Chưa có dữ liệu.")
+                    Text(message, color = MaterialTheme.colorScheme.error)
+                    OutlinedButton(onClick = onRefresh) { Text("Tải lại") }
                 }
+            }
+            if (uiState.items.isEmpty() && !uiState.isLoading && uiState.errorMessage == null) {
+                item { Text("Chưa có dữ liệu.") }
             }
             items(uiState.items, key = itemKey) { item ->
-                Card(Modifier.fillMaxWidth().clickable {
-                    selected = item; editing = true
-                }) {
-                    Text(itemSummary(item), modifier = Modifier.padding(16.dp))
-                }
-            }
-            item {
-                OutlinedButton(onClick = onRefresh, modifier = Modifier.fillMaxWidth()) {
-                    Text("Tải lại")
-                }
+                AdminItemCard(itemRow(item)) { selected = item; editing = true }
             }
         }
+        ExtendedFloatingActionButton(
+            onClick = { selected = null; editing = true },
+            modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp),
+            containerColor = MaterialTheme.colorScheme.tertiary,
+            contentColor = MaterialTheme.colorScheme.onTertiary,
+            icon = { Icon(painterResource(R.drawable.ic_add), contentDescription = null) },
+            text = { Text("Thêm mới") },
+        )
     }
 }
 
@@ -115,6 +119,17 @@ internal fun EditorDialog(title: String, onDismiss: () -> Unit, onSave: () -> Un
             }
         },
     )
+}
+
+@Composable
+internal fun ActiveSwitch(label: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().toggleable(checked, role = Role.Switch, onValueChange = onChange),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(label, Modifier.weight(1f))
+        Switch(checked = checked, onCheckedChange = null)
+    }
 }
 
 @Composable

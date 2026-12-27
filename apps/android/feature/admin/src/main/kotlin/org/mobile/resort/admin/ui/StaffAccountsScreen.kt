@@ -1,6 +1,5 @@
 package org.mobile.resort.admin.ui
 
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -20,11 +19,12 @@ fun StaffAccountsScreen(
     onUpdate: (String, UpdateStaffAccountDto) -> Unit,
 ) {
     AdminCatalogScreen(
-        title = "Nhân viên",
         uiState = uiState,
         onRefresh = onRefresh,
         itemKey = { it.id },
-        itemSummary = { "${it.fullName} · ${it.email} · ${if (it.active) "Đang hoạt động" else "Tạm ngưng"}" },
+        itemRow = {
+            AdminRow(it.fullName, it.email, if (it.active) "Hoạt động" else "Tạm ngưng", needsAttention = !it.active)
+        },
     ) { item, dismiss -> StaffEditor(item, dismiss, onCreate, onUpdate) }
 }
 
@@ -46,7 +46,6 @@ private fun StaffEditor(
         OutlinedTextField(name, { name = it }, label = { Text("Họ tên") })
         OutlinedTextField(email, { email = it }, enabled = item == null, label = { Text("Email") })
         if (item == null) OutlinedTextField(initialPassword, visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(), onValueChange = { initialPassword = it }, label = { Text("Mật khẩu khởi tạo") })
-        Checkbox(checked = active, onCheckedChange = { active = it })
-        Text("Đang hoạt động")
+        ActiveSwitch("Đang hoạt động", active) { active = it }
     }
 }
