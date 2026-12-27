@@ -21,20 +21,20 @@ fun RoomsScreen(uiState: RoomsUiState, onRefresh: () -> Unit, onSave: (String?, 
         onRefresh = onRefresh,
         itemKey = { it.id },
         itemSummary = { "Phòng ${it.number} · ${it.status} · ${if (it.active) "Đang dùng" else "Tạm ngưng"}" },
-    ) { item, dismiss -> RoomEditor(item, dismiss, onSave) }
+    ) { item, dismiss -> RoomEditor(item, uiState.options, dismiss, onSave) }
 }
 
 @Composable
-private fun RoomEditor(item: AdminRoomDto?, onDismiss: () -> Unit, onSave: (String?, RoomInputDto) -> Unit) {
+private fun RoomEditor(item: AdminRoomDto?, options: List<AdminOption>, onDismiss: () -> Unit, onSave: (String?, RoomInputDto) -> Unit) {
     var number by remember(item) { mutableStateOf(item?.number.orEmpty()) }
-    var roomTypeId by remember(item) { mutableStateOf(item?.roomTypeId ?: "44444444-4444-4444-8444-444444444444") }
+    var roomTypeId by remember(item) { mutableStateOf(item?.roomTypeId.orEmpty()) }
     var status by remember(item) { mutableStateOf(item?.status ?: RoomStatus.AVAILABLE) }
     var active by remember(item) { mutableStateOf(item?.active ?: true) }
     EditorDialog(if (item == null) "Thêm phòng" else "Sửa phòng", onDismiss, {
         onSave(item?.id, RoomInputDto(number, roomTypeId, status, active))
     }) {
         OutlinedTextField(number, { number = it }, label = { Text("Số phòng") })
-        OutlinedTextField(roomTypeId, { roomTypeId = it }, label = { Text("ID loại phòng") })
+        AdminSelect("Loại phòng", roomTypeId, options) { roomTypeId = it }
         RoomStatus.entries.forEach { value -> FilterChip(status == value, { status = value }, { Text(value.name) }) }
         Checkbox(checked = active, onCheckedChange = { active = it })
         Text("Đang kinh doanh")
