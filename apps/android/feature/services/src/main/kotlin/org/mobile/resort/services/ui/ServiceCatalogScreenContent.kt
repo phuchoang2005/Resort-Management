@@ -37,8 +37,6 @@ fun ServiceCatalogScreenContent(
                 customEnabled = !state.isLoadingGuestContext && state.guestContextError == null)
         }
         item { ServiceCategoryFilter(state.selectedCategory, onCategory) }
-        state.bookingMessage?.let { item { Text(it, color = MaterialTheme.colorScheme.primary) } }
-        state.bookingError?.let { item { Text(it, color = MaterialTheme.colorScheme.error) } }
         state.guestContextError?.let { message -> item {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(message)
@@ -64,6 +62,8 @@ fun ServiceCatalogScreenContent(
                     if (item.id != state.selectedServiceId) return@Column
                     ServiceSlotDemoSection(item, state.selectedDate, state.slots,
                         state.selectedSlotId, state.isLoadingSlots, state.slotError, onDate, onSlot, onRetrySlots)
+                    state.bookingMessage?.let { Text(it, color = MaterialTheme.colorScheme.primary) }
+                    state.bookingError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                     if (!state.isGuestCheckedIn && !state.isLoadingGuestContext && state.guestContextError == null) {
                         Text("Bạn cần nhận phòng trước khi đặt dịch vụ.", color = MaterialTheme.colorScheme.error)
                     }

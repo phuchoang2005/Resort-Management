@@ -72,7 +72,10 @@ class ServiceCatalogViewModel(private val repository: ServiceRepository) : ViewM
 
     fun selectService(id: String) {
         if (_state.value.services.none { it.id == id }) return
-        _state.update { it.copy(selectedServiceId = id, selectedSlotId = null, participants = 1, specialInstructions = "") }
+        _state.update { it.copy(
+            selectedServiceId = id, selectedSlotId = null, participants = 1, specialInstructions = "",
+            bookingMessage = null, bookingError = null,
+        ) }
         loadSlots(id, _state.value.selectedDate)
     }
 
