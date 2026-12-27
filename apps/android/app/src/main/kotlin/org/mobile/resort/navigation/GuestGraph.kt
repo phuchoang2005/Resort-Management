@@ -72,7 +72,7 @@ fun NavGraphBuilder.guestGraph(
             })
             InvoiceRoute(vm)
         }
-        composable(GUEST_SERVICES) { ServiceCatalogRoute() }
+        composable(GUEST_SERVICES) { ServiceCatalogRoute(container.serviceFeatureFactory.repository) }
         composable(GUEST_REQUESTS) {
             val vm: MyRequestsViewModel = viewModel(factory = viewModelFactory {
                 initializer { MyRequestsViewModel(container.requestFeatureFactory.repository, createSavedStateHandle()) }

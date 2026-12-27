@@ -11,6 +11,7 @@ data class ServiceDemoModel(
     val category: ServiceCategory = ServiceCategory.STANDARD,
     val meetingPlaceId: String? = null,
     val maxParticipants: Int = 1,
+    val photo: String? = null,
 ) {
     init {
         require(priceVnd >= 0)

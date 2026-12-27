@@ -21,6 +21,7 @@ data class ServiceDto(
     val category: String,
     val meetingPlaceId: String? = null,
     val maxParticipants: Int,
+    val photo: String? = null,
 )
 
 @Serializable

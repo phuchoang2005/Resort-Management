@@ -25,7 +25,6 @@ fun ServiceCatalogScreenContent(
     onCategory: (ServiceCategory?) -> Unit = {}, onParticipants: (Int) -> Unit = {},
     onInstructions: (String) -> Unit = {},
 ) {
-    val service = state.services.firstOrNull { it.id == state.selectedServiceId }
     val slot = state.slots.firstOrNull { it.id == state.selectedSlotId }
     val visible = state.services.filter { state.selectedCategory == null || it.category == state.selectedCategory }
     LazyColumn(
@@ -56,17 +55,22 @@ fun ServiceCatalogScreenContent(
                 }
             }
             visible.isEmpty() -> item { Text("Danh mục này hiện chưa có dịch vụ.") }
-            else -> items(visible, key = { it.id }) { item -> ServiceDemoCard(item) { onService(item.id) } }
-        }
-        service?.let { item { ServiceSlotDemoSection(it, state.selectedDate, state.slots,
-            state.selectedSlotId, state.isLoadingSlots, state.slotError, onDate, onSlot, onRetrySlots) } }
-        if (service != null && slot != null && state.selectedBookingId != null && state.isGuestCheckedIn) item {
-            ServiceBookingOptions(service, slot, state.participants, state.specialInstructions,
-                state.bookingGuests, onParticipants, onInstructions)
-            ServiceBookingConfirmButton(
-                service, slot, state.isBooking, onCreateBooking,
-                state.participants, state.specialInstructions,
-            )
+            else -> items(visible, key = { it.id }) { item ->
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    ServiceDemoCard(item) { onService(item.id) }
+                    if (item.id != state.selectedServiceId) return@Column
+                    ServiceSlotDemoSection(item, state.selectedDate, state.slots,
+                        state.selectedSlotId, state.isLoadingSlots, state.slotError, onDate, onSlot, onRetrySlots)
+                    if (slot != null && state.selectedBookingId != null && state.isGuestCheckedIn) {
+                        ServiceBookingOptions(item, slot, state.participants, state.specialInstructions,
+                            state.bookingGuests, onParticipants, onInstructions)
+                        ServiceBookingConfirmButton(
+                            item, slot, state.isBooking, onCreateBooking,
+                            state.participants, state.specialInstructions,
+                        )
+                    }
+                }
+            }
         }
     }
 }
