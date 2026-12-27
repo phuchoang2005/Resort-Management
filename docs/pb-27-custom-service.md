@@ -1,6 +1,6 @@
 # PB-27 · Hợp đồng dịch vụ riêng cho Sprint 4
 
-Dùng [OpenAPI riêng](pb-27-custom-service.openapi.json) cho DTO request/response, quyền, mã lỗi và ví dụ trong [fixture](../fixtures/api/v1/custom-service-requests/contract.json). Hai tài liệu dành cho TV3 và TV4 review trước S4-03. Các đường dẫn trong bản thiết kế chưa được đăng ký trong NestJS.
+Dùng [OpenAPI riêng](pb-27-custom-service.openapi.json) cho DTO request/response, quyền, mã lỗi và ví dụ trong [fixture](../fixtures/api/v1/custom-service-requests/contract.json). Hai tài liệu dành cho TV3 và TV4 review trước S4-03. Code nằm ở `apps/server/src/custom-services`.
 
 ## Quan hệ dữ liệu
 
@@ -28,4 +28,4 @@ erDiagram
 - Accept lần đầu kiểm tra kỳ ở `CHECKED_IN`, hóa đơn đã có và chưa thanh toán, phương án `OFFERED` còn hạn và yêu cầu chưa có lượt. Khóa hoặc cập nhật có điều kiện các dòng liên quan để xử lý accept đồng thời, tranh với thanh toán, trả phòng hoặc hết hạn. Cập nhật `ACCEPTED`, tạo lượt `CUSTOM`, một dòng phí và lưu phản hồi idempotency trong cùng giao dịch.
 - Khi phương án hết hạn, lưu `EXPIRED` bằng chuyển trạng thái có điều kiện và trả 409 cho accept. Khách có thể đọc trạng thái này ngay khi tải lại. Mọi trạng thái trước khi accept giữ nguyên hóa đơn.
 
-Các trường hợp quyền, idempotency và điều kiện accept trong fixture là mẫu hợp đồng cho Sprint 4. Việc kiểm thử giao dịch PostgreSQL sẽ thuộc S4-03.
+Các trường hợp quyền, idempotency và điều kiện accept trong fixture là mẫu hợp đồng cho Sprint 4. Test giao dịch PostgreSQL nằm ở `apps/server/test/custom-services.db-spec.ts`.
