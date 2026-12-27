@@ -23,6 +23,8 @@ The API listens on `http://localhost:3000`. Check `GET /api/v1/health` for `{ "s
 
 `npm run db:seed` can run repeatedly without duplicate records. It creates one Admin, one Staff, two Guests, one room type, two rooms, one service, and one service slot. The account emails are `chi.admin@resort.demo`, `binh.staff@resort.demo`, `an.guest@resort.demo`, and `mai.guest@resort.demo`. Their local demo password is `DemoPass123!`. The seed stores a bcrypt hash; use different credentials before any public deployment.
 
+For demo data, run `npm run db:seed:demo` after `db:seed`: rooms, places, services, four more guests (same password), bookings in every status, requests and a chat, dated around today. Rerun it on the demo day to refresh the dates; it resets its own bookings, including anything done on them during a rehearsal.
+
 Login at `POST /api/v1/auth/login` with `email` and `password`, then send `Authorization: Bearer <accessToken>` to `GET /api/v1/auth/me`. Tokens expire after 15 minutes. `POST /api/v1/auth/register` creates Guest accounts only. Missing, invalid, or expired tokens return `401 UNAUTHENTICATED`; a valid account with the wrong role returns `403 FORBIDDEN`.
 
 TV1 can use the login token with Ktor now. Booking endpoints use the same bearer token and enforce Guest ownership. A Guest can search `GET /api/v1/rooms/available?checkIn=YYYY-MM-DD&checkOut=YYYY-MM-DD&guests=2`, create with `POST /api/v1/bookings` and a UUID `Idempotency-Key`, list `GET /api/v1/bookings/mine`, inspect `GET /api/v1/bookings/{id}`, and cancel with `POST /api/v1/bookings/{id}/cancel`. Staff can inspect booking details. Dates use Asia/Ho_Chi_Minh calendar days and checkout is exclusive.
