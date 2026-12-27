@@ -23,7 +23,7 @@ fun ServiceCatalogScreenContent(
     onSlot: (String) -> Unit, onRetrySlots: () -> Unit,
     onCreateBooking: (String) -> Unit = {}, onOpenHistory: () -> Unit = {},
     onCategory: (ServiceCategory?) -> Unit = {}, onParticipants: (Int) -> Unit = {},
-    onInstructions: (String) -> Unit = {},
+    onInstructions: (String) -> Unit = {}, onOpenCustom: () -> Unit = {},
 ) {
     val slot = state.slots.firstOrNull { it.id == state.selectedSlotId }
     val visible = state.services.filter { state.selectedCategory == null || it.category == state.selectedCategory }
@@ -32,7 +32,10 @@ fun ServiceCatalogScreenContent(
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        item { ServiceCatalogHeader(onOpenHistory) }
+        item {
+            ServiceCatalogHeader(onOpenHistory, onOpenCustom,
+                customEnabled = !state.isLoadingGuestContext && state.guestContextError == null)
+        }
         item { ServiceCategoryFilter(state.selectedCategory, onCategory) }
         state.bookingMessage?.let { item { Text(it, color = MaterialTheme.colorScheme.primary) } }
         state.bookingError?.let { item { Text(it, color = MaterialTheme.colorScheme.error) } }
@@ -61,6 +64,9 @@ fun ServiceCatalogScreenContent(
                     if (item.id != state.selectedServiceId) return@Column
                     ServiceSlotDemoSection(item, state.selectedDate, state.slots,
                         state.selectedSlotId, state.isLoadingSlots, state.slotError, onDate, onSlot, onRetrySlots)
+                    if (!state.isGuestCheckedIn && !state.isLoadingGuestContext && state.guestContextError == null) {
+                        Text("Bạn cần nhận phòng trước khi đặt dịch vụ.", color = MaterialTheme.colorScheme.error)
+                    }
                     if (slot != null && state.selectedBookingId != null && state.isGuestCheckedIn) {
                         ServiceBookingOptions(item, slot, state.participants, state.specialInstructions,
                             state.bookingGuests, onParticipants, onInstructions)

@@ -18,15 +18,11 @@ class ServiceCatalogViewModel(private val repository: ServiceRepository) : ViewM
     private var slotJob: Job? = null
 
     init {
-        loadGuestContext()
         loadServices()
     }
 
     fun loadGuestContext() = viewModelScope.launch {
-        _state.update { it.copy(
-            isLoadingGuestContext = true, guestContextError = null,
-            selectedBookingId = null, isGuestCheckedIn = false, bookingGuests = 0,
-        ) }
+        _state.update { it.copy(isLoadingGuestContext = true, guestContextError = null) }
         repository.loadGuestContext().fold(
             onSuccess = { context -> _state.update { it.copy(
                 selectedBookingId = context?.bookingId,
@@ -96,7 +92,7 @@ class ServiceCatalogViewModel(private val repository: ServiceRepository) : ViewM
         val serviceId = current.selectedServiceId ?: return
         val bookingId = current.selectedBookingId
         if (bookingId == null || !current.isGuestCheckedIn) {
-            _state.update { it.copy(bookingError = "Bạn cần có lượt lưu trú đang CHECKED_IN để đặt dịch vụ.") }
+            _state.update { it.copy(bookingError = "Bạn cần nhận phòng trước khi đặt dịch vụ.") }
             return
         }
         val slot = current.slots.firstOrNull { it.id == slotId } ?: return
