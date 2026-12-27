@@ -1,58 +1,66 @@
 package org.mobile.resort.ui.theme
 
-import android.app.Activity
-import android.os.Build
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalContext
 
-private val DarkColorScheme = darkColorScheme(
-    primary = Purple80,
-    secondary = PurpleGrey80,
-    tertiary = Pink80
-)
-
-private val LightColorScheme = lightColorScheme(
-    primary = Purple40,
-    secondary = PurpleGrey40,
-    tertiary = Pink40
-
-    /* Other default colors to override
-    background = Color(0xFFFFFBFE),
-    surface = Color(0xFFFFFBFE),
-    onPrimary = Color.White,
-    onSecondary = Color.White,
-    onTertiary = Color.White,
-    onBackground = Color(0xFF1C1B1F),
-    onSurface = Color(0xFF1C1B1F),
-    */
+private val ColorScheme = lightColorScheme(
+    primary = Ocean,
+    onPrimary = White,
+    primaryContainer = OceanLight,
+    onPrimaryContainer = OceanDeep,
+    inversePrimary = OceanBright,
+    secondary = Slate,
+    onSecondary = White,
+    secondaryContainer = OceanSoft,
+    onSecondaryContainer = SlateDeep,
+    tertiary = Coral,
+    onTertiary = White,
+    tertiaryContainer = CoralLight,
+    onTertiaryContainer = CoralDeep,
+    background = Sand50,
+    onBackground = Ink,
+    surface = Sand50,
+    onSurface = Ink,
+    surfaceVariant = Sand300,
+    onSurfaceVariant = InkSoft,
+    surfaceTint = Ocean,
+    surfaceBright = Sand50,
+    surfaceDim = Sand400,
+    surfaceContainerLowest = White,
+    surfaceContainerLow = Sand100,
+    // Tints the navigation bar and menus
+    surfaceContainer = OceanMist,
+    surfaceContainerHigh = Sand200,
+    surfaceContainerHighest = Sand300,
+    inverseSurface = InkSoft,
+    inverseOnSurface = Sand100,
+    error = Red,
+    onError = White,
+    errorContainer = RedLight,
+    onErrorContainer = RedDeep,
+    outline = Stone,
+    outlineVariant = StoneLight,
+    scrim = Black,
+    primaryFixed = OceanLight,
+    primaryFixedDim = OceanBright,
+    onPrimaryFixed = OceanDeep,
+    onPrimaryFixedVariant = Ocean,
+    secondaryFixed = SlateLight,
+    secondaryFixedDim = OceanSoft,
+    onSecondaryFixed = SlateDeep,
+    onSecondaryFixedVariant = Slate,
+    tertiaryFixed = CoralLight,
+    tertiaryFixedDim = CoralLight,
+    onTertiaryFixed = CoralDeep,
+    onTertiaryFixedVariant = Coral,
 )
 
 @Composable
-fun AndroidTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
-    // Dynamic color is available on Android 12+
-    dynamicColor: Boolean = true,
-    content: @Composable () -> Unit
-) {
-    val colorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
-
-        darkTheme -> DarkColorScheme
-        else -> LightColorScheme
-    }
-
+fun AndroidTheme(content: @Composable () -> Unit) {
     MaterialTheme(
-        colorScheme = colorScheme,
+        colorScheme = ColorScheme,
         typography = Typography,
-        content = content
+        content = content,
     )
 }
