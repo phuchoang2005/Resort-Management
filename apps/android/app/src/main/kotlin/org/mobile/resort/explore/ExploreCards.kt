@@ -35,6 +35,7 @@ import org.mobile.resort.core.ui.ErrorView
 import org.mobile.resort.core.ui.Loading
 import org.mobile.resort.core.ui.LoadingView
 import org.mobile.resort.core.ui.UiState
+import org.mobile.resort.core.util.formatVnd
 
 @Composable
 internal fun ExploreHero(name: String) {

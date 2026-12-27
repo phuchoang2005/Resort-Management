@@ -13,6 +13,7 @@ import org.mobile.resort.booking.model.BookingSummary
 import org.mobile.resort.core.R
 import org.mobile.resort.core.model.BookingStatus
 import org.mobile.resort.core.network.ApiException
+import org.mobile.resort.core.util.formatVnd
 
 class ExploreTest {
     private val today = LocalDate.of(2026, 12, 27)
