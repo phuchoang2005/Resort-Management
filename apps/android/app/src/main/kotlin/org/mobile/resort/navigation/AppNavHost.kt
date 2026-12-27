@@ -1,5 +1,6 @@
 package org.mobile.resort.navigation
 
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -52,7 +53,7 @@ private fun AccountNavHost(container: AppContainer, session: Session?) {
     }
 
     AppShell(navController, logout) { padding ->
-        NavHost(navController, startDestination = graphFor(session), modifier = Modifier.padding(padding)) {
+        NavHost(navController, startDestination = graphFor(session), modifier = Modifier.padding(padding).consumeWindowInsets(padding)) {
             composable(LOGIN) { entry ->
                 val vm: LoginViewModel = viewModel(factory = viewModelFactory {
                     initializer { LoginViewModel(container.authRepository, container.sessionManager) }

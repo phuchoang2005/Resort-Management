@@ -27,6 +27,20 @@ private val guestTabs = listOf(
     GuestTab(GUEST_SUPPORT, "Hỗ trợ", R.drawable.ic_support_agent, R.drawable.ic_support_agent_filled),
 )
 
+private val screenTitles = mapOf(
+    GUEST_PLACE_DETAIL to "Địa điểm",
+    GUEST_STAY_SEARCH to "Đặt phòng",
+    GUEST_STAY_DETAIL to "Lưu trú",
+    GUEST_STAY_INVOICE to "Lưu trú",
+    GUEST_REQUEST_CREATE to "Tạo yêu cầu hỗ trợ",
+    GUEST_REQUEST_DETAIL to "Chi tiết yêu cầu",
+    ADMIN_ROOM_TYPES to "Loại phòng",
+    ADMIN_ROOMS to "Phòng",
+    ADMIN_SERVICES to "Dịch vụ",
+    ADMIN_SERVICE_SLOTS to "Khung dịch vụ",
+    ADMIN_STAFF to "Nhân viên",
+)
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AppShell(
@@ -35,17 +49,28 @@ fun AppShell(
     content: @Composable (PaddingValues) -> Unit,
 ) {
     val route = navController.currentBackStackEntryAsState().value?.destination?.route
-    val isTab = guestTabs.any { it.route == route }
+    val tab = guestTabs.find { it.route == route }
+    val isTab = tab != null
+    val title = when (route) {
+        GUEST_EXPLORE -> "Resort"
+        ADMIN_HOME -> "Quản lý resort"
+        else -> tab?.label ?: screenTitles[route]
+    }
     val insetsHere = route?.startsWith("guest") == true || route?.startsWith("admin") == true
     Scaffold(
         topBar = {
-            if (isTab) TopAppBar(
-                title = { Text("Resort") },
+            if (title != null) TopAppBar(
+                title = { Text(title) },
+                navigationIcon = {
+                    if (route in screenTitles) IconButton(onClick = { navController.navigateUp() }) {
+                        Icon(painterResource(R.drawable.ic_arrow_back), contentDescription = "Quay lại")
+                    }
+                },
                 actions = {
-                    IconButton(onClick = { navController.navigate(MESSAGING_INBOX) }) {
+                    if (isTab) IconButton(onClick = { navController.navigate(MESSAGING_INBOX) }) {
                         Icon(painterResource(R.drawable.ic_chat), contentDescription = "Tin nhắn")
                     }
-                    IconButton(onClick = logout) {
+                    if (isTab || route == ADMIN_HOME) IconButton(onClick = logout) {
                         Icon(painterResource(R.drawable.ic_logout), contentDescription = "Đăng xuất")
                     }
                 },
