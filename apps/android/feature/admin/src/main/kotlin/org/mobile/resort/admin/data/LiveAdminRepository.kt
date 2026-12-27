@@ -1,12 +1,17 @@
 package org.mobile.resort.admin.data
 
+import io.ktor.client.request.forms.MultiPartFormDataContent
+import io.ktor.client.request.forms.formData
 import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.client.request.patch
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
+import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
+import io.ktor.http.Headers
+import io.ktor.http.HttpHeaders
 import io.ktor.http.contentType
 import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.encodeToJsonElement
@@ -17,6 +22,7 @@ import org.mobile.resort.core.network.ApiClientFactory
 import org.mobile.resort.core.network.ApiErrorMapper
 import org.mobile.resort.core.network.ApiException
 import org.mobile.resort.core.network.dto.*
+import org.mobile.resort.core.session.Session
 import org.mobile.resort.core.session.SessionManager
 
 class LiveAdminRepository(private val session: SessionManager) : AdminRepository {
@@ -24,17 +30,33 @@ class LiveAdminRepository(private val session: SessionManager) : AdminRepository
         val current = session.session.value
         val token = current?.accessToken ?: throw ApiException("UNAUTHENTICATED", "Chưa đăng nhập")
         val url = "${ApiClientFactory.baseUrl}/$path"
-        val response = when (method) {
+        return when (method) {
             "POST" -> ApiClientFactory.client.post(url) { header("Authorization", "Bearer $token"); contentType(ContentType.Application.Json); setBody(payload.toString()) }
             "PATCH" -> ApiClientFactory.client.patch(url) { header("Authorization", "Bearer $token"); contentType(ContentType.Application.Json); setBody(payload.toString()) }
             else -> ApiClientFactory.client.get(url) { header("Authorization", "Bearer $token") }
-        }
-        val body = response.bodyAsText()
-        if (response.status.value == 401) session.logoutIfCurrent(current)
-        if (response.status.value !in 200..299) throw ApiErrorMapper.parse(response.status.value, body)
-        return Json.parseToJsonElement(body).jsonObject
+        }.jsonOrThrow(current)
     }
 
+    private suspend fun uploadPhoto(path: String, jpeg: ByteArray) {
+        val current = session.session.value
+        val token = current?.accessToken ?: throw ApiException("UNAUTHENTICATED", "Chưa đăng nhập")
+        ApiClientFactory.client.post("${ApiClientFactory.baseUrl}/admin/$path/photo") {
+            header("Authorization", "Bearer $token")
+            setBody(MultiPartFormDataContent(formData {
+                append("file", jpeg, Headers.build {
+                    append(HttpHeaders.ContentType, "image/jpeg")
+                    append(HttpHeaders.ContentDisposition, "filename=\"photo.jpg\"")
+                })
+            }))
+        }.jsonOrThrow(current)
+    }
+
+    private suspend fun HttpResponse.jsonOrThrow(current: Session): JsonObject {
+        val body = bodyAsText()
+        if (status.value == 401) session.logoutIfCurrent(current)
+        if (status.value !in 200..299) throw ApiErrorMapper.parse(status.value, body)
+        return Json.parseToJsonElement(body).jsonObject
+    }
 
     private val json = Json {
         ignoreUnknownKeys = true
@@ -60,10 +82,12 @@ class LiveAdminRepository(private val session: SessionManager) : AdminRepository
 
     override suspend fun saveRoomType(id: String?, input: RoomTypeInputDto): RoomTypeDto =
         save("room-types", id, input)
+    override suspend fun saveRoomTypePhoto(id: String, jpeg: ByteArray) = uploadPhoto("room-types/$id", jpeg)
     override suspend fun saveRoom(id: String?, input: RoomInputDto): AdminRoomDto =
         save("rooms", id, input)
     override suspend fun saveService(id: String?, input: ServiceInputDto): AdminServiceDto =
         save("services", id, input)
+    override suspend fun saveServicePhoto(id: String, jpeg: ByteArray) = uploadPhoto("services/$id", jpeg)
     override suspend fun saveServiceSlot(id: String?, input: ServiceSlotInputDto): AdminServiceSlotDto =
         save("service-slots", id, input)
     override suspend fun createStaff(input: CreateStaffAccountDto): StaffAccountDto =

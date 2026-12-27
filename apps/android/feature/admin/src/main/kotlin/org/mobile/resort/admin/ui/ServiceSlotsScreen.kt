@@ -48,7 +48,7 @@ private fun ServiceSlotEditor(item: AdminServiceSlotDto?, options: List<AdminOpt
         DateField("Ngày", date, { date = it })
         TimeField("Giờ bắt đầu", time, { time = it })
         if (timeError) Text("Chọn ngày và giờ bắt đầu", color = MaterialTheme.colorScheme.error)
-        OutlinedTextField(capacity, { capacity = it }, label = { Text("Sức chứa") })
+        OutlinedTextField(capacity, { capacity = it }, label = { Text("Sức chứa") }, keyboardOptions = numberKeyboard)
         ActiveSwitch("Đang mở", active) { active = it }
     }
 }

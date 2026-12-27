@@ -43,8 +43,14 @@ private fun RoomEditor(item: AdminRoomDto?, options: List<AdminOption>, onDismis
     }) {
         OutlinedTextField(number, { number = it }, label = { Text("Số phòng") })
         AdminSelect("Loại phòng", roomTypeId, options) { roomTypeId = it }
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            RoomStatus.entries.forEach { value -> FilterChip(status == value, { status = value }, { Text(value.label()) }) }
+        if (status == RoomStatus.AVAILABLE || status == RoomStatus.MAINTENANCE) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf(RoomStatus.AVAILABLE, RoomStatus.MAINTENANCE).forEach { value ->
+                    FilterChip(status == value, { status = value }, { Text(value.label()) })
+                }
+            }
+        } else {
+            Text("${status.label()}. Trạng thái này đổi khi trả phòng hoặc dọn xong.")
         }
         ActiveSwitch("Đang kinh doanh", active) { active = it }
     }
