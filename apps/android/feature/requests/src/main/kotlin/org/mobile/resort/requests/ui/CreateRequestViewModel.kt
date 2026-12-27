@@ -145,7 +145,7 @@ class CreateRequestViewModel(
         val pickup = try {
             LocalDate.parse(draft.date).atTime(LocalTime.parse(draft.time)).atZone(resortZone).toOffsetDateTime()
         } catch (_: DateTimeException) {
-            invalid("Nhập ngày YYYY-MM-DD và giờ HH:mm theo giờ resort.")
+            invalid("Chọn ngày và giờ đón.")
         }
         if (!pickup.toInstant().isAfter(clock.instant())) invalid("Giờ đón phải ở tương lai.")
         val passengers = draft.passengers.toIntOrNull()?.takeIf { it > 0 } ?: invalid("Số khách phải là số nguyên dương.")
