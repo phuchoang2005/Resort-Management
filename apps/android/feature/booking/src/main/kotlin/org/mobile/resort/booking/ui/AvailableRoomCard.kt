@@ -1,6 +1,5 @@
 package org.mobile.resort.booking.ui
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -13,24 +12,22 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import java.time.LocalDate
 import org.mobile.resort.booking.model.AvailableRoom
 import org.mobile.resort.booking.model.RoomType
+import org.mobile.resort.core.ui.CatalogPhoto
 import org.mobile.resort.core.ui.roomPhoto
 import org.mobile.resort.core.util.formatVnd
 
 @Composable
 internal fun AvailableRoomCard(room: AvailableRoom, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Card(onClick = onClick, modifier = modifier.fillMaxWidth()) {
-        Image(
-            painterResource(roomPhoto(room.roomType.name)),
-            contentDescription = null,
-            modifier = Modifier.fillMaxWidth().height(160.dp),
-            contentScale = ContentScale.Crop,
+        CatalogPhoto(
+            room.roomType.photo,
+            roomPhoto(room.roomType.name),
+            Modifier.fillMaxWidth().height(160.dp),
         )
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(room.roomType.name, style = MaterialTheme.typography.titleLarge)

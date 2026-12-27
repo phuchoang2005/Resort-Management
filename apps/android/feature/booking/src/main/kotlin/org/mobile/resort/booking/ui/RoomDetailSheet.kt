@@ -1,6 +1,5 @@
 package org.mobile.resort.booking.ui
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -23,8 +22,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import java.time.LocalDate
@@ -33,6 +30,7 @@ import org.mobile.resort.booking.model.AvailableRoom
 import org.mobile.resort.booking.model.BookingSummary
 import org.mobile.resort.booking.model.RoomType
 import org.mobile.resort.core.ui.PrimaryActionButton
+import org.mobile.resort.core.ui.CatalogPhoto
 import org.mobile.resort.core.ui.roomPhoto
 import org.mobile.resort.core.util.formatVnd
 
@@ -60,11 +58,10 @@ private fun RoomDetail(room: AvailableRoom, guests: Int, isSubmitting: Boolean, 
         Modifier.verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Image(
-            painterResource(roomPhoto(room.roomType.name)),
-            contentDescription = null,
-            modifier = Modifier.fillMaxWidth().height(220.dp).clip(MaterialTheme.shapes.large),
-            contentScale = ContentScale.Crop,
+        CatalogPhoto(
+            room.roomType.photo,
+            roomPhoto(room.roomType.name),
+            Modifier.fillMaxWidth().height(220.dp).clip(MaterialTheme.shapes.large),
         )
         Text(room.roomType.name, Modifier.padding(top = 8.dp), style = MaterialTheme.typography.headlineSmall)
         Text(

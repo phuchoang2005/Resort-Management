@@ -2,7 +2,7 @@ package org.mobile.resort.booking.model
 
 import java.time.LocalDate
 
-data class RoomType(val id: String, val name: String, val capacity: Int)
+data class RoomType(val id: String, val name: String, val capacity: Int, val photo: String? = null)
 
 data class AvailableRoom(
     val id: String,
