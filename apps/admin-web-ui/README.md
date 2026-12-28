@@ -2,7 +2,7 @@
 
 From the [repository root](../../README.md), run `task web:dev` after setup.
 
-S2-06 connects room types and rooms to NestJS/PostgreSQL. Services, slots, and staff remain fixture previews for S4-06.
+Room types, rooms, services, slots and staff accounts all read and write through the API.
 
 ## Run
 
