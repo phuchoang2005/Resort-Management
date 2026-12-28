@@ -5,5 +5,9 @@ import { BookingsController } from './bookings.controller.js';
 import { BookingsService } from './bookings.service.js';
 import { StaffBookingsController } from './staff-bookings.controller.js';
 
-@Module({ imports: [AuthModule, PrismaModule], controllers: [BookingsController, StaffBookingsController], providers: [BookingsService] })
+@Module({
+    imports: [AuthModule, PrismaModule],
+    controllers: [BookingsController, StaffBookingsController],
+    providers: [BookingsService],
+})
 export class BookingsModule {}

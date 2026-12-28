@@ -6,8 +6,8 @@ import { TokenService } from './token.service.js';
 import { SessionService } from './session.service.js';
 
 @Module({
-  controllers: [AuthController],
-  providers: [AuthService, AuthGuard, TokenService, SessionService],
-  exports: [AuthGuard, TokenService, SessionService],
+    controllers: [AuthController],
+    providers: [AuthService, AuthGuard, TokenService, SessionService],
+    exports: [AuthGuard, TokenService, SessionService],
 })
 export class AuthModule {}
