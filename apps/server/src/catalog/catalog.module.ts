@@ -9,6 +9,7 @@ import {
 import { CatalogService } from './catalog.service.js';
 import { AdminPhotoController, PhotoController } from './photo.controller.js';
 import { PhotoService } from './photo.service.js';
+import { StaffAccountsService } from './staff-accounts.service.js';
 
 @Module({
     imports: [AuthModule, mediaUploads],
@@ -19,6 +20,6 @@ import { PhotoService } from './photo.service.js';
         PhotoController,
         AdminPhotoController,
     ],
-    providers: [CatalogService, PhotoService],
+    providers: [CatalogService, StaffAccountsService, PhotoService],
 })
 export class CatalogModule {}

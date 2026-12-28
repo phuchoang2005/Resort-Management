@@ -20,6 +20,7 @@ import {
 import { Role } from '@prisma/client';
 import { AuthGuard, Roles } from '../auth/auth.guard.js';
 import { CatalogService } from './catalog.service.js';
+import { StaffAccountsService } from './staff-accounts.service.js';
 import {
     ServiceDto,
     ServiceSlotDto,
@@ -89,7 +90,10 @@ export class RoomStatusController {
 @Roles(Role.ADMIN)
 @Controller('admin')
 export class AdminCatalogController {
-    constructor(private readonly catalog: CatalogService) {}
+    constructor(
+        private readonly catalog: CatalogService,
+        private readonly staffAccounts: StaffAccountsService,
+    ) {}
     @Get('room-types') @ApiOkResponse(listOf('RoomTypeDto')) roomTypes() {
         return this.catalog.roomTypes(false);
     }
@@ -157,18 +161,18 @@ export class AdminCatalogController {
     @Get('staff')
     @ApiOkResponse(listOf('StaffDto'))
     staff() {
-        return this.catalog.staff();
+        return this.staffAccounts.staff();
     }
 
     @Post('staff')
     @ApiCreatedResponse({ type: StaffDto })
     createStaff(@Body() body: unknown) {
-        return this.catalog.createStaff(body);
+        return this.staffAccounts.createStaff(body);
     }
 
     @Patch('staff/:id')
     @ApiOkResponse({ type: StaffDto })
     updateStaff(@Param('id') id: string, @Body() body: unknown) {
-        return this.catalog.updateStaff(id, body);
+        return this.staffAccounts.updateStaff(id, body);
     }
 }
