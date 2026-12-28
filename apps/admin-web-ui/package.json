@@ -10,6 +10,7 @@
     "start": "waku start",
     "typegen": "waku router typegen",
     "typecheck": "tsc --noEmit",
+    "format": "prettier --write \"{src,scripts,.storybook}/**/*.{ts,tsx,mjs,css}\" \"*.ts\"",
     "storybook": "storybook dev -p 6006",
     "build:storybook": "storybook build"
   },
@@ -29,6 +30,7 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.0.1",
     "babel-plugin-react-compiler": "^1.0.0",
+    "prettier": "^3.10.3",
     "storybook": "^11.0.5",
     "tailwindcss": "^4.3.3",
     "typescript": "^6.0.3"
