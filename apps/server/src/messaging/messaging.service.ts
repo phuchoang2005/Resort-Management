@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { BookingStatus, Prisma, Role, type Conversation } from '@prisma/client';
+import { BookingStatus, Prisma, Role } from '@prisma/client';
 import { forbidden, validationError } from '../auth/auth.errors.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { objectInput, uuid } from '../request-input.js';
@@ -16,71 +16,18 @@ import {
     reusedKey,
 } from './messaging-access.js';
 import { MessageGateway } from './message.gateway.js';
+import { cursor, messageInput } from './messaging.input.js';
+import {
+    attachmentFields,
+    conversationJson,
+    messageInclude,
+    messageJson,
+    participantFields,
+} from './messaging.view.js';
 
 const readCommitted = {
     isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted,
 };
-const participantFields = {
-    id: true,
-    role: true,
-    active: true,
-    fullName: true,
-} as const;
-const attachmentFields = { id: true, mimeType: true, byteSize: true } as const;
-const messageInclude = { attachment: { select: attachmentFields } } as const;
-
-function conversationJson(row: Conversation) {
-    return {
-        id: row.id,
-        memberIds: memberIds(row),
-        bookingId: row.bookingId,
-        lastSeq: row.lastSeq,
-    };
-}
-
-function messageJson(
-    row: Prisma.MessageGetPayload<{ include: typeof messageInclude }>,
-) {
-    return {
-        id: row.id,
-        conversationId: row.conversationId,
-        seq: row.seq,
-        senderId: row.senderId,
-        body: row.body,
-        attachments: row.attachment ? [row.attachment] : [],
-        createdAt: row.createdAt.toISOString(),
-    };
-}
-
-function cursor(value: unknown, min: number) {
-    if (typeof value !== 'string' || !/^[0-9]+$/.test(value))
-        throw validationError();
-    const number = Number(value);
-    if (!Number.isInteger(number) || number < min || number > 2_147_483_647)
-        throw validationError();
-    return number;
-}
-
-function messageInput(input: unknown) {
-    const data = objectInput(input, ['body', 'attachmentIds']);
-    if (data.body !== undefined && typeof data.body !== 'string')
-        throw validationError();
-    const body =
-        typeof data.body === 'string' ? data.body.trim() || null : null;
-    const attachments =
-        data.attachmentIds === undefined ? [] : data.attachmentIds;
-    if (!Array.isArray(attachments) || attachments.length > 1)
-        throw validationError();
-    const attachmentId = attachments.length ? uuid(attachments[0]) : null;
-    if (
-        (!body && !attachmentId) ||
-        (body && Array.from(body).length > 500) ||
-        body?.includes('\0')
-    )
-        throw validationError();
-    return { body, attachmentId };
-}
-
 @Injectable()
 export class MessagingService {
     constructor(
