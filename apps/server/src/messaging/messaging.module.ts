@@ -8,11 +8,8 @@ import { MessagingController } from './messaging.controller.js';
 import { MessagingService } from './messaging.service.js';
 
 @Module({
-  imports: [
-    AuthModule,
-    mediaUploads,
-  ],
-  controllers: [MessagingController, MediaController],
-  providers: [MessagingService, MediaService, MessageGateway],
+    imports: [AuthModule, mediaUploads],
+    controllers: [MessagingController, MediaController],
+    providers: [MessagingService, MediaService, MessageGateway],
 })
 export class MessagingModule {}

@@ -9,6 +9,25 @@ One resort, three roles, one system. Guests book rooms and services from an Andr
   <img src="docs/images/admin-home.jpg" width="24%" alt="Admin menu on Android">
 </p>
 
+## Tech stack
+
+| Part | Built with |
+| --- | --- |
+| [Android app](apps/android/README.md) | Kotlin, Jetpack Compose, Material 3, Ktor, Room, Coil |
+| [API server](apps/server/README.md) | NestJS, Prisma, PostgreSQL 17, WebSocket |
+| [Admin web](apps/admin-web-ui/README.md) | Waku, React, Ant Design, Tailwind CSS, Storybook |
+| Tooling | Go Task, Docker Compose, GitHub Actions |
+
+The Android app and the admin web share the same API. PostgreSQL holds the business data, and Room only caches it on the phone.
+
+## Project structure
+
+| Folder | Contents |
+| --- | --- |
+| `apps/` | Android app, API server and admin web |
+| [`docs/`](docs/README.md) | Scope, business rules, architecture, API contract and diagrams (Vietnamese) |
+| [`fixtures/`](fixtures/README.md) | Shared API examples |
+
 ## Quick start
 
 You need Node.js 24, Docker with Compose v2 and [Go Task](https://taskfile.dev/installation/) v3 (`npm install --global @go-task/cli@3.45.4`). The Android app also needs JDK 17 and an Android SDK; see [Android setup](#android-setup).
@@ -46,17 +65,6 @@ Sign in with a demo account. The password is `DemoPass123!` for all of them.
 | **Admin** | Manage room types, rooms, services, time slots, photos and staff accounts |
 
 ![Room list in the admin web](docs/images/admin-web.png)
-
-## Tech stack
-
-| Part | Built with |
-| --- | --- |
-| [Android app](apps/android/README.md) | Kotlin, Jetpack Compose, Material 3, Ktor, Room, Coil |
-| [API server](apps/server/README.md) | NestJS, Prisma, PostgreSQL 17, WebSocket |
-| [Admin web](apps/admin-web-ui/README.md) | Waku, React, Ant Design, Tailwind CSS, Storybook |
-| Tooling | Go Task, Docker Compose, GitHub Actions |
-
-The Android app and the admin web share the same API. PostgreSQL holds the business data, and Room only caches it on the phone.
 
 ## Development
 
@@ -112,11 +120,3 @@ The APK is written to `apps/android/app/build/outputs/apk/debug/`.
 4. **Build the app** with `-PresortApiBaseUrl=https://resort.example/api/v1`. The repository has no release signing key, so use the debug APK or sign a release build with your own.
 
 Serve the API and admin web over HTTPS through a reverse proxy that allows WebSocket upgrades on `/ws/messages`. The [deployment guide](apps/server/deploy/README.md) covers push delivery and backups.
-
-## Project layout
-
-| Folder | Contents |
-| --- | --- |
-| `apps/` | Android app, API server and admin web |
-| [`docs/`](docs/README.md) | Scope, business rules, architecture, API contract and diagrams (Vietnamese) |
-| [`fixtures/`](fixtures/README.md) | Shared API examples |

@@ -11,17 +11,17 @@ import { ServiceBookingsModule } from './service-bookings/service-bookings.modul
 import { CustomServicesModule } from './custom-services/custom-services.module.js';
 
 @Module({
-  imports: [
-    PrismaModule,
-    AuthModule,
-    CatalogModule,
-    BookingsModule,
-    MessagingModule,
-    PushModule,
-    RequestsModule,
-    ServiceBookingsModule,
-    CustomServicesModule,
-  ],
-  controllers: [HealthController],
+    imports: [
+        PrismaModule,
+        AuthModule,
+        CatalogModule,
+        BookingsModule,
+        MessagingModule,
+        PushModule,
+        RequestsModule,
+        ServiceBookingsModule,
+        CustomServicesModule,
+    ],
+    controllers: [HealthController],
 })
 export class AppModule {}
