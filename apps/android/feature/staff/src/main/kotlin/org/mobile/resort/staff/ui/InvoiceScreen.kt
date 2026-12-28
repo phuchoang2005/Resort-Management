@@ -33,28 +33,23 @@ fun InvoiceScreen(
     onRecordPayment: () -> Unit,
     onCheckOut: () -> Unit,
     onBack: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     Scaffold(
         topBar = { StaffTopAppBar("Hóa đơn", onBack) },
-        modifier = modifier
+        modifier = modifier,
     ) { innerPadding ->
         if (uiState.isLoading) {
             Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding),
-                contentAlignment = Alignment.Center
+                modifier = Modifier.fillMaxSize().padding(innerPadding),
+                contentAlignment = Alignment.Center,
             ) {
                 CircularProgressIndicator()
             }
         } else {
             LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding)
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
+                modifier = Modifier.fillMaxSize().padding(innerPadding).padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 item {
                     uiState.invoice?.let { InvoiceSummaryCard(invoice = it) }
@@ -64,7 +59,7 @@ fun InvoiceScreen(
                     Text(
                         text = "Chi tiết các khoản phí:",
                         style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold
+                        fontWeight = FontWeight.Bold,
                     )
                 }
 
@@ -77,13 +72,13 @@ fun InvoiceScreen(
                         Surface(
                             color = MaterialTheme.colorScheme.errorContainer,
                             shape = MaterialTheme.shapes.small,
-                            modifier = Modifier.fillMaxWidth()
+                            modifier = Modifier.fillMaxWidth(),
                         ) {
                             Text(
                                 text = uiState.errorMessage,
                                 color = MaterialTheme.colorScheme.onErrorContainer,
                                 style = MaterialTheme.typography.bodySmall,
-                                modifier = Modifier.padding(12.dp)
+                                modifier = Modifier.padding(12.dp),
                             )
                         }
                     }
@@ -94,7 +89,7 @@ fun InvoiceScreen(
                     item {
                         InvoicePaymentSelector(
                             selectedMethod = uiState.selectedPaymentMethod,
-                            onSelectMethod = onSelectPaymentMethod
+                            onSelectMethod = onSelectPaymentMethod,
                         )
                     }
                 }
@@ -104,7 +99,7 @@ fun InvoiceScreen(
                         InvoiceActionButton(
                             balanceVnd = balance,
                             onRecordPayment = onRecordPayment,
-                            onCheckOut = onCheckOut
+                            onCheckOut = onCheckOut,
                         )
                     }
                 }
@@ -114,7 +109,7 @@ fun InvoiceScreen(
         if (uiState.isPaymentSuccess) {
             RecordPaymentDialog(
                 onDismiss = onBack,
-                onCheckOut = onCheckOut
+                onCheckOut = onCheckOut,
             )
         }
     }
@@ -129,7 +124,7 @@ fun InvoiceScreenPreview() {
             onSelectPaymentMethod = {},
             onRecordPayment = {},
             onCheckOut = {},
-            onBack = {}
+            onBack = {},
         )
     }
 }

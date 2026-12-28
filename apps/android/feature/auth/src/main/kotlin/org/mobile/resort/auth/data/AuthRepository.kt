@@ -18,7 +18,14 @@ import org.mobile.resort.core.session.Session
 
 class AuthRepository {
     suspend fun login(email: String, password: String): Result<Session> = runCatching {
-        val body = post("login", buildJsonObject { put("email", email.trim()); put("password", password) })
+        val body =
+            post(
+                "login",
+                buildJsonObject {
+                    put("email", email.trim())
+                    put("password", password)
+                },
+            )
         val json = Json.parseToJsonElement(body).jsonObject
         val user = json.getValue("user").jsonObject
         Session(
@@ -30,19 +37,23 @@ class AuthRepository {
     }
 
     suspend fun register(fullName: String, email: String, password: String): Result<Unit> = runCatching {
-        post("register", buildJsonObject {
-            put("fullName", fullName.trim())
-            put("email", email.trim())
-            put("password", password)
-        })
+        post(
+            "register",
+            buildJsonObject {
+                put("fullName", fullName.trim())
+                put("email", email.trim())
+                put("password", password)
+            },
+        )
         Unit
     }
 
     private suspend fun post(path: String, json: JsonObject): String {
-        val response = ApiClientFactory.client.post("${ApiClientFactory.baseUrl}/auth/$path") {
-            contentType(ContentType.Application.Json)
-            setBody(json.toString())
-        }
+        val response =
+            ApiClientFactory.client.post("${ApiClientFactory.baseUrl}/auth/$path") {
+                contentType(ContentType.Application.Json)
+                setBody(json.toString())
+            }
         val body = response.bodyAsText()
         if (response.status.value !in 200..299) throw ApiErrorMapper.parse(response.status.value, body)
         return body

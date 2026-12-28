@@ -39,7 +39,7 @@ fun CheckOutScreen(
     onNavigateToInvoice: () -> Unit,
     onDismissSuccess: () -> Unit,
     onBack: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     Scaffold(
         topBar = {
@@ -50,46 +50,38 @@ fun CheckOutScreen(
                 Surface(
                     color = MaterialTheme.colorScheme.surface,
                     tonalElevation = 3.dp,
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth(),
                 ) {
                     Box(modifier = Modifier.padding(16.dp)) {
                         CheckOutActionButton(
                             canCheckOut = uiState.canConfirmCheckOut,
                             isPaidInFull = item.isPaidInFull,
                             hasPendingServices = item.pendingServicesCount > 0,
-                            onConfirmCheckOut = onConfirmCheckOut
+                            onConfirmCheckOut = onConfirmCheckOut,
                         )
                     }
                 }
             }
         },
-        modifier = modifier
+        modifier = modifier,
     ) { innerPadding ->
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-        ) {
+        Box(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
             when {
                 uiState.isLoading -> {
-                    CircularProgressIndicator(
-                        modifier = Modifier.align(Alignment.Center)
-                    )
+                    CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
                 }
 
                 uiState.checkOutItem != null -> {
                     val item = uiState.checkOutItem
                     LazyColumn(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(horizontal = 16.dp),
-                        verticalArrangement = Arrangement.spacedBy(16.dp)
+                        modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
+                        verticalArrangement = Arrangement.spacedBy(16.dp),
                     ) {
                         item { CheckOutGuestCard(item = item) }
                         item {
                             CheckOutBalanceCard(
                                 item = item,
-                                onNavigateToInvoice = onNavigateToInvoice
+                                onNavigateToInvoice = onNavigateToInvoice,
                             )
                         }
                         item {
@@ -99,7 +91,7 @@ fun CheckOutScreen(
                                 minibarSettled = uiState.minibarSettled,
                                 onToggleKeyCard = onToggleKeyCard,
                                 onToggleRoomInspected = onToggleRoomInspected,
-                                onToggleMinibar = onToggleMinibar
+                                onToggleMinibar = onToggleMinibar,
                             )
                         }
                         item { CheckOutRoomAlert() }
@@ -111,7 +103,7 @@ fun CheckOutScreen(
                         text = "Không tìm thấy thông tin lượt đặt phòng",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.align(Alignment.Center)
+                        modifier = Modifier.align(Alignment.Center),
                     )
                 }
             }
@@ -120,7 +112,7 @@ fun CheckOutScreen(
                 CheckOutSuccessDialog(
                     roomNumber = uiState.checkOutItem.roomNumber,
                     guestName = uiState.checkOutItem.guestName,
-                    onDismiss = onDismissSuccess
+                    onDismiss = onDismissSuccess,
                 )
             }
         }
@@ -136,7 +128,7 @@ fun CheckOutScreenPreview() {
                 checkOutItem = dummyReadyCheckOut,
                 keyCardReturned = true,
                 roomInspected = true,
-                minibarSettled = true
+                minibarSettled = true,
             )
         )
     }
@@ -150,7 +142,7 @@ fun CheckOutScreenPreview() {
             onConfirmCheckOut = { state = state.copy(isSuccess = true) },
             onNavigateToInvoice = {},
             onDismissSuccess = { state = state.copy(isSuccess = false) },
-            onBack = {}
+            onBack = {},
         )
     }
 }

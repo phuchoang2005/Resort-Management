@@ -35,28 +35,23 @@ fun CheckInScreen(
     onConfirmCheckIn: () -> Unit,
     onBack: () -> Unit,
     onNavigateToInvoice: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     Scaffold(
         topBar = { StaffTopAppBar("Nhận phòng", onBack) },
-        modifier = modifier
+        modifier = modifier,
     ) { innerPadding ->
         if (uiState.isLoading) {
             Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding),
-                contentAlignment = Alignment.Center
+                modifier = Modifier.fillMaxSize().padding(innerPadding),
+                contentAlignment = Alignment.Center,
             ) {
                 CircularProgressIndicator()
             }
         } else {
             Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding)
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
+                modifier = Modifier.fillMaxSize().padding(innerPadding).padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 uiState.booking?.let { CheckInGuestCard(booking = it) }
                 uiState.room?.let { CheckInRoomCard(room = it) }
@@ -71,13 +66,13 @@ fun CheckInScreen(
                     Surface(
                         color = MaterialTheme.colorScheme.errorContainer,
                         shape = MaterialTheme.shapes.small,
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth(),
                     ) {
                         Text(
                             text = uiState.errorMessage,
                             color = MaterialTheme.colorScheme.onErrorContainer,
                             style = MaterialTheme.typography.bodySmall,
-                            modifier = Modifier.padding(12.dp)
+                            modifier = Modifier.padding(12.dp),
                         )
                     }
                 }
@@ -88,9 +83,7 @@ fun CheckInScreen(
                 Button(
                     onClick = onConfirmCheckIn,
                     enabled = isRoomReady && !uiState.isLoading,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(48.dp)
+                    modifier = Modifier.fillMaxWidth().height(48.dp),
                 ) {
                     Text(text = "Xác nhận nhận phòng")
                 }
@@ -100,7 +93,7 @@ fun CheckInScreen(
         if (uiState.isSuccess) {
             CheckInSuccessDialog(
                 onDismiss = onBack,
-                onNavigateToInvoice = onNavigateToInvoice
+                onNavigateToInvoice = onNavigateToInvoice,
             )
         }
     }
@@ -111,13 +104,14 @@ fun CheckInScreen(
 fun CheckInScreenPreview() {
     MaterialTheme {
         CheckInScreen(
-            uiState = CheckInUiState(
-                booking = dummyStaffBookings.first(),
-                room = dummyStaffRoom
-            ),
+            uiState =
+                CheckInUiState(
+                    booking = dummyStaffBookings.first(),
+                    room = dummyStaffRoom,
+                ),
             onConfirmCheckIn = {},
             onBack = {},
-            onNavigateToInvoice = {}
+            onNavigateToInvoice = {},
         )
     }
 }

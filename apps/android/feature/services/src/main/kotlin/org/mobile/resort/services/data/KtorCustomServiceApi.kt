@@ -18,22 +18,32 @@ class KtorCustomServiceApi(
 ) : CustomServiceApi {
     private val json = Json { ignoreUnknownKeys = true }
 
-    override suspend fun list(bookingId: String) = client.get(
-        "${baseUrl()}/bookings/$bookingId/custom-service-requests",
-    ) { authorize(token()) }.decode<CustomServiceRequestListDto>(onUnauthorized).items
+    override suspend fun list(bookingId: String) =
+        client
+            .get("${baseUrl()}/bookings/$bookingId/custom-service-requests") { authorize(token()) }
+            .decode<CustomServiceRequestListDto>(onUnauthorized)
+            .items
 
-    override suspend fun create(bookingId: String, body: CreateCustomServiceRequestDto, key: String) = client.post(
-        "${baseUrl()}/bookings/$bookingId/custom-service-requests",
-    ) {
-        authorize(token()); header("Idempotency-Key", key)
-        contentType(ContentType.Application.Json); setBody(json.encodeToString(body))
-    }.decode<CustomServiceRequestDto>(onUnauthorized)
+    override suspend fun create(bookingId: String, body: CreateCustomServiceRequestDto, key: String) =
+        client
+            .post("${baseUrl()}/bookings/$bookingId/custom-service-requests") {
+                authorize(token())
+                header("Idempotency-Key", key)
+                contentType(ContentType.Application.Json)
+                setBody(json.encodeToString(body))
+            }
+            .decode<CustomServiceRequestDto>(onUnauthorized)
 
-    override suspend fun accept(requestId: String, key: String) = client.post(
-        "${baseUrl()}/custom-service-requests/$requestId/accept",
-    ) { authorize(token()); header("Idempotency-Key", key) }.decode<CustomServiceRequestDto>(onUnauthorized)
+    override suspend fun accept(requestId: String, key: String) =
+        client
+            .post("${baseUrl()}/custom-service-requests/$requestId/accept") {
+                authorize(token())
+                header("Idempotency-Key", key)
+            }
+            .decode<CustomServiceRequestDto>(onUnauthorized)
 
-    override suspend fun decline(requestId: String) = client.post(
-        "${baseUrl()}/custom-service-requests/$requestId/decline",
-    ) { authorize(token()) }.decode<CustomServiceRequestDto>(onUnauthorized)
+    override suspend fun decline(requestId: String) =
+        client
+            .post("${baseUrl()}/custom-service-requests/$requestId/decline") { authorize(token()) }
+            .decode<CustomServiceRequestDto>(onUnauthorized)
 }

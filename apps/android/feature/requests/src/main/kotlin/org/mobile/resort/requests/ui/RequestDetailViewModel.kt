@@ -22,9 +22,12 @@ class RequestDetailViewModel(
 ) : ViewModel() {
     var uiState by mutableStateOf(RequestDetailUiState())
         private set
+
     private var loading: Job? = null
 
-    init { load() }
+    init {
+        load()
+    }
 
     fun load() {
         if (uiState.isCancelling || loading?.isActive == true) return
@@ -52,11 +55,16 @@ class RequestDetailViewModel(
         try {
             val result = repository.requestsFor(bookingId)
             val request = result.items.firstOrNull { it.id == requestId && it.bookingId == bookingId }
-            uiState = uiState.copy(
-                request = request, isLoading = false, isCancelling = false, fromCache = result.fromCache,
-                notFound = request == null && !result.fromCache,
-                canCancel = !result.fromCache && request?.canCancel() == true, errorMessage = message,
-            )
+            uiState =
+                uiState.copy(
+                    request = request,
+                    isLoading = false,
+                    isCancelling = false,
+                    fromCache = result.fromCache,
+                    notFound = request == null && !result.fromCache,
+                    canCancel = !result.fromCache && request?.canCancel() == true,
+                    errorMessage = message,
+                )
             if (request?.transfer != null && !result.fromCache && uiState.placeNames.isEmpty()) {
                 val places = loadResult { repository.places() }.orEmpty()
                 uiState = uiState.copy(placeNames = places.associate { it.id to it.name })
@@ -65,14 +73,21 @@ class RequestDetailViewModel(
             throw error
         } catch (error: Exception) {
             val missing = error is ApiException && error.code == "NOT_FOUND"
-            uiState = uiState.copy(
-                request = null, isLoading = false, isCancelling = false, fromCache = false, canCancel = false,
-                notFound = missing, errorMessage = requestError(error),
-            )
+            uiState =
+                uiState.copy(
+                    request = null,
+                    isLoading = false,
+                    isCancelling = false,
+                    fromCache = false,
+                    canCancel = false,
+                    notFound = missing,
+                    errorMessage = requestError(error),
+                )
         }
     }
 
     private fun SupportRequestDto.canCancel(): Boolean =
-        status == RequestStatus.NEW && source == RequestSource.GUEST &&
+        status == RequestStatus.NEW &&
+            source == RequestSource.GUEST &&
             history.any { it.fromStatus == null && it.toStatus == RequestStatus.NEW && it.actorId == guestId }
 }

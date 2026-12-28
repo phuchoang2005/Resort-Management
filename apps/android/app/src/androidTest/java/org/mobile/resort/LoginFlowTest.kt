@@ -11,8 +11,7 @@ import org.junit.Rule
 import org.junit.Test
 
 class LoginFlowTest {
-    @get:Rule
-    val rule = createAndroidComposeRule<MainActivity>()
+    @get:Rule val rule = createAndroidComposeRule<MainActivity>()
 
     @Test
     fun guestLogsInThenLogsOut() {

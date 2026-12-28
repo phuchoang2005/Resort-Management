@@ -17,9 +17,11 @@ import org.mobile.resort.core.session.SessionManager
 
 class MessagingApiTest {
     private val headers = headersOf(HttpHeaders.ContentType, "application/json")
-    private fun session() = SessionManager().apply {
-        onLogin(Session("staff-id", "Trung", Role.STAFF, "test-token"))
-    }
+
+    private fun session() =
+        SessionManager().apply {
+            onLogin(Session("staff-id", "Trung", Role.STAFF, "test-token"))
+        }
 
     @Test
     fun sendsWithBearerAndStableKeyAndLoadsCursorPage() = runTest {
@@ -27,14 +29,21 @@ class MessagingApiTest {
         val engine = MockEngine { request ->
             assertEquals("Bearer test-token", request.headers[HttpHeaders.Authorization])
             when (request.url.encodedPath) {
-                "/api/v1/conversations/c1/messages" -> if (request.method.value == "POST") {
-                    assertEquals("send-key", request.headers["Idempotency-Key"])
-                    assertTrue(request.body.contentType?.toString().orEmpty().startsWith("application/json"))
-                    respond("""{"id":"m2","conversationId":"c1","seq":2,"senderId":"staff-id","body":"Xin chào","attachments":[],"createdAt":"2027-01-01T00:00:00Z"}""", headers = headers)
-                } else {
-                    assertEquals("1", request.url.parameters["afterSeq"])
-                    respond("""{"items":[{"id":"m2","conversationId":"c1","seq":2,"senderId":"staff-id","body":"Xin chào","attachments":[],"createdAt":"2027-01-01T00:00:00Z"}]}""", headers = headers)
-                }
+                "/api/v1/conversations/c1/messages" ->
+                    if (request.method.value == "POST") {
+                        assertEquals("send-key", request.headers["Idempotency-Key"])
+                        assertTrue(request.body.contentType?.toString().orEmpty().startsWith("application/json"))
+                        respond(
+                            """{"id":"m2","conversationId":"c1","seq":2,"senderId":"staff-id","body":"Xin chào","attachments":[],"createdAt":"2027-01-01T00:00:00Z"}""",
+                            headers = headers,
+                        )
+                    } else {
+                        assertEquals("1", request.url.parameters["afterSeq"])
+                        respond(
+                            """{"items":[{"id":"m2","conversationId":"c1","seq":2,"senderId":"staff-id","body":"Xin chào","attachments":[],"createdAt":"2027-01-01T00:00:00Z"}]}""",
+                            headers = headers,
+                        )
+                    }
                 else -> error("Unexpected path ${request.url.encodedPath}")
             }
         }
@@ -55,7 +64,12 @@ class MessagingApiTest {
                     assertTrue(request.body.contentType?.toString().orEmpty().startsWith("multipart/form-data"))
                     respond("""{"id":"attachment-id","mimeType":"image/png","byteSize":3}""", headers = headers)
                 }
-                "/api/v1/conversations" -> respond("""{"error":{"code":"UNAUTHENTICATED","message":"Phiên hết hạn"}}""", HttpStatusCode.Unauthorized, headers)
+                "/api/v1/conversations" ->
+                    respond(
+                        """{"error":{"code":"UNAUTHENTICATED","message":"Phiên hết hạn"}}""",
+                        HttpStatusCode.Unauthorized,
+                        headers,
+                    )
                 else -> error("Unexpected path ${request.url.encodedPath}")
             }
         }

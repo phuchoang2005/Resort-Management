@@ -21,8 +21,11 @@ class DefaultBookingRepository(
 ) : BookingRepository {
     private val pendingKeys = mutableMapOf<CreateBookingDto, String>()
 
-    override suspend fun searchAvailable(checkIn: LocalDate, checkOut: LocalDate, guests: Int): Result<List<AvailableRoom>> =
-        call { api.searchAvailable(checkIn, checkOut, guests).map { it.toModel() } }
+    override suspend fun searchAvailable(
+        checkIn: LocalDate,
+        checkOut: LocalDate,
+        guests: Int,
+    ): Result<List<AvailableRoom>> = call { api.searchAvailable(checkIn, checkOut, guests).map { it.toModel() } }
 
     override suspend fun createBooking(
         roomId: String,
@@ -46,46 +49,47 @@ class DefaultBookingRepository(
         val guestId = currentGuestId()
         return call { api.getMyBookings() }
             .onSuccess { items -> guestId?.let { cache.replaceMine(it, items.map { dto -> dto.toEntity() }) } }
-            .map { }
+            .map {}
     }
 
     override suspend fun getBooking(id: String): Result<BookingSummary> {
         val guestId = currentGuestId()
-        return call { api.getBooking(id) }
-            .saved()
-            .orCached { guestId?.let { cache.getMineById(it, id) }?.toModel() }
+        return call { api.getBooking(id) }.saved().orCached { guestId?.let { cache.getMineById(it, id) }?.toModel() }
     }
 
-    override suspend fun cancelBooking(id: String): Result<BookingSummary> =
-        call { api.cancelBooking(id) }.saved()
+    override suspend fun cancelBooking(id: String): Result<BookingSummary> = call { api.cancelBooking(id) }.saved()
 
     override suspend fun getInvoice(bookingId: String): Result<Invoice> {
         val result = call { api.getInvoice(bookingId).toModel() }
         val error = result.exceptionOrNull()
-        return if (error is ApiException && error.code == "NOT_FOUND") Result.failure(InvoiceNotReadyException()) else result
+        return if (error is ApiException && error.code == "NOT_FOUND") Result.failure(InvoiceNotReadyException())
+        else result
     }
 
-    private suspend fun Result<BookingDto>.saved(): Result<BookingSummary> =
-        onSuccess { cache.upsert(listOf(it.toEntity())) }.map { it.toModel() }
+    private suspend fun Result<BookingDto>.saved(): Result<BookingSummary> = onSuccess {
+        cache.upsert(listOf(it.toEntity()))
+    }
+        .map { it.toModel() }
 
     private inline fun <T> Result<T>.orCached(cached: () -> T?): Result<T> {
         if (exceptionOrNull() !is IOException) return this
         return cached()?.let { Result.success(it) } ?: this
     }
 
-    private suspend fun <T> call(block: suspend () -> T): Result<T> = try {
-        Result.success(block())
-    } catch (e: CancellationException) {
-        throw e
-    } catch (e: ApiException) {
-        Result.failure(
-            when (e.code) {
-                "ROOM_UNAVAILABLE" -> RoomUnavailableException()
-                "INVALID_STATE" -> InvalidBookingStateException()
-                else -> e
-            },
-        )
-    } catch (e: IOException) {
-        Result.failure(IOException("Không kết nối được máy chủ", e))
-    }
+    private suspend fun <T> call(block: suspend () -> T): Result<T> =
+        try {
+            Result.success(block())
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: ApiException) {
+            Result.failure(
+                when (e.code) {
+                    "ROOM_UNAVAILABLE" -> RoomUnavailableException()
+                    "INVALID_STATE" -> InvalidBookingStateException()
+                    else -> e
+                }
+            )
+        } catch (e: IOException) {
+            Result.failure(IOException("Không kết nối được máy chủ", e))
+        }
 }

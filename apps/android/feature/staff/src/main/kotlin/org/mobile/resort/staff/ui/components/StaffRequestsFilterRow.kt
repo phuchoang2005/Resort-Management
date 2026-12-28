@@ -23,44 +23,41 @@ fun StaffRequestsFilterRow(
     doneCount: Int,
     cancelledCount: Int,
     declinedCount: Int = 0,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .horizontalScroll(rememberScrollState())
-            .padding(vertical = 4.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
+        modifier = modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(vertical = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         FilterChip(
             selected = selectedFilter == null,
             onClick = { onFilterSelected(null) },
-            label = { Text("Tất cả ($totalCount)") }
+            label = { Text("Tất cả ($totalCount)") },
         )
         FilterChip(
             selected = selectedFilter == RequestStatus.NEW,
             onClick = { onFilterSelected(RequestStatus.NEW) },
-            label = { Text("Chờ nhận ($newCount)") }
+            label = { Text("Chờ nhận ($newCount)") },
         )
         FilterChip(
             selected = selectedFilter == RequestStatus.IN_PROGRESS,
             onClick = { onFilterSelected(RequestStatus.IN_PROGRESS) },
-            label = { Text("Đang xử lý ($inProgressCount)") }
+            label = { Text("Đang xử lý ($inProgressCount)") },
         )
         FilterChip(
             selected = selectedFilter == RequestStatus.DONE,
             onClick = { onFilterSelected(RequestStatus.DONE) },
-            label = { Text("Đã xong ($doneCount)") }
+            label = { Text("Đã xong ($doneCount)") },
         )
         FilterChip(
             selected = selectedFilter == RequestStatus.CANCELLED,
             onClick = { onFilterSelected(RequestStatus.CANCELLED) },
-            label = { Text("Đã hủy ($cancelledCount)") }
+            label = { Text("Đã hủy ($cancelledCount)") },
         )
         FilterChip(
             selected = selectedFilter == RequestStatus.DECLINED,
             onClick = { onFilterSelected(RequestStatus.DECLINED) },
-            label = { Text("Từ chối ($declinedCount)") }
+            label = { Text("Từ chối ($declinedCount)") },
         )
     }
 }

@@ -31,23 +31,28 @@ fun RequestDetailScreen(
         uiState.isLoading -> LoadingRequestContent()
         uiState.request == null && uiState.notFound ->
             EmptyRequestContent("Không tìm thấy yêu cầu", uiState.errorMessage.orEmpty(), "Quay lại", onBack)
-        uiState.request == null -> Column(Modifier.padding(16.dp)) {
-            Text(uiState.errorMessage ?: "Không thể tải chi tiết từ máy chủ.")
-            Button(onClick = onReload) { Text("Tải lại") }
-        }
+        uiState.request == null ->
+            Column(Modifier.padding(16.dp)) {
+                Text(uiState.errorMessage ?: "Không thể tải chi tiết từ máy chủ.")
+                Button(onClick = onReload) { Text("Tải lại") }
+            }
         else -> {
             val request = requireNotNull(uiState.request)
             Column(
                 modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                if (uiState.fromCache) Text("Đang xem dữ liệu đã lưu. Chi tiết xe và trạng thái mới nhất cần kết nối máy chủ.")
+                if (uiState.fromCache)
+                    Text("Đang xem dữ liệu đã lưu. Chi tiết xe và trạng thái mới nhất cần kết nối máy chủ.")
                 Card(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text(request.type.displayName(), style = MaterialTheme.typography.titleLarge)
                         Text(request.status.summary(request.type))
                         Text(request.description)
-                        Text("Cập nhật: ${displayResortTime(request.updatedAt)}", style = MaterialTheme.typography.bodySmall)
+                        Text(
+                            "Cập nhật: ${displayResortTime(request.updatedAt)}",
+                            style = MaterialTheme.typography.bodySmall,
+                        )
                     }
                 }
                 request.transfer?.let { trip ->
@@ -61,36 +66,49 @@ fun RequestDetailScreen(
                 request.declineReason?.let { Text("Lý do từ chối · $it") }
                 Text("Lịch sử", style = MaterialTheme.typography.titleMedium)
                 request.history.forEach { item ->
-                    Text("${displayResortTime(item.changedAt)} · ${item.fromStatus?.displayName() ?: "Tạo mới"} → ${item.toStatus.displayName()}")
+                    Text(
+                        "${displayResortTime(item.changedAt)} · ${item.fromStatus?.displayName() ?: "Tạo mới"} → ${item.toStatus.displayName()}"
+                    )
                 }
                 uiState.errorMessage?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                 if (uiState.canCancel || uiState.isCancelling) {
-                    OutlinedButton(onClick = onCancel, enabled = !uiState.isCancelling, modifier = Modifier.fillMaxWidth()) {
+                    OutlinedButton(
+                        onClick = onCancel,
+                        enabled = !uiState.isCancelling,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
                         if (uiState.isCancelling) CircularProgressIndicator() else Text("Hủy yêu cầu")
                     }
                 }
-                OutlinedButton(onClick = onReload, enabled = !uiState.isCancelling, modifier = Modifier.fillMaxWidth()) { Text("Tải lại") }
+                OutlinedButton(
+                    onClick = onReload,
+                    enabled = !uiState.isCancelling,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text("Tải lại")
+                }
             }
         }
     }
 }
 
-internal fun RequestType.displayName(): String = when (this) {
-    RequestType.HOUSEKEEPING -> "Dọn phòng"
-    RequestType.AMENITY -> "Tiện nghi"
-    RequestType.MAINTENANCE -> "Bảo trì"
-    RequestType.TRANSFER -> "Xe đưa đón"
-    RequestType.OTHER -> "Khác"
-}
+internal fun RequestType.displayName(): String =
+    when (this) {
+        RequestType.HOUSEKEEPING -> "Dọn phòng"
+        RequestType.AMENITY -> "Tiện nghi"
+        RequestType.MAINTENANCE -> "Bảo trì"
+        RequestType.TRANSFER -> "Xe đưa đón"
+        RequestType.OTHER -> "Khác"
+    }
 
-internal fun RequestStatus.displayName(): String = when (this) {
-    RequestStatus.NEW -> "Mới"
-    RequestStatus.IN_PROGRESS -> "Đang xử lý"
-    RequestStatus.DONE -> "Hoàn tất"
-    RequestStatus.DECLINED -> "Đã từ chối"
-    RequestStatus.CANCELLED -> "Đã hủy"
-}
-
+internal fun RequestStatus.displayName(): String =
+    when (this) {
+        RequestStatus.NEW -> "Mới"
+        RequestStatus.IN_PROGRESS -> "Đang xử lý"
+        RequestStatus.DONE -> "Hoàn tất"
+        RequestStatus.DECLINED -> "Đã từ chối"
+        RequestStatus.CANCELLED -> "Đã hủy"
+    }
 
 internal fun RequestStatus.summary(type: RequestType): String =
     if (this == RequestStatus.NEW && type == RequestType.TRANSFER) "Đã gửi yêu cầu, chờ điều phối xe"

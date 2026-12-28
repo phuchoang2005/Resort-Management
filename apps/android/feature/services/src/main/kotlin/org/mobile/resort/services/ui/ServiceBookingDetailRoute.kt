@@ -15,9 +15,13 @@ fun ServiceBookingDetailRoute(
     onBack: () -> Unit,
     repository: ServiceRepository = ServiceWorkflowDemoRepositoryProvider.instance,
 ) {
-    val vm: ServiceBookingDetailViewModel = viewModel(factory = viewModelFactory {
-        initializer { ServiceBookingDetailViewModel(repository) }
-    })
+    val vm: ServiceBookingDetailViewModel =
+        viewModel(
+            factory =
+                viewModelFactory {
+                    initializer { ServiceBookingDetailViewModel(repository) }
+                }
+        )
     val state by vm.state.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { vm.refresh() }
     ServiceBookingDetailScreen(state, onBack, vm::refresh, vm::cancelBooking)

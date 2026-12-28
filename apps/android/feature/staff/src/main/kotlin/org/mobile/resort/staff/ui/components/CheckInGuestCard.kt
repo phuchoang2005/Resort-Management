@@ -15,36 +15,33 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import org.mobile.resort.staff.ui.model.StaffBookingItem
 import java.text.NumberFormat
 import java.util.Locale
+import org.mobile.resort.staff.ui.model.StaffBookingItem
 
 @Composable
 fun CheckInGuestCard(
     booking: StaffBookingItem,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
-    val priceText = NumberFormat.getNumberInstance(Locale.forLanguageTag("vi-VN"))
-        .format(booking.totalAmountVnd) + " ₫"
+    val priceText = NumberFormat.getNumberInstance(Locale.forLanguageTag("vi-VN")).format(booking.totalAmountVnd) + " ₫"
 
-    Card(
-        modifier = modifier.fillMaxWidth()
-    ) {
+    Card(modifier = modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+                verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
                     text = booking.guestName,
                     style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold
+                    fontWeight = FontWeight.Bold,
                 )
                 Text(
                     text = booking.code,
                     style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.primary
+                    color = MaterialTheme.colorScheme.primary,
                 )
             }
 
@@ -52,23 +49,23 @@ fun CheckInGuestCard(
 
             Text(
                 text = "Lưu trú: ${booking.checkInDate} - ${booking.checkOutDate}",
-                style = MaterialTheme.typography.bodyMedium
+                style = MaterialTheme.typography.bodyMedium,
             )
 
             Spacer(modifier = Modifier.height(4.dp))
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
+                horizontalArrangement = Arrangement.SpaceBetween,
             ) {
                 Text(
                     text = "Số khách: ${booking.guests} người",
-                    style = MaterialTheme.typography.bodySmall
+                    style = MaterialTheme.typography.bodySmall,
                 )
                 Text(
                     text = priceText,
                     style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.SemiBold
+                    fontWeight = FontWeight.SemiBold,
                 )
             }
         }

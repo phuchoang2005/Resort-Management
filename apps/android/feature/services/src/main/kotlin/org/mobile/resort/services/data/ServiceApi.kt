@@ -11,18 +11,23 @@ import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
 import io.ktor.http.contentType
+import java.time.LocalDate
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
-import java.time.LocalDate
 import org.mobile.resort.core.network.ApiErrorMapper
 import org.mobile.resort.core.network.ApiException
 
 interface ServiceApi {
     suspend fun getServices(): List<ServiceDto>
+
     suspend fun getSlots(serviceId: String, date: LocalDate): List<ServiceSlotDto>
+
     suspend fun getMyBookings(): List<GuestBookingDto>
+
     suspend fun createBooking(bookingId: String, request: CreateServiceBookingDto, key: String): ServiceBookingDto
+
     suspend fun getBookings(bookingId: String): List<ServiceBookingDto>
+
     suspend fun cancelBooking(serviceBookingId: String): ServiceBookingDto
 }
 
@@ -34,34 +39,52 @@ class KtorServiceApi(
 ) : ServiceApi {
     private val json = Json { ignoreUnknownKeys = true }
 
-    override suspend fun getServices() = json.decodeFromString<ServiceListDto>(
-        client.get("${baseUrl()}/services").bodyOrThrow(),
-    ).items
+    override suspend fun getServices() =
+        json.decodeFromString<ServiceListDto>(client.get("${baseUrl()}/services").bodyOrThrow()).items
 
-    override suspend fun getSlots(serviceId: String, date: LocalDate) = json.decodeFromString<ServiceSlotListDto>(
-        client.get("${baseUrl()}/services/$serviceId/slots") { parameter("date", date.toString()) }.bodyOrThrow(),
-    ).items
+    override suspend fun getSlots(serviceId: String, date: LocalDate) =
+        json
+            .decodeFromString<ServiceSlotListDto>(
+                client
+                    .get("${baseUrl()}/services/$serviceId/slots") { parameter("date", date.toString()) }
+                    .bodyOrThrow()
+            )
+            .items
 
-    override suspend fun getMyBookings() = json.decodeFromString<GuestBookingListDto>(
-        client.get("${baseUrl()}/bookings/mine") { authorize() }.bodyOrThrow(),
-    ).items
+    override suspend fun getMyBookings() =
+        json
+            .decodeFromString<GuestBookingListDto>(
+                client.get("${baseUrl()}/bookings/mine") { authorize() }.bodyOrThrow()
+            )
+            .items
 
     override suspend fun createBooking(
-        bookingId: String, request: CreateServiceBookingDto, key: String,
-    ) = json.decodeFromString<ServiceBookingDto>(client.post("${baseUrl()}/bookings/$bookingId/services") {
-        authorize()
-        header("Idempotency-Key", key)
-        contentType(ContentType.Application.Json)
-        setBody(json.encodeToString(request))
-    }.bodyOrThrow())
+        bookingId: String,
+        request: CreateServiceBookingDto,
+        key: String,
+    ) =
+        json.decodeFromString<ServiceBookingDto>(
+            client
+                .post("${baseUrl()}/bookings/$bookingId/services") {
+                    authorize()
+                    header("Idempotency-Key", key)
+                    contentType(ContentType.Application.Json)
+                    setBody(json.encodeToString(request))
+                }
+                .bodyOrThrow()
+        )
 
-    override suspend fun getBookings(bookingId: String) = json.decodeFromString<ServiceBookingListDto>(
-        client.get("${baseUrl()}/bookings/$bookingId/services") { authorize() }.bodyOrThrow(),
-    ).items
+    override suspend fun getBookings(bookingId: String) =
+        json
+            .decodeFromString<ServiceBookingListDto>(
+                client.get("${baseUrl()}/bookings/$bookingId/services") { authorize() }.bodyOrThrow()
+            )
+            .items
 
-    override suspend fun cancelBooking(serviceBookingId: String) = json.decodeFromString<ServiceBookingDto>(
-        client.post("${baseUrl()}/service-bookings/$serviceBookingId/cancel") { authorize() }.bodyOrThrow(),
-    )
+    override suspend fun cancelBooking(serviceBookingId: String) =
+        json.decodeFromString<ServiceBookingDto>(
+            client.post("${baseUrl()}/service-bookings/$serviceBookingId/cancel") { authorize() }.bodyOrThrow()
+        )
 
     private fun HttpRequestBuilder.authorize() {
         val token = accessToken() ?: throw ApiException("UNAUTHENTICATED", "Chưa đăng nhập")

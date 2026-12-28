@@ -31,10 +31,13 @@ class StaffServicesViewModel(private val repository: StaffRepository) : ViewMode
     fun refresh() {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, errorMessage = null) }
-            repository.loadServiceBookings()
+            repository
+                .loadServiceBookings()
                 .onSuccess { list -> _uiState.update { it.copy(services = list, isLoading = false) } }
                 .onFailure { error ->
-                    _uiState.update { it.copy(isLoading = false, errorMessage = error.message ?: "Không thể tải dịch vụ.") }
+                    _uiState.update {
+                        it.copy(isLoading = false, errorMessage = error.message ?: "Không thể tải dịch vụ.")
+                    }
                 }
         }
     }
@@ -45,15 +48,33 @@ class StaffServicesViewModel(private val repository: StaffRepository) : ViewMode
             _uiState.update { it.copy(errorMessage = "Chỉ có thể hoàn thành dịch vụ đang chờ.") }
             return
         }
-        _uiState.update { it.copy(selectedServiceForAction = service, actionType = StaffServiceActionType.COMPLETE, reason = "", errorMessage = null, successMessage = null) }
+        _uiState.update {
+            it.copy(
+                selectedServiceForAction = service,
+                actionType = StaffServiceActionType.COMPLETE,
+                reason = "",
+                errorMessage = null,
+                successMessage = null,
+            )
+        }
     }
 
     fun requestCancel(service: StaffServiceItem) {
         if (_uiState.value.isSubmitting || service.status != ServiceBookingStatus.BOOKED) return
-        _uiState.update { it.copy(selectedServiceForAction = service, actionType = StaffServiceActionType.CANCEL, reason = "", errorMessage = null, successMessage = null) }
+        _uiState.update {
+            it.copy(
+                selectedServiceForAction = service,
+                actionType = StaffServiceActionType.CANCEL,
+                reason = "",
+                errorMessage = null,
+                successMessage = null,
+            )
+        }
     }
 
-    fun updateReason(value: String) { _uiState.update { it.copy(reason = value.take(500)) } }
+    fun updateReason(value: String) {
+        _uiState.update { it.copy(reason = value.take(500)) }
+    }
 
     fun dismissDialog() {
         if (!_uiState.value.isSubmitting) _uiState.update { it.copy(selectedServiceForAction = null) }
@@ -64,19 +85,34 @@ class StaffServicesViewModel(private val repository: StaffRepository) : ViewMode
         if (_uiState.value.isSubmitting) return
         viewModelScope.launch {
             _uiState.update { it.copy(isSubmitting = true, errorMessage = null) }
-            val result = if (_uiState.value.actionType == StaffServiceActionType.CANCEL) {
-                if (_uiState.value.reason.isBlank()) {
-                    _uiState.update { it.copy(isSubmitting = false, errorMessage = "Nhập lý do hủy") }
-                    return@launch
-                }
-                repository.cancelService(selected.id, _uiState.value.reason)
-            } else repository.completeService(selected.id)
+            val result =
+                if (_uiState.value.actionType == StaffServiceActionType.CANCEL) {
+                    if (_uiState.value.reason.isBlank()) {
+                        _uiState.update { it.copy(isSubmitting = false, errorMessage = "Nhập lý do hủy") }
+                        return@launch
+                    }
+                    repository.cancelService(selected.id, _uiState.value.reason)
+                } else repository.completeService(selected.id)
             result
                 .onSuccess {
-                    _uiState.update { it.copy(isSubmitting = false, selectedServiceForAction = null, successMessage = if (it.actionType == StaffServiceActionType.CANCEL) "Dịch vụ đã hủy" else "Dịch vụ đã hoàn tất") }
+                    _uiState.update {
+                        it.copy(
+                            isSubmitting = false,
+                            selectedServiceForAction = null,
+                            successMessage =
+                                if (it.actionType == StaffServiceActionType.CANCEL) "Dịch vụ đã hủy"
+                                else "Dịch vụ đã hoàn tất",
+                        )
+                    }
                 }
                 .onFailure { error ->
-                    _uiState.update { it.copy(isSubmitting = false, selectedServiceForAction = null, errorMessage = error.message ?: "Không thể hoàn thành dịch vụ.") }
+                    _uiState.update {
+                        it.copy(
+                            isSubmitting = false,
+                            selectedServiceForAction = null,
+                            errorMessage = error.message ?: "Không thể hoàn thành dịch vụ.",
+                        )
+                    }
                 }
         }
     }

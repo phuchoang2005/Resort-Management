@@ -13,18 +13,18 @@ import org.mobile.resort.core.model.RoomStatus
 @Composable
 fun CheckInRoomAlert(
     roomStatus: RoomStatus,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     Surface(
         color = MaterialTheme.colorScheme.errorContainer,
         shape = MaterialTheme.shapes.small,
-        modifier = modifier.fillMaxWidth()
+        modifier = modifier.fillMaxWidth(),
     ) {
         Text(
             text = "Phòng chưa sẵn sàng nhận khách ($roomStatus). Vui lòng điều phối buồng phòng trước.",
             color = MaterialTheme.colorScheme.onErrorContainer,
             style = MaterialTheme.typography.bodySmall,
-            modifier = Modifier.padding(12.dp)
+            modifier = Modifier.padding(12.dp),
         )
     }
 }

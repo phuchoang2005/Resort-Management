@@ -2,10 +2,7 @@ package org.mobile.resort.core.network.dto
 
 import org.mobile.resort.core.model.RoomStatus
 
-@kotlinx.serialization.Serializable
-data class AdminListDto<T>(
-    val items: List<T>,
-)
+@kotlinx.serialization.Serializable data class AdminListDto<T>(val items: List<T>)
 
 @kotlinx.serialization.Serializable
 data class RoomTypeDto(
@@ -108,5 +105,4 @@ data class UpdateStaffAccountDto(
     val active: Boolean,
 )
 
-@kotlinx.serialization.Serializable
-data class AdminPlaceDto(val id: String, val name: String)
+@kotlinx.serialization.Serializable data class AdminPlaceDto(val id: String, val name: String)

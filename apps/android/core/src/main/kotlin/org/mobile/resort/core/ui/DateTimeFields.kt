@@ -45,20 +45,27 @@ fun DateField(
     var open by rememberSaveable { mutableStateOf(false) }
     PickerField(label, value?.format(dateFormat).orEmpty(), modifier, error, enabled) { open = true }
     if (open) {
-        val state = rememberDatePickerState(
-            initialSelectedDateMillis = value?.toUtcMillis(),
-            selectableDates = FromToday,
-        )
+        val state =
+            rememberDatePickerState(
+                initialSelectedDateMillis = value?.toUtcMillis(),
+                selectableDates = FromToday,
+            )
         DatePickerDialog(
             onDismissRequest = { open = false },
             confirmButton = {
-                TextButton(onClick = {
-                    state.selectedDateMillis?.let { onValueChange(it.toLocalDate()) }
-                    open = false
-                }) { Text("Chọn") }
+                TextButton(
+                    onClick = {
+                        state.selectedDateMillis?.let { onValueChange(it.toLocalDate()) }
+                        open = false
+                    }
+                ) {
+                    Text("Chọn")
+                }
             },
             dismissButton = { TextButton(onClick = { open = false }) { Text("Hủy") } },
-        ) { DatePicker(state) }
+        ) {
+            DatePicker(state)
+        }
     }
 }
 
@@ -80,10 +87,14 @@ fun TimeField(
             title = { Text(label) },
             text = { TimePicker(state) },
             confirmButton = {
-                TextButton(onClick = {
-                    onValueChange(LocalTime.of(state.hour, state.minute))
-                    open = false
-                }) { Text("Chọn") }
+                TextButton(
+                    onClick = {
+                        onValueChange(LocalTime.of(state.hour, state.minute))
+                        open = false
+                    }
+                ) {
+                    Text("Chọn")
+                }
             },
             dismissButton = { TextButton(onClick = { open = false }) { Text("Hủy") } },
         )
@@ -112,9 +123,9 @@ private fun PickerField(
             modifier = Modifier.fillMaxWidth(),
         )
         Box(
-            Modifier.matchParentSize()
-                .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
-                .semantics { contentDescription = "$label $text".trim() },
+            Modifier.matchParentSize().clickable(enabled = enabled, role = Role.Button, onClick = onClick).semantics {
+                contentDescription = "$label $text".trim()
+            }
         )
     }
 }

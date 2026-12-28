@@ -9,7 +9,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 fun StaffServicesRoute(
     viewModel: StaffServicesViewModel,
     onBack: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     StaffServicesScreen(
@@ -22,6 +22,6 @@ fun StaffServicesRoute(
         onDismissDialog = viewModel::dismissDialog,
         onRetry = viewModel::refresh,
         onBack = onBack,
-        modifier = modifier
+        modifier = modifier,
     )
 }

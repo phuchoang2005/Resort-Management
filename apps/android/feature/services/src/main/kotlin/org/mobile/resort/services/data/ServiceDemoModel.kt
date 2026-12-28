@@ -1,6 +1,9 @@
 package org.mobile.resort.services.data
 
-enum class ServiceCategory { STANDARD, EXPERIENCE }
+enum class ServiceCategory {
+    STANDARD,
+    EXPERIENCE,
+}
 
 data class ServiceDemoModel(
     val id: String,

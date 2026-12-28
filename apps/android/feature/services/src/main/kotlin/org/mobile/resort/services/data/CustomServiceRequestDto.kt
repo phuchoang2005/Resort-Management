@@ -16,7 +16,4 @@ data class CustomServiceRequestDto(
     val serviceBookingId: String?,
 )
 
-@Serializable
-data class CustomServiceRequestListDto(
-    val items: List<CustomServiceRequestDto>,
-)
+@Serializable data class CustomServiceRequestListDto(val items: List<CustomServiceRequestDto>)

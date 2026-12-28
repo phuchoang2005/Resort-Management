@@ -29,8 +29,8 @@ import java.time.temporal.ChronoUnit
 import org.mobile.resort.booking.model.AvailableRoom
 import org.mobile.resort.booking.model.BookingSummary
 import org.mobile.resort.booking.model.RoomType
-import org.mobile.resort.core.ui.PrimaryActionButton
 import org.mobile.resort.core.ui.CatalogPhoto
+import org.mobile.resort.core.ui.PrimaryActionButton
 import org.mobile.resort.core.ui.roomPhoto
 import org.mobile.resort.core.util.formatVnd
 
@@ -112,15 +112,16 @@ internal fun BookingSuccessDialog(booking: BookingSummary, onOpenBooking: () -> 
 @Composable
 private fun RoomDetailPreview() {
     val checkIn = LocalDate.of(2026, 11, 2)
-    val room = AvailableRoom(
-        id = "r-201",
-        number = "201",
-        roomType = RoomType("rt-deluxe", "Deluxe hướng biển", 2),
-        nightlyPriceVnd = 900_000,
-        totalVnd = 1_800_000,
-        checkIn = checkIn,
-        checkOut = checkIn.plusDays(2),
-    )
+    val room =
+        AvailableRoom(
+            id = "r-201",
+            number = "201",
+            roomType = RoomType("rt-deluxe", "Deluxe hướng biển", 2),
+            nightlyPriceVnd = 900_000,
+            totalVnd = 1_800_000,
+            checkIn = checkIn,
+            checkOut = checkIn.plusDays(2),
+        )
     MaterialTheme {
         Surface { RoomDetail(room, 2, false, "Phòng vừa có người đặt, vui lòng chọn phòng khác", onConfirm = {}) }
     }

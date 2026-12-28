@@ -14,7 +14,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
@@ -39,6 +38,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import org.mobile.resort.admin.R
 
@@ -64,9 +64,10 @@ internal fun <T> AdminCatalogScreen(
     LaunchedEffect(uiState.saveVersion) {
         if (uiState.saveVersion > 0) editing = false
     }
-    if (editing) CompositionLocalProvider(LocalSaving provides uiState.saving, LocalAdminError provides uiState.errorMessage) {
-        editor(selected) { editing = false }
-    }
+    if (editing)
+        CompositionLocalProvider(LocalSaving provides uiState.saving, LocalAdminError provides uiState.errorMessage) {
+            editor(selected) { editing = false }
+        }
 
     PullToRefreshBox(isRefreshing = uiState.isLoading, onRefresh = onRefresh, modifier = Modifier.fillMaxSize()) {
         LazyColumn(
@@ -84,11 +85,17 @@ internal fun <T> AdminCatalogScreen(
                 item { Text("Chưa có dữ liệu.") }
             }
             items(uiState.items, key = itemKey) { item ->
-                AdminItemCard(itemRow(item)) { selected = item; editing = true }
+                AdminItemCard(itemRow(item)) {
+                    selected = item
+                    editing = true
+                }
             }
         }
         ExtendedFloatingActionButton(
-            onClick = { selected = null; editing = true },
+            onClick = {
+                selected = null
+                editing = true
+            },
             modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp),
             containerColor = MaterialTheme.colorScheme.tertiary,
             contentColor = MaterialTheme.colorScheme.onTertiary,
@@ -144,10 +151,13 @@ internal fun AdminSelect(label: String, value: String, options: List<AdminOption
         }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             options.forEach { option ->
-                DropdownMenuItem(text = { Text(option.name) }, onClick = {
-                    onChange(option.id)
-                    expanded = false
-                })
+                DropdownMenuItem(
+                    text = { Text(option.name) },
+                    onClick = {
+                        onChange(option.id)
+                        expanded = false
+                    },
+                )
             }
         }
     }

@@ -27,9 +27,19 @@ import org.mobile.resort.core.model.BookingStatus
 import org.mobile.resort.core.network.ApiException
 
 class DefaultBookingRepositoryTest {
-    private val booking = BookingDto(
-        "b-1", "BK-1", "g-1", "r-1", "2026-12-20", "2026-12-22", 2, "CONFIRMED", 900_000, 1_800_000,
-    )
+    private val booking =
+        BookingDto(
+            "b-1",
+            "BK-1",
+            "g-1",
+            "r-1",
+            "2026-12-20",
+            "2026-12-22",
+            2,
+            "CONFIRMED",
+            900_000,
+            1_800_000,
+        )
 
     private class FakeApi(var failure: Exception? = null, private val booking: BookingDto) : BookingApi {
         val keys = mutableListOf<String>()
@@ -50,22 +60,34 @@ class DefaultBookingRepositoryTest {
 
         override suspend fun cancelBooking(id: String) = answer(booking.copy(status = "CANCELLED"))
 
-        override suspend fun getInvoice(bookingId: String) = answer(
-            InvoiceDto(bookingId, listOf(InvoiceItemDto("i-1", "ROOM", bookingId, 1_800_000, true)), 1_800_000, 0, 1_800_000),
-        )
+        override suspend fun getInvoice(bookingId: String) =
+            answer(
+                InvoiceDto(
+                    bookingId,
+                    listOf(InvoiceItemDto("i-1", "ROOM", bookingId, 1_800_000, true)),
+                    1_800_000,
+                    0,
+                    1_800_000,
+                )
+            )
     }
 
     private class FakeBookingDao : BookingDao {
         private val table = MutableStateFlow(mapOf<String, CachedBookingEntity>())
-        val rows get() = table.value
+        val rows
+            get() = table.value
 
         override fun observeMine(guestId: String) = table.map { all -> all.values.filter { it.guestId == guestId } }
 
         override suspend fun getMineById(guestId: String, id: String) = rows[id]?.takeIf { it.guestId == guestId }
 
-        override suspend fun upsert(bookings: List<CachedBookingEntity>) = table.update { it + bookings.associateBy { row -> row.id } }
+        override suspend fun upsert(bookings: List<CachedBookingEntity>) = table.update {
+            it + bookings.associateBy { row -> row.id }
+        }
 
-        override suspend fun deleteMine(guestId: String) = table.update { all -> all.filterValues { it.guestId != guestId } }
+        override suspend fun deleteMine(guestId: String) = table.update { all ->
+            all.filterValues { it.guestId != guestId }
+        }
 
         override suspend fun clear() = table.update { emptyMap() }
     }

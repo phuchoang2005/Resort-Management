@@ -37,9 +37,10 @@ internal fun CustomServiceCard(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = listOfNotNull(item.guestName, item.roomNumber?.let { "Phòng $it" })
-                        .joinToString(" • ")
-                        .ifEmpty { "Đặt phòng ${item.bookingId.take(8)}" },
+                    text =
+                        listOfNotNull(item.guestName, item.roomNumber?.let { "Phòng $it" })
+                            .joinToString(" • ")
+                            .ifEmpty { "Đặt phòng ${item.bookingId.take(8)}" },
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
                 )
@@ -74,8 +75,9 @@ internal fun CustomServiceCard(
                         )
                         Text(offer.description, style = MaterialTheme.typography.bodySmall)
                         Text(
-                            text = "Bắt đầu: ${formatVietnamTime(offer.startsAt)}\n" +
-                                "Hạn phản hồi: ${formatVietnamTime(offer.expiresAt)}",
+                            text =
+                                "Bắt đầu: ${formatVietnamTime(offer.startsAt)}\n" +
+                                    "Hạn phản hồi: ${formatVietnamTime(offer.expiresAt)}",
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -110,10 +112,11 @@ internal fun CustomServiceCard(
     }
 }
 
-private fun CustomServiceStatus.toVietnameseLabel(): String = when (this) {
-    CustomServiceStatus.PENDING_REVIEW -> "Chờ duyệt"
-    CustomServiceStatus.OFFERED -> "Đã báo giá"
-    CustomServiceStatus.ACCEPTED -> "Đã chấp nhận"
-    CustomServiceStatus.DECLINED -> "Từ chối"
-    CustomServiceStatus.EXPIRED -> "Hết hạn"
-}
+private fun CustomServiceStatus.toVietnameseLabel(): String =
+    when (this) {
+        CustomServiceStatus.PENDING_REVIEW -> "Chờ duyệt"
+        CustomServiceStatus.OFFERED -> "Đã báo giá"
+        CustomServiceStatus.ACCEPTED -> "Đã chấp nhận"
+        CustomServiceStatus.DECLINED -> "Từ chối"
+        CustomServiceStatus.EXPIRED -> "Hết hạn"
+    }

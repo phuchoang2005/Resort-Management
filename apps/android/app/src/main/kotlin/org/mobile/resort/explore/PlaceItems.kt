@@ -36,7 +36,10 @@ internal fun LazyListScope.placeItems(
         is Error -> item { ErrorView(places, onRetry) }
         is Content -> {
             item {
-                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(
+                    Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
                     val labels = places.data.map { categoryLabel(it.category) }.distinct()
                     (listOf<String?>(null) + labels).forEach { label ->
                         FilterChip(

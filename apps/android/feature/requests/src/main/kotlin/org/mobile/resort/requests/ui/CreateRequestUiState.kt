@@ -29,5 +29,6 @@ data class CreateRequestUiState(
     val errorMessage: String? = null,
     val created: SupportRequestDto? = null,
 ) {
-    val canEdit: Boolean get() = !isSaving && !retryPending
+    val canEdit: Boolean
+        get() = !isSaving && !retryPending
 }

@@ -11,7 +11,7 @@ import androidx.compose.ui.text.font.FontWeight
 fun CheckOutSuccessDialog(
     roomNumber: String,
     guestName: String,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -20,19 +20,20 @@ fun CheckOutSuccessDialog(
                 text = "✓ Trả phòng thành công",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary
+                color = MaterialTheme.colorScheme.primary,
             )
         },
         text = {
             Text(
-                text = "Đã hoàn tất trả phòng cho khách $guestName. Phòng $roomNumber đã được chuyển sang trạng thái Cần dọn dẹp và tự động tạo việc dọn buồng phòng.",
-                style = MaterialTheme.typography.bodyMedium
+                text =
+                    "Đã hoàn tất trả phòng cho khách $guestName. Phòng $roomNumber đã được chuyển sang trạng thái Cần dọn dẹp và tự động tạo việc dọn buồng phòng.",
+                style = MaterialTheme.typography.bodyMedium,
             )
         },
         confirmButton = {
             Button(onClick = onDismiss) {
                 Text("Về danh sách đặt phòng")
             }
-        }
+        },
     )
 }

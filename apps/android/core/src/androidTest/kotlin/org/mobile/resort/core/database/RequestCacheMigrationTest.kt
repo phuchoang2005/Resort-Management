@@ -5,7 +5,8 @@ import androidx.room.testing.MigrationTestHelper
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import kotlinx.coroutines.test.runTest
-import org.junit.Assert.*
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -22,15 +23,20 @@ class RequestCacheMigrationTest {
         val name = "requests-migration.db"
         instrumentation.targetContext.deleteDatabase(name)
         helper.createDatabase(name, 1).use { db ->
-            db.execSQL("""
+            db.execSQL(
+                """
                 INSERT INTO cached_booking (id, code, guest_id, room_id, check_in, check_out, guests, status,
                     nightly_price_snapshot_vnd, total_amount_vnd)
                 VALUES ('stay', 'BK1', 'guest', 'room', '2027-01-14', '2027-01-16', 1, 'CHECKED_IN', 500, 1000)
-            """.trimIndent())
+                """
+                    .trimIndent()
+            )
         }
         helper.runMigrationsAndValidate(name, 2, true, AppDatabase.MIGRATION_1_2).close()
-        val db = Room.databaseBuilder(instrumentation.targetContext, AppDatabase::class.java, name)
-            .addMigrations(AppDatabase.MIGRATION_1_2).build()
+        val db =
+            Room.databaseBuilder(instrumentation.targetContext, AppDatabase::class.java, name)
+                .addMigrations(AppDatabase.MIGRATION_1_2)
+                .build()
         try {
             assertEquals("BK1", db.bookingDao().getMineById("guest", "stay")?.code)
             val dao = db.requestDao()
@@ -50,10 +56,22 @@ class RequestCacheMigrationTest {
         }
     }
 
-    private fun row(guest: String) = CachedSupportRequestEntity(
-        guest, "request", "stay", "room", "AMENITY", "GUEST", "Khăn",
-        "NEW", null, "2027-01-15T00:00:00Z", "2027-01-15T00:00:00Z", null, null,
-    )
+    private fun row(guest: String) =
+        CachedSupportRequestEntity(
+            guest,
+            "request",
+            "stay",
+            "room",
+            "AMENITY",
+            "GUEST",
+            "Khăn",
+            "NEW",
+            null,
+            "2027-01-15T00:00:00Z",
+            "2027-01-15T00:00:00Z",
+            null,
+            null,
+        )
 
     private fun event(guest: String, id: String) =
         CachedRequestHistoryEntity(guest, "request", id, null, "NEW", guest, "2027-01-15T00:00:00Z", 0)

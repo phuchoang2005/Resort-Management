@@ -4,5 +4,10 @@ import androidx.compose.runtime.Composable
 
 @Composable
 fun RequestDetailRoute(viewModel: RequestDetailViewModel, onBack: () -> Unit) {
-    RequestDetailScreen(uiState = viewModel.uiState, onBack = onBack, onReload = viewModel::load, onCancel = viewModel::cancel)
+    RequestDetailScreen(
+        uiState = viewModel.uiState,
+        onBack = onBack,
+        onReload = viewModel::load,
+        onCancel = viewModel::cancel,
+    )
 }

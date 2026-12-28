@@ -31,14 +31,15 @@ fun AdminHomeScreen(
     onStaff: () -> Unit,
     onMessages: () -> Unit,
 ) {
-    val sections = listOf(
-        AdminSection("Loại phòng", "Giá và sức chứa", R.drawable.ic_hotel, onRoomTypes),
-        AdminSection("Phòng", "Số phòng, trạng thái", R.drawable.ic_meeting_room, onRooms),
-        AdminSection("Dịch vụ", "Spa, ăn uống, trải nghiệm", R.drawable.ic_spa, onServices),
-        AdminSection("Khung dịch vụ", "Giờ mở và số chỗ", R.drawable.ic_schedule, onServiceSlots),
-        AdminSection("Nhân viên", "Tài khoản nhân viên", R.drawable.ic_badge, onStaff),
-        AdminSection("Tin nhắn", "Trao đổi nội bộ", R.drawable.ic_forum, onMessages),
-    )
+    val sections =
+        listOf(
+            AdminSection("Loại phòng", "Giá và sức chứa", R.drawable.ic_hotel, onRoomTypes),
+            AdminSection("Phòng", "Số phòng, trạng thái", R.drawable.ic_meeting_room, onRooms),
+            AdminSection("Dịch vụ", "Spa, ăn uống, trải nghiệm", R.drawable.ic_spa, onServices),
+            AdminSection("Khung dịch vụ", "Giờ mở và số chỗ", R.drawable.ic_schedule, onServiceSlots),
+            AdminSection("Nhân viên", "Tài khoản nhân viên", R.drawable.ic_badge, onStaff),
+            AdminSection("Tin nhắn", "Trao đổi nội bộ", R.drawable.ic_forum, onMessages),
+        )
     LazyVerticalGrid(
         columns = GridCells.Fixed(2),
         modifier = Modifier.fillMaxSize(),

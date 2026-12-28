@@ -25,11 +25,9 @@ internal data class RequestBookingDto(
     val room: RequestRoomDto? = null,
 )
 
-@Serializable
-internal data class RequestRoomDto(val number: String)
+@Serializable internal data class RequestRoomDto(val number: String)
 
-@Serializable
-private data class RequestItems<T>(val items: List<T>)
+@Serializable private data class RequestItems<T>(val items: List<T>)
 
 internal class RequestApi(private val client: HttpClient, private val baseUrl: () -> String) {
     private val json = Json { ignoreUnknownKeys = true }
@@ -46,8 +44,19 @@ internal class RequestApi(private val client: HttpClient, private val baseUrl: (
     suspend fun requests(token: String, bookingId: String): List<SupportRequestDto> =
         execute<RequestItems<SupportRequestDto>>(token, "bookings/${bookingId.encodeURLPathPart()}/requests").items
 
-    suspend fun create(token: String, bookingId: String, key: String, body: CreateSupportRequestDto): SupportRequestDto =
-        execute(token, "bookings/${bookingId.encodeURLPathPart()}/requests", HttpMethod.Post, json.encodeToString(body), key)
+    suspend fun create(
+        token: String,
+        bookingId: String,
+        key: String,
+        body: CreateSupportRequestDto,
+    ): SupportRequestDto =
+        execute(
+            token,
+            "bookings/${bookingId.encodeURLPathPart()}/requests",
+            HttpMethod.Post,
+            json.encodeToString(body),
+            key,
+        )
 
     suspend fun cancel(token: String, id: String): SupportRequestDto =
         execute(token, "requests/${id.encodeURLPathPart()}/cancel", HttpMethod.Post)
@@ -59,15 +68,16 @@ internal class RequestApi(private val client: HttpClient, private val baseUrl: (
         payload: String? = null,
         key: String? = null,
     ): T {
-        val response = client.request("${baseUrl()}/$path") {
-            method = verb
-            bearerAuth(token)
-            if (key != null) headers.append("Idempotency-Key", key)
-            if (payload != null) {
-                contentType(ContentType.Application.Json)
-                setBody(payload)
+        val response =
+            client.request("${baseUrl()}/$path") {
+                method = verb
+                bearerAuth(token)
+                if (key != null) headers.append("Idempotency-Key", key)
+                if (payload != null) {
+                    contentType(ContentType.Application.Json)
+                    setBody(payload)
+                }
             }
-        }
         if (response.status.value == 401) throw ApiException("UNAUTHENTICATED", "Phiên đăng nhập đã hết hạn.")
         val body = response.bodyAsText()
         if (response.status.value !in 200..299) throw ApiErrorMapper.parse(response.status.value, body)

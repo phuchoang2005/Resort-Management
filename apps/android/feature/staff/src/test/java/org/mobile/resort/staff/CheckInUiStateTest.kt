@@ -21,10 +21,11 @@ class CheckInUiStateTest {
 
     @Test
     fun checkInStateWithDummyRoomIsAvailable() {
-        val state = CheckInUiState(
-            booking = dummyStaffBookings.first(),
-            room = dummyStaffRoom
-        )
+        val state =
+            CheckInUiState(
+                booking = dummyStaffBookings.first(),
+                room = dummyStaffRoom,
+            )
         assertNotNull(state.booking)
         assertNotNull(state.room)
         assertEquals(RoomStatus.AVAILABLE, state.room?.status)

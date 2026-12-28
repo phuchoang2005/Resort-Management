@@ -23,46 +23,46 @@ import org.mobile.resort.staff.ui.CheckOutViewModel
 class CheckOutViewModelTest {
     private val dispatcher = StandardTestDispatcher()
 
-    @Before
-    fun setUp() = Dispatchers.setMain(dispatcher)
+    @Before fun setUp() = Dispatchers.setMain(dispatcher)
 
-    @After
-    fun tearDown() = Dispatchers.resetMain()
+    @After fun tearDown() = Dispatchers.resetMain()
 
     @Test
-    fun confirmCheckOut_requiresChecklistAndUpdatesBookingAndRoom() = runTest(dispatcher) {
-        val repo = DefaultStaffRepository()
-        val viewModel = CheckOutViewModel("b-003", repo)
-        advanceUntilIdle()
+    fun confirmCheckOut_requiresChecklistAndUpdatesBookingAndRoom() =
+        runTest(dispatcher) {
+            val repo = DefaultStaffRepository()
+            val viewModel = CheckOutViewModel("b-003", repo)
+            advanceUntilIdle()
 
-        assertFalse(viewModel.uiState.value.canConfirmCheckOut)
+            assertFalse(viewModel.uiState.value.canConfirmCheckOut)
 
-        viewModel.toggleKeyCard(true)
-        viewModel.toggleRoomInspected(true)
-        viewModel.toggleMinibar(true)
-        assertTrue(viewModel.uiState.value.canConfirmCheckOut)
+            viewModel.toggleKeyCard(true)
+            viewModel.toggleRoomInspected(true)
+            viewModel.toggleMinibar(true)
+            assertTrue(viewModel.uiState.value.canConfirmCheckOut)
 
-        viewModel.confirmCheckOut()
-        advanceUntilIdle()
+            viewModel.confirmCheckOut()
+            advanceUntilIdle()
 
-        assertTrue(viewModel.uiState.value.isSuccess)
-        assertNull(viewModel.uiState.value.errorMessage)
-        assertEquals(BookingStatus.CHECKED_OUT, repo.findBooking("b-003")?.status)
-        assertEquals(RoomStatus.DIRTY, repo.findRoomByNumber("201")?.status)
+            assertTrue(viewModel.uiState.value.isSuccess)
+            assertNull(viewModel.uiState.value.errorMessage)
+            assertEquals(BookingStatus.CHECKED_OUT, repo.findBooking("b-003")?.status)
+            assertEquals(RoomStatus.DIRTY, repo.findRoomByNumber("201")?.status)
 
-        viewModel.dismissSuccess()
-        assertFalse(viewModel.uiState.value.isSuccess)
-    }
+            viewModel.dismissSuccess()
+            assertFalse(viewModel.uiState.value.isSuccess)
+        }
 
     @Test
-    fun unpaidBooking_cannotConfirmCheckOut() = runTest(dispatcher) {
-        val viewModel = CheckOutViewModel("b-002", DefaultStaffRepository())
-        advanceUntilIdle()
+    fun unpaidBooking_cannotConfirmCheckOut() =
+        runTest(dispatcher) {
+            val viewModel = CheckOutViewModel("b-002", DefaultStaffRepository())
+            advanceUntilIdle()
 
-        viewModel.toggleKeyCard(true)
-        viewModel.toggleRoomInspected(true)
-        viewModel.toggleMinibar(true)
+            viewModel.toggleKeyCard(true)
+            viewModel.toggleRoomInspected(true)
+            viewModel.toggleMinibar(true)
 
-        assertFalse(viewModel.uiState.value.canConfirmCheckOut)
-    }
+            assertFalse(viewModel.uiState.value.canConfirmCheckOut)
+        }
 }

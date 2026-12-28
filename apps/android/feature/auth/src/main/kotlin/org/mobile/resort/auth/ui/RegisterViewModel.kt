@@ -12,11 +12,15 @@ class RegisterViewModel(private val authRepository: AuthRepository) : ViewModel(
     private val _state = MutableStateFlow(RegisterUiState())
     val state: StateFlow<RegisterUiState> = _state
 
-    fun onFullNameChange(value: String) = _state.update { it.copy(fullName = value, fullNameError = null, error = null) }
+    fun onFullNameChange(value: String) = _state.update {
+        it.copy(fullName = value, fullNameError = null, error = null)
+    }
 
     fun onEmailChange(value: String) = _state.update { it.copy(email = value, emailError = null, error = null) }
 
-    fun onPasswordChange(value: String) = _state.update { it.copy(password = value, passwordError = null, error = null) }
+    fun onPasswordChange(value: String) = _state.update {
+        it.copy(password = value, passwordError = null, error = null)
+    }
 
     fun register() {
         val s = _state.value
@@ -32,7 +36,8 @@ class RegisterViewModel(private val authRepository: AuthRepository) : ViewModel(
         }
         _state.update { it.copy(isLoading = true, error = null) }
         viewModelScope.launch {
-            authRepository.register(s.fullName, s.email, s.password)
+            authRepository
+                .register(s.fullName, s.email, s.password)
                 .onSuccess { _state.update { it.copy(isLoading = false, isRegistered = true) } }
                 .onFailure { e -> _state.update { it.copy(isLoading = false, error = e.message) } }
         }

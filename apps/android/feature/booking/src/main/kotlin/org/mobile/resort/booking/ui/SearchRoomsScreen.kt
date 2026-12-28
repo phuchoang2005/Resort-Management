@@ -24,8 +24,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import java.time.LocalDate
 import org.mobile.resort.booking.model.AvailableRoom
-import org.mobile.resort.core.ui.DateField
 import org.mobile.resort.core.ui.Content
+import org.mobile.resort.core.ui.DateField
 import org.mobile.resort.core.ui.Empty
 import org.mobile.resort.core.ui.EmptyView
 import org.mobile.resort.core.ui.Error
@@ -61,7 +61,9 @@ fun SearchRoomsScreen(
             is Error -> item { ErrorView(results, onRetry = onSearch, Modifier.height(160.dp)) }
             is Content -> {
                 item { Text("${results.data.size} phòng trống", style = MaterialTheme.typography.titleMedium) }
-                items(results.data, key = { it.id }) { room -> AvailableRoomCard(room, onClick = { onRoomSelected(room) }) }
+                items(results.data, key = { it.id }) { room ->
+                    AvailableRoomCard(room, onClick = { onRoomSelected(room) })
+                }
             }
         }
     }
@@ -112,12 +114,16 @@ private fun GuestsStepper(guests: Int, onGuestsChange: (Int) -> Unit, modifier: 
             onClick = { onGuestsChange(guests - 1) },
             enabled = guests > MIN_GUESTS,
             modifier = Modifier.semantics { contentDescription = "Giảm số khách" },
-        ) { Text("−") }
+        ) {
+            Text("−")
+        }
         Text("$guests", style = MaterialTheme.typography.titleMedium)
         OutlinedButton(
             onClick = { onGuestsChange(guests + 1) },
             enabled = guests < MAX_GUESTS,
             modifier = Modifier.semantics { contentDescription = "Tăng số khách" },
-        ) { Text("+") }
+        ) {
+            Text("+")
+        }
     }
 }

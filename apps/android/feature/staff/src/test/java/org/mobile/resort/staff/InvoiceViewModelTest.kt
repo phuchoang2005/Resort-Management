@@ -22,50 +22,51 @@ import org.mobile.resort.staff.ui.InvoiceViewModel
 class InvoiceViewModelTest {
     private val dispatcher = StandardTestDispatcher()
 
-    @Before
-    fun setUp() = Dispatchers.setMain(dispatcher)
+    @Before fun setUp() = Dispatchers.setMain(dispatcher)
 
-    @After
-    fun tearDown() = Dispatchers.resetMain()
+    @After fun tearDown() = Dispatchers.resetMain()
 
     @Test
-    fun load_populatesUnpaidInvoice() = runTest(dispatcher) {
-        val viewModel = InvoiceViewModel("b-002", DefaultStaffRepository())
-        advanceUntilIdle()
+    fun load_populatesUnpaidInvoice() =
+        runTest(dispatcher) {
+            val viewModel = InvoiceViewModel("b-002", DefaultStaffRepository())
+            advanceUntilIdle()
 
-        val state = viewModel.uiState.value
-        assertFalse(state.isLoading)
-        assertNull(state.errorMessage)
-        assertEquals("BK-0002", state.invoice?.bookingCode)
-        assertEquals(2400000L, state.invoice?.balanceVnd)
-    }
-
-    @Test
-    fun selectMethodAndRecordPayment_clearsBalanceAndSetsSuccess() = runTest(dispatcher) {
-        val viewModel = InvoiceViewModel("b-002", DefaultStaffRepository())
-        advanceUntilIdle()
-
-        viewModel.selectPaymentMethod("TRANSFER")
-        assertEquals("TRANSFER", viewModel.uiState.value.selectedPaymentMethod)
-
-        viewModel.recordPayment()
-        advanceUntilIdle()
-
-        val state = viewModel.uiState.value
-        assertTrue(state.isPaymentSuccess)
-        assertEquals(0L, state.invoice?.balanceVnd)
-        assertEquals(2400000L, state.invoice?.paidVnd)
-
-        viewModel.dismissPaymentSuccess()
-        assertFalse(viewModel.uiState.value.isPaymentSuccess)
-    }
+            val state = viewModel.uiState.value
+            assertFalse(state.isLoading)
+            assertNull(state.errorMessage)
+            assertEquals("BK-0002", state.invoice?.bookingCode)
+            assertEquals(2400000L, state.invoice?.balanceVnd)
+        }
 
     @Test
-    fun load_unknownBookingSetsErrorMessage() = runTest(dispatcher) {
-        val viewModel = InvoiceViewModel("unknown", DefaultStaffRepository())
-        advanceUntilIdle()
+    fun selectMethodAndRecordPayment_clearsBalanceAndSetsSuccess() =
+        runTest(dispatcher) {
+            val viewModel = InvoiceViewModel("b-002", DefaultStaffRepository())
+            advanceUntilIdle()
 
-        assertNull(viewModel.uiState.value.invoice)
-        assertNotNull(viewModel.uiState.value.errorMessage)
-    }
+            viewModel.selectPaymentMethod("TRANSFER")
+            assertEquals("TRANSFER", viewModel.uiState.value.selectedPaymentMethod)
+
+            viewModel.recordPayment()
+            advanceUntilIdle()
+
+            val state = viewModel.uiState.value
+            assertTrue(state.isPaymentSuccess)
+            assertEquals(0L, state.invoice?.balanceVnd)
+            assertEquals(2400000L, state.invoice?.paidVnd)
+
+            viewModel.dismissPaymentSuccess()
+            assertFalse(viewModel.uiState.value.isPaymentSuccess)
+        }
+
+    @Test
+    fun load_unknownBookingSetsErrorMessage() =
+        runTest(dispatcher) {
+            val viewModel = InvoiceViewModel("unknown", DefaultStaffRepository())
+            advanceUntilIdle()
+
+            assertNull(viewModel.uiState.value.invoice)
+            assertNotNull(viewModel.uiState.value.errorMessage)
+        }
 }

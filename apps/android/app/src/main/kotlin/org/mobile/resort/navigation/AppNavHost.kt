@@ -14,16 +14,16 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.navigation.NavType
-import androidx.navigation.navArgument
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import org.mobile.resort.AppContainer
-import org.mobile.resort.core.session.Session
 import org.mobile.resort.auth.ui.LoginRoute
 import org.mobile.resort.auth.ui.LoginViewModel
 import org.mobile.resort.auth.ui.RegisterRoute
 import org.mobile.resort.auth.ui.RegisterViewModel
+import org.mobile.resort.core.session.Session
 
 @Composable
 fun AppNavHost(container: AppContainer) {
@@ -53,11 +53,19 @@ private fun AccountNavHost(container: AppContainer, session: Session?) {
     }
 
     AppShell(navController, logout) { padding ->
-        NavHost(navController, startDestination = graphFor(session), modifier = Modifier.padding(padding).consumeWindowInsets(padding)) {
+        NavHost(
+            navController,
+            startDestination = graphFor(session),
+            modifier = Modifier.padding(padding).consumeWindowInsets(padding),
+        ) {
             composable(LOGIN) { entry ->
-                val vm: LoginViewModel = viewModel(factory = viewModelFactory {
-                    initializer { LoginViewModel(container.authRepository, container.sessionManager) }
-                })
+                val vm: LoginViewModel =
+                    viewModel(
+                        factory =
+                            viewModelFactory {
+                                initializer { LoginViewModel(container.authRepository, container.sessionManager) }
+                            }
+                    )
                 val registered = entry.savedStateHandle.get<Boolean>("registered") == true
                 LoginRoute(
                     viewModel = vm,
@@ -67,9 +75,13 @@ private fun AccountNavHost(container: AppContainer, session: Session?) {
                 )
             }
             composable(REGISTER) {
-                val vm: RegisterViewModel = viewModel(factory = viewModelFactory {
-                    initializer { RegisterViewModel(container.authRepository) }
-                })
+                val vm: RegisterViewModel =
+                    viewModel(
+                        factory =
+                            viewModelFactory {
+                                initializer { RegisterViewModel(container.authRepository) }
+                            }
+                    )
                 val toLogin: () -> Unit = { navController.popBackStack(LOGIN, inclusive = false) }
                 RegisterRoute(
                     viewModel = vm,
@@ -92,7 +104,10 @@ private fun AccountNavHost(container: AppContainer, session: Session?) {
                     onBack = { navController.popBackStack() },
                 )
             }
-            composable(MESSAGING_STAY_INBOX, arguments = listOf(navArgument("bookingId") { type = NavType.StringType })) { entry ->
+            composable(
+                MESSAGING_STAY_INBOX,
+                arguments = listOf(navArgument("bookingId") { type = NavType.StringType }),
+            ) { entry ->
                 MessagingInbox(
                     api = messagingApi,
                     userId = session?.userId.orEmpty(),
@@ -102,7 +117,10 @@ private fun AccountNavHost(container: AppContainer, session: Session?) {
                     onBack = { navController.popBackStack() },
                 )
             }
-            composable(MESSAGING_THREAD, arguments = listOf(navArgument("conversationId") { type = NavType.StringType })) { entry ->
+            composable(
+                MESSAGING_THREAD,
+                arguments = listOf(navArgument("conversationId") { type = NavType.StringType }),
+            ) { entry ->
                 MessagingThread(
                     api = messagingApi,
                     conversationId = entry.arguments?.getString("conversationId").orEmpty(),

@@ -11,7 +11,7 @@ import org.mobile.resort.staff.data.StaffRepository
 
 class InvoiceViewModel(
     private val bookingId: String,
-    private val repository: StaffRepository
+    private val repository: StaffRepository,
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(InvoiceUiState(isLoading = true))
     val uiState: StateFlow<InvoiceUiState> = _uiState.asStateFlow()
@@ -23,7 +23,8 @@ class InvoiceViewModel(
     fun load() {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, errorMessage = null) }
-            repository.loadInvoice(bookingId)
+            repository
+                .loadInvoice(bookingId)
                 .onSuccess { invoice ->
                     _uiState.update { it.copy(isLoading = false, invoice = invoice) }
                 }
@@ -31,7 +32,7 @@ class InvoiceViewModel(
                     _uiState.update {
                         it.copy(
                             isLoading = false,
-                            errorMessage = error.message ?: "Không thể tải hóa đơn."
+                            errorMessage = error.message ?: "Không thể tải hóa đơn.",
                         )
                     }
                 }
@@ -47,13 +48,14 @@ class InvoiceViewModel(
         val method = _uiState.value.selectedPaymentMethod
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, errorMessage = null) }
-            repository.recordPayment(bookingId, method)
+            repository
+                .recordPayment(bookingId, method)
                 .onSuccess { updatedInvoice ->
                     _uiState.update {
                         it.copy(
                             isLoading = false,
                             invoice = updatedInvoice,
-                            isPaymentSuccess = true
+                            isPaymentSuccess = true,
                         )
                     }
                 }
@@ -63,7 +65,7 @@ class InvoiceViewModel(
                         it.copy(
                             isLoading = false,
                             invoice = latest ?: it.invoice,
-                            errorMessage = error.message ?: "Không thể ghi nhận thanh toán."
+                            errorMessage = error.message ?: "Không thể ghi nhận thanh toán.",
                         )
                     }
                 }

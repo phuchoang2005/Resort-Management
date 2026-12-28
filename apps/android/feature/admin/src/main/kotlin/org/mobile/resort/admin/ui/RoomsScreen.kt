@@ -26,21 +26,33 @@ fun RoomsScreen(uiState: RoomsUiState, onRefresh: () -> Unit, onSave: (String?, 
                 title = "Phòng ${room.number}",
                 detail = uiState.options.find { it.id == room.roomTypeId }?.name.orEmpty(),
                 status = if (room.active) room.status.label() else "Tạm ngưng",
-                needsAttention = !room.active || room.status == RoomStatus.DIRTY || room.status == RoomStatus.MAINTENANCE,
+                needsAttention =
+                    !room.active || room.status == RoomStatus.DIRTY || room.status == RoomStatus.MAINTENANCE,
             )
         },
-    ) { item, dismiss -> RoomEditor(item, uiState.options, dismiss, onSave) }
+    ) { item, dismiss ->
+        RoomEditor(item, uiState.options, dismiss, onSave)
+    }
 }
 
 @Composable
-private fun RoomEditor(item: AdminRoomDto?, options: List<AdminOption>, onDismiss: () -> Unit, onSave: (String?, RoomInputDto) -> Unit) {
+private fun RoomEditor(
+    item: AdminRoomDto?,
+    options: List<AdminOption>,
+    onDismiss: () -> Unit,
+    onSave: (String?, RoomInputDto) -> Unit,
+) {
     var number by remember(item) { mutableStateOf(item?.number.orEmpty()) }
     var roomTypeId by remember(item) { mutableStateOf(item?.roomTypeId.orEmpty()) }
     var status by remember(item) { mutableStateOf(item?.status ?: RoomStatus.AVAILABLE) }
     var active by remember(item) { mutableStateOf(item?.active ?: true) }
-    EditorDialog(if (item == null) "Thêm phòng" else "Sửa phòng", onDismiss, {
-        onSave(item?.id, RoomInputDto(number, roomTypeId, status, active))
-    }) {
+    EditorDialog(
+        if (item == null) "Thêm phòng" else "Sửa phòng",
+        onDismiss,
+        {
+            onSave(item?.id, RoomInputDto(number, roomTypeId, status, active))
+        },
+    ) {
         OutlinedTextField(number, { number = it }, label = { Text("Số phòng") })
         AdminSelect("Loại phòng", roomTypeId, options) { roomTypeId = it }
         if (status == RoomStatus.AVAILABLE || status == RoomStatus.MAINTENANCE) {
@@ -56,9 +68,10 @@ private fun RoomEditor(item: AdminRoomDto?, options: List<AdminOption>, onDismis
     }
 }
 
-private fun RoomStatus.label() = when (this) {
-    RoomStatus.AVAILABLE -> "Trống"
-    RoomStatus.OCCUPIED -> "Có khách"
-    RoomStatus.DIRTY -> "Cần dọn"
-    RoomStatus.MAINTENANCE -> "Bảo trì"
-}
+private fun RoomStatus.label() =
+    when (this) {
+        RoomStatus.AVAILABLE -> "Trống"
+        RoomStatus.OCCUPIED -> "Có khách"
+        RoomStatus.DIRTY -> "Cần dọn"
+        RoomStatus.MAINTENANCE -> "Bảo trì"
+    }

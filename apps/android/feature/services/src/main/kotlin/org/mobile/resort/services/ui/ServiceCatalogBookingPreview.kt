@@ -18,11 +18,18 @@ fun ServiceCatalogBookingPreview() {
         ServiceCatalogScreen(
             ServiceCatalogUiState(
                 services = ServiceDemoData.services.filter { it.active },
-                selectedServiceId = service.id, selectedDate = date,
-                slots = listOf(slot), selectedSlotId = slot.id,
+                selectedServiceId = service.id,
+                selectedDate = date,
+                slots = listOf(slot),
+                selectedSlotId = slot.id,
                 selectedBookingId = org.mobile.resort.services.data.ServiceGuestDemoContext.SAMPLE_BOOKING_ID,
-                isGuestCheckedIn = true, bookingGuests = 4,
-            ), {}, onServiceSelected = {}, onDateSelected = {}, onSlotSelected = {},
+                isGuestCheckedIn = true,
+                bookingGuests = 4,
+            ),
+            {},
+            onServiceSelected = {},
+            onDateSelected = {},
+            onSlotSelected = {},
         )
     }
 }

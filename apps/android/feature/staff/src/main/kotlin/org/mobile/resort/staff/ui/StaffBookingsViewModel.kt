@@ -11,9 +11,7 @@ import org.mobile.resort.core.model.BookingStatus
 import org.mobile.resort.staff.data.StaffRepository
 
 /** ViewModel quản lý danh sách và bộ lọc đặt phòng cho nhân viên lễ tân. */
-class StaffBookingsViewModel(
-    private val repository: StaffRepository
-) : ViewModel() {
+class StaffBookingsViewModel(private val repository: StaffRepository) : ViewModel() {
     private val _uiState = MutableStateFlow(StaffBookingsUiState(isLoading = true))
     val uiState: StateFlow<StaffBookingsUiState> = _uiState.asStateFlow()
 
@@ -33,7 +31,8 @@ class StaffBookingsViewModel(
     fun refresh() {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, errorMessage = null) }
-            repository.loadBookings()
+            repository
+                .loadBookings()
                 .onSuccess { list ->
                     _uiState.update { it.copy(bookings = list, isLoading = false) }
                 }
@@ -41,7 +40,7 @@ class StaffBookingsViewModel(
                     _uiState.update {
                         it.copy(
                             isLoading = false,
-                            errorMessage = error.message ?: "Không thể tải danh sách đặt phòng."
+                            errorMessage = error.message ?: "Không thể tải danh sách đặt phòng.",
                         )
                     }
                 }

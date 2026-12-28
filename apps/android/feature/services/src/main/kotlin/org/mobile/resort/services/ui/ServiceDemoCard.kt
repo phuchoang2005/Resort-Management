@@ -1,4 +1,3 @@
-
 package org.mobile.resort.services.ui
 
 import androidx.compose.foundation.layout.Arrangement
@@ -35,15 +34,20 @@ fun ServiceDemoCard(service: ServiceDemoModel, onClick: () -> Unit = {}) {
                 color = MaterialTheme.colorScheme.secondary,
             )
             if (service.meetingPlaceId != null) Text("Có điểm hẹn", style = MaterialTheme.typography.labelSmall)
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically) {
-                Text(formatVnd(service.priceVnd), style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.primary)
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    formatVnd(service.priceVnd),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                )
                 Text("Xem khung giờ", style = MaterialTheme.typography.labelMedium)
             }
         }
     }
 }
 
-private fun formatVnd(value: Long): String =
-    "${NumberFormat.getNumberInstance(Locale("vi", "VN")).format(value)} ₫"
+private fun formatVnd(value: Long): String = "${NumberFormat.getNumberInstance(Locale("vi", "VN")).format(value)} ₫"

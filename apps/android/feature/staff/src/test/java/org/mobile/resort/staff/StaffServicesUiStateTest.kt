@@ -24,24 +24,27 @@ class StaffServicesUiStateTest {
         val stateAll = StaffServicesUiState(services = dummyStaffServicesList, selectedFilter = null)
         assertEquals(5, stateAll.filteredServices.size)
 
-        val stateBooked = StaffServicesUiState(
-            services = dummyStaffServicesList,
-            selectedFilter = ServiceBookingStatus.BOOKED
-        )
+        val stateBooked =
+            StaffServicesUiState(
+                services = dummyStaffServicesList,
+                selectedFilter = ServiceBookingStatus.BOOKED,
+            )
         assertEquals(2, stateBooked.filteredServices.size)
         assertTrue(stateBooked.filteredServices.all { it.status == ServiceBookingStatus.BOOKED })
 
-        val stateDone = StaffServicesUiState(
-            services = dummyStaffServicesList,
-            selectedFilter = ServiceBookingStatus.DONE
-        )
+        val stateDone =
+            StaffServicesUiState(
+                services = dummyStaffServicesList,
+                selectedFilter = ServiceBookingStatus.DONE,
+            )
         assertEquals(2, stateDone.filteredServices.size)
         assertTrue(stateDone.filteredServices.all { it.status == ServiceBookingStatus.DONE })
 
-        val stateCancelled = StaffServicesUiState(
-            services = dummyStaffServicesList,
-            selectedFilter = ServiceBookingStatus.CANCELLED
-        )
+        val stateCancelled =
+            StaffServicesUiState(
+                services = dummyStaffServicesList,
+                selectedFilter = ServiceBookingStatus.CANCELLED,
+            )
         assertEquals(1, stateCancelled.filteredServices.size)
         assertEquals("srv-005", stateCancelled.filteredServices.first().id)
     }
@@ -51,9 +54,10 @@ class StaffServicesUiStateTest {
         val initial = StaffServicesUiState(services = dummyStaffServicesList)
         val target = initial.services.first { it.id == "srv-001" }
 
-        val updatedList = initial.services.map {
-            if (it.id == target.id) it.copy(status = ServiceBookingStatus.DONE) else it
-        }
+        val updatedList =
+            initial.services.map {
+                if (it.id == target.id) it.copy(status = ServiceBookingStatus.DONE) else it
+            }
         val updatedState = initial.copy(services = updatedList)
 
         assertEquals(1, updatedState.bookedCount)

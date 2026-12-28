@@ -6,7 +6,6 @@ import org.mobile.resort.core.model.Role
 
 data class Session(val userId: String, val fullName: String, val role: Role, val accessToken: String? = null)
 
-
 class SessionManager(private val store: SecureSessionStore? = null) {
     private val _session = MutableStateFlow(store?.load())
     val session: StateFlow<Session?> = _session

@@ -9,10 +9,11 @@ data class CheckOutUiState(
     val roomInspected: Boolean = false,
     val minibarSettled: Boolean = false,
     val isSuccess: Boolean = false,
-    val errorMessage: String? = null
+    val errorMessage: String? = null,
 ) {
     val canConfirmCheckOut: Boolean
-        get() = !isLoading &&
+        get() =
+            !isLoading &&
                 checkOutItem != null &&
                 checkOutItem.isPaidInFull &&
                 checkOutItem.pendingServicesCount == 0 &&

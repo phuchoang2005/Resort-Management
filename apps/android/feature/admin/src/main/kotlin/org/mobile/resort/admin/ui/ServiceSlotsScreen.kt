@@ -14,7 +14,11 @@ import org.mobile.resort.core.ui.DateField
 import org.mobile.resort.core.ui.TimeField
 
 @Composable
-fun ServiceSlotsScreen(uiState: ServiceSlotsUiState, onRefresh: () -> Unit, onSave: (String?, ServiceSlotInputDto) -> Unit) {
+fun ServiceSlotsScreen(
+    uiState: ServiceSlotsUiState,
+    onRefresh: () -> Unit,
+    onSave: (String?, ServiceSlotInputDto) -> Unit,
+) {
     AdminCatalogScreen(
         uiState = uiState,
         onRefresh = onRefresh,
@@ -27,11 +31,18 @@ fun ServiceSlotsScreen(uiState: ServiceSlotsUiState, onRefresh: () -> Unit, onSa
                 needsAttention = !slot.active,
             )
         },
-    ) { item, dismiss -> ServiceSlotEditor(item, uiState.options, dismiss, onSave) }
+    ) { item, dismiss ->
+        ServiceSlotEditor(item, uiState.options, dismiss, onSave)
+    }
 }
 
 @Composable
-private fun ServiceSlotEditor(item: AdminServiceSlotDto?, options: List<AdminOption>, onDismiss: () -> Unit, onSave: (String?, ServiceSlotInputDto) -> Unit) {
+private fun ServiceSlotEditor(
+    item: AdminServiceSlotDto?,
+    options: List<AdminOption>,
+    onDismiss: () -> Unit,
+    onSave: (String?, ServiceSlotInputDto) -> Unit,
+) {
     var serviceId by remember(item) { mutableStateOf(item?.serviceId.orEmpty()) }
     val start = remember(item) { item?.startsAt?.let(::slotLocalTime) }
     var date by remember(item) { mutableStateOf(start?.toLocalDate()) }
@@ -39,11 +50,16 @@ private fun ServiceSlotEditor(item: AdminServiceSlotDto?, options: List<AdminOpt
     var timeError by remember(item) { mutableStateOf(false) }
     var capacity by remember(item) { mutableStateOf(item?.capacity?.toString() ?: "1") }
     var active by remember(item) { mutableStateOf(item?.active ?: true) }
-    EditorDialog(if (item == null) "Thêm khung dịch vụ" else "Sửa khung dịch vụ", onDismiss, {
-        val timestamp = date?.let { day -> time?.let { slotTimestamp(day, it) } }
-        timeError = timestamp == null
-        if (timestamp != null) onSave(item?.id, ServiceSlotInputDto(serviceId, timestamp, capacity.toIntOrNull() ?: 0, active))
-    }) {
+    EditorDialog(
+        if (item == null) "Thêm khung dịch vụ" else "Sửa khung dịch vụ",
+        onDismiss,
+        {
+            val timestamp = date?.let { day -> time?.let { slotTimestamp(day, it) } }
+            timeError = timestamp == null
+            if (timestamp != null)
+                onSave(item?.id, ServiceSlotInputDto(serviceId, timestamp, capacity.toIntOrNull() ?: 0, active))
+        },
+    ) {
         AdminSelect("Dịch vụ", serviceId, options) { serviceId = it }
         DateField("Ngày", date, { date = it })
         TimeField("Giờ bắt đầu", time, { time = it })

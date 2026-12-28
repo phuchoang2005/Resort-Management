@@ -26,7 +26,9 @@ abstract class AdminCatalogViewModel<T>(
     var uiState by mutableStateOf(AdminListUiState<T>())
         private set
 
-    init { load() }
+    init {
+        load()
+    }
 
     fun load() = reload(null)
 
@@ -34,7 +36,10 @@ abstract class AdminCatalogViewModel<T>(
         uiState = uiState.copy(isLoading = true)
         viewModelScope.launch {
             runCatching { loader() to options() }
-                .onSuccess { uiState = uiState.copy(isLoading = false, items = it.first, options = it.second, errorMessage = warning) }
+                .onSuccess {
+                    uiState =
+                        uiState.copy(isLoading = false, items = it.first, options = it.second, errorMessage = warning)
+                }
                 .onFailure { uiState = uiState.copy(isLoading = false, errorMessage = ApiErrorMapper.display(it)) }
         }
     }

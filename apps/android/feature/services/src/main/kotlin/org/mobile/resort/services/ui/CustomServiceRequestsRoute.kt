@@ -18,8 +18,10 @@ import org.mobile.resort.services.data.CustomServiceRepository
 
 @Composable
 internal fun CustomServiceRequestsRoute(
-    repository: CustomServiceRepository, bookingId: String?,
-    checkedIn: Boolean, onBack: () -> Unit,
+    repository: CustomServiceRepository,
+    bookingId: String?,
+    checkedIn: Boolean,
+    onBack: () -> Unit,
 ) {
     if (bookingId == null) {
         Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -28,12 +30,27 @@ internal fun CustomServiceRequestsRoute(
         }
         return
     }
-    val vm: CustomServiceRequestsViewModel = viewModel(key = "custom-$bookingId-$checkedIn", factory = viewModelFactory {
-        initializer { CustomServiceRequestsViewModel(repository, bookingId, checkedIn) }
-    })
+    val vm: CustomServiceRequestsViewModel =
+        viewModel(
+            key = "custom-$bookingId-$checkedIn",
+            factory =
+                viewModelFactory {
+                    initializer { CustomServiceRequestsViewModel(repository, bookingId, checkedIn) }
+                },
+        )
     val state by vm.state.collectAsStateWithLifecycle()
     LaunchedEffect(vm) { vm.refresh() }
-    CustomServiceRequestsScreen(state, checkedIn, onBack, vm::refresh, vm::updateDescription,
-        vm::updatePreferredDate, vm::updatePreferredTime, vm::updateParticipants, vm::submit,
-        vm::accept, vm::decline)
+    CustomServiceRequestsScreen(
+        state,
+        checkedIn,
+        onBack,
+        vm::refresh,
+        vm::updateDescription,
+        vm::updatePreferredDate,
+        vm::updatePreferredTime,
+        vm::updateParticipants,
+        vm::submit,
+        vm::accept,
+        vm::decline,
+    )
 }

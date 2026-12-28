@@ -26,31 +26,36 @@ class SearchRoomsViewModel(
     private val _state = MutableStateFlow(initial)
     val state: StateFlow<SearchRoomsUiState> = _state
 
-    fun onCheckInChange(value: LocalDate) =
-        _state.update { it.copy(checkIn = value, checkInError = null, checkOutError = null, results = null) }
+    fun onCheckInChange(value: LocalDate) = _state.update {
+        it.copy(checkIn = value, checkInError = null, checkOutError = null, results = null)
+    }
 
-    fun onCheckOutChange(value: LocalDate) =
-        _state.update { it.copy(checkOut = value, checkOutError = null, results = null) }
+    fun onCheckOutChange(value: LocalDate) = _state.update {
+        it.copy(checkOut = value, checkOutError = null, results = null)
+    }
 
-    fun onGuestsChange(value: Int) =
-        _state.update { it.copy(guests = value.coerceIn(MIN_GUESTS, MAX_GUESTS), results = null) }
+    fun onGuestsChange(value: Int) = _state.update {
+        it.copy(guests = value.coerceIn(MIN_GUESTS, MAX_GUESTS), results = null)
+    }
 
     fun search() {
         val s = _state.value
         if (s.results == Loading) return
         val checkInError = if (s.checkIn == null) "Chọn ngày đến" else null
-        val checkOutError = when {
-            s.checkOut == null -> "Chọn ngày đi"
-            s.checkIn != null && !s.checkOut.isAfter(s.checkIn) -> "Ngày đi phải sau ngày đến"
-            else -> null
-        }
+        val checkOutError =
+            when {
+                s.checkOut == null -> "Chọn ngày đi"
+                s.checkIn != null && !s.checkOut.isAfter(s.checkIn) -> "Ngày đi phải sau ngày đến"
+                else -> null
+            }
         if (s.checkIn == null || s.checkOut == null || checkOutError != null) {
             _state.update { it.copy(checkInError = checkInError, checkOutError = checkOutError) }
             return
         }
         _state.update { it.copy(results = Loading) }
         viewModelScope.launch {
-            repository.searchAvailable(s.checkIn, s.checkOut, s.guests)
+            repository
+                .searchAvailable(s.checkIn, s.checkOut, s.guests)
                 .onSuccess { rooms ->
                     _state.update { it.copy(results = if (rooms.isEmpty()) Empty else Content(rooms)) }
                 }
@@ -60,8 +65,7 @@ class SearchRoomsViewModel(
         }
     }
 
-    fun onRoomSelected(room: AvailableRoom) =
-        _state.update { it.copy(selectedRoom = room, bookingError = null) }
+    fun onRoomSelected(room: AvailableRoom) = _state.update { it.copy(selectedRoom = room, bookingError = null) }
 
     fun onBookingDismissed() {
         if (_state.value.isSubmitting) return
@@ -76,7 +80,8 @@ class SearchRoomsViewModel(
         if (s.isSubmitting) return
         _state.update { it.copy(isSubmitting = true, bookingError = null) }
         viewModelScope.launch {
-            repository.createBooking(room.id, room.checkIn, room.checkOut, s.guests)
+            repository
+                .createBooking(room.id, room.checkIn, room.checkOut, s.guests)
                 .onSuccess { booking ->
                     _state.update { it.copy(isSubmitting = false, selectedRoom = null, createdBooking = booking) }
                 }
@@ -90,7 +95,9 @@ class SearchRoomsViewModel(
                             )
                         }
                     } else {
-                        _state.update { it.copy(isSubmitting = false, bookingError = e.message ?: "Không đặt được phòng") }
+                        _state.update {
+                            it.copy(isSubmitting = false, bookingError = e.message ?: "Không đặt được phòng")
+                        }
                     }
                 }
         }

@@ -21,43 +21,43 @@ import org.mobile.resort.staff.ui.StaffBookingsViewModel
 class StaffBookingsViewModelTest {
     private val dispatcher = StandardTestDispatcher()
 
-    @Before
-    fun setUp() = Dispatchers.setMain(dispatcher)
+    @Before fun setUp() = Dispatchers.setMain(dispatcher)
 
-    @After
-    fun tearDown() = Dispatchers.resetMain()
+    @After fun tearDown() = Dispatchers.resetMain()
 
     @Test
-    fun init_collectsBookingsAndSupportsStatusFiltering() = runTest(dispatcher) {
-        val repo = DefaultStaffRepository()
-        val viewModel = StaffBookingsViewModel(repo)
+    fun init_collectsBookingsAndSupportsStatusFiltering() =
+        runTest(dispatcher) {
+            val repo = DefaultStaffRepository()
+            val viewModel = StaffBookingsViewModel(repo)
 
-        advanceUntilIdle()
-        val state = viewModel.uiState.value
-        assertFalse(state.isLoading)
-        assertEquals(4, state.bookings.size)
-        assertEquals(4, state.filteredBookings.size)
+            advanceUntilIdle()
+            val state = viewModel.uiState.value
+            assertFalse(state.isLoading)
+            assertEquals(4, state.bookings.size)
+            assertEquals(4, state.filteredBookings.size)
 
-        viewModel.selectFilter(BookingStatus.CONFIRMED)
-        assertEquals(1, viewModel.uiState.value.filteredBookings.size)
-        assertEquals("b-001", viewModel.uiState.value.filteredBookings.first().id)
+            viewModel.selectFilter(BookingStatus.CONFIRMED)
+            assertEquals(1, viewModel.uiState.value.filteredBookings.size)
+            assertEquals("b-001", viewModel.uiState.value.filteredBookings.first().id)
 
-        viewModel.selectFilter(BookingStatus.CHECKED_IN)
-        assertEquals(2, viewModel.uiState.value.filteredBookings.size)
-    }
+            viewModel.selectFilter(BookingStatus.CHECKED_IN)
+            assertEquals(2, viewModel.uiState.value.filteredBookings.size)
+        }
 
     @Test
-    fun checkInInRepository_updatesBookingsFlowAutomatically() = runTest(dispatcher) {
-        val repo = DefaultStaffRepository()
-        val viewModel = StaffBookingsViewModel(repo)
-        advanceUntilIdle()
+    fun checkInInRepository_updatesBookingsFlowAutomatically() =
+        runTest(dispatcher) {
+            val repo = DefaultStaffRepository()
+            val viewModel = StaffBookingsViewModel(repo)
+            advanceUntilIdle()
 
-        assertTrue(repo.checkIn("b-001").isSuccess)
-        advanceUntilIdle()
+            assertTrue(repo.checkIn("b-001").isSuccess)
+            advanceUntilIdle()
 
-        assertEquals(
-            BookingStatus.CHECKED_IN,
-            viewModel.uiState.value.bookings.first { it.id == "b-001" }.status
-        )
-    }
+            assertEquals(
+                BookingStatus.CHECKED_IN,
+                viewModel.uiState.value.bookings.first { it.id == "b-001" }.status,
+            )
+        }
 }

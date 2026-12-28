@@ -9,9 +9,19 @@ import org.mobile.resort.booking.data.toModel
 import org.mobile.resort.core.model.BookingStatus
 
 class BookingCacheMapperTest {
-    private val dto = BookingDto(
-        "b-1", "BK-1", "g-1", "r-1", "2026-12-20", "2026-12-22", 2, "CHECKED_IN", 900_000, 1_800_000,
-    )
+    private val dto =
+        BookingDto(
+            "b-1",
+            "BK-1",
+            "g-1",
+            "r-1",
+            "2026-12-20",
+            "2026-12-22",
+            2,
+            "CHECKED_IN",
+            900_000,
+            1_800_000,
+        )
 
     @Test
     fun cachedBookingReadsBackSameAsServerResponse() {

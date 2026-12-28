@@ -30,14 +30,16 @@ class InvoiceViewModel(
         if (loadJob?.isActive == true) return
         _state.update { it.copy(invoice = Loading) }
         loadJob = viewModelScope.launch {
-            repository.getInvoice(bookingId)
+            repository
+                .getInvoice(bookingId)
                 .onSuccess { invoice -> _state.update { it.copy(invoice = Content(invoice)) } }
                 .onFailure { e ->
-                    val invoice = if (e is InvoiceNotReadyException) {
-                        Empty
-                    } else {
-                        Error(e.message ?: "Không tải được hóa đơn")
-                    }
+                    val invoice =
+                        if (e is InvoiceNotReadyException) {
+                            Empty
+                        } else {
+                            Error(e.message ?: "Không tải được hóa đơn")
+                        }
                     _state.update { it.copy(invoice = invoice) }
                 }
         }

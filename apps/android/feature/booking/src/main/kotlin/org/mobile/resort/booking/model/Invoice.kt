@@ -16,4 +16,7 @@ data class InvoiceItem(
     val active: Boolean,
 )
 
-enum class InvoiceItemType { ROOM, SERVICE }
+enum class InvoiceItemType {
+    ROOM,
+    SERVICE,
+}

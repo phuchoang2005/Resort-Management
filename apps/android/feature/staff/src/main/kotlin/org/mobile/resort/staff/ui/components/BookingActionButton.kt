@@ -13,7 +13,7 @@ fun BookingActionButton(
     status: BookingStatus,
     onCheckInClick: () -> Unit,
     onBookingClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     when (status) {
         BookingStatus.CONFIRMED -> {
@@ -31,7 +31,7 @@ fun BookingActionButton(
                 text = "Đã hoàn tất",
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.outline,
-                modifier = modifier
+                modifier = modifier,
             )
         }
     }

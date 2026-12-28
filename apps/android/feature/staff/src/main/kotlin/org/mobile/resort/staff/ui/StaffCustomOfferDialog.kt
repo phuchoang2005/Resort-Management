@@ -19,10 +19,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import java.time.LocalTime
 import org.mobile.resort.core.ui.DateField
 import org.mobile.resort.core.ui.TimeField
 import org.mobile.resort.staff.ui.model.StaffCustomServiceItem
-import java.time.LocalTime
 
 @Composable
 internal fun CustomServiceOfferDialog(
@@ -103,7 +103,6 @@ internal fun CustomServiceOfferDialog(
     )
 }
 
-
 @Composable
 private fun OfferTimeFields(
     dateLabel: String,
@@ -114,11 +113,23 @@ private fun OfferTimeFields(
 ) {
     val current = parseVietnamTime(value)
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        DateField(dateLabel, current?.toLocalDate(), { date ->
-            onValueChange(date.atTime(current?.toLocalTime() ?: LocalTime.of(9, 0)).toVietnamIso())
-        }, Modifier.weight(3f), enabled = enabled)
-        TimeField(timeLabel, current?.toLocalTime(), { time ->
-            current?.let { onValueChange(it.toLocalDate().atTime(time).toVietnamIso()) }
-        }, Modifier.weight(2f), enabled = enabled && current != null)
+        DateField(
+            dateLabel,
+            current?.toLocalDate(),
+            { date ->
+                onValueChange(date.atTime(current?.toLocalTime() ?: LocalTime.of(9, 0)).toVietnamIso())
+            },
+            Modifier.weight(3f),
+            enabled = enabled,
+        )
+        TimeField(
+            timeLabel,
+            current?.toLocalTime(),
+            { time ->
+                current?.let { onValueChange(it.toLocalDate().atTime(time).toVietnamIso()) }
+            },
+            Modifier.weight(2f),
+            enabled = enabled && current != null,
+        )
     }
 }

@@ -25,31 +25,35 @@ class StaffRequestsUiStateTest {
         val stateAll = StaffRequestsUiState(requests = dummyStaffRequestsList, selectedFilter = null)
         assertEquals(5, stateAll.filteredRequests.size)
 
-        val stateNew = StaffRequestsUiState(
-            requests = dummyStaffRequestsList,
-            selectedFilter = RequestStatus.NEW
-        )
+        val stateNew =
+            StaffRequestsUiState(
+                requests = dummyStaffRequestsList,
+                selectedFilter = RequestStatus.NEW,
+            )
         assertEquals(2, stateNew.filteredRequests.size)
         assertTrue(stateNew.filteredRequests.all { it.status == RequestStatus.NEW })
 
-        val stateInProgress = StaffRequestsUiState(
-            requests = dummyStaffRequestsList,
-            selectedFilter = RequestStatus.IN_PROGRESS
-        )
+        val stateInProgress =
+            StaffRequestsUiState(
+                requests = dummyStaffRequestsList,
+                selectedFilter = RequestStatus.IN_PROGRESS,
+            )
         assertEquals(1, stateInProgress.filteredRequests.size)
         assertEquals("req-003", stateInProgress.filteredRequests.first().id)
 
-        val stateDone = StaffRequestsUiState(
-            requests = dummyStaffRequestsList,
-            selectedFilter = RequestStatus.DONE
-        )
+        val stateDone =
+            StaffRequestsUiState(
+                requests = dummyStaffRequestsList,
+                selectedFilter = RequestStatus.DONE,
+            )
         assertEquals(1, stateDone.filteredRequests.size)
         assertEquals("req-004", stateDone.filteredRequests.first().id)
 
-        val stateCancelled = StaffRequestsUiState(
-            requests = dummyStaffRequestsList,
-            selectedFilter = RequestStatus.CANCELLED
-        )
+        val stateCancelled =
+            StaffRequestsUiState(
+                requests = dummyStaffRequestsList,
+                selectedFilter = RequestStatus.CANCELLED,
+            )
         assertEquals(1, stateCancelled.filteredRequests.size)
         assertEquals("req-005", stateCancelled.filteredRequests.first().id)
     }
@@ -59,9 +63,11 @@ class StaffRequestsUiStateTest {
         val initial = StaffRequestsUiState(requests = dummyStaffRequestsList)
         val target = initial.requests.first { it.id == "req-001" }
 
-        val updatedList = initial.requests.map {
-            if (it.id == target.id) it.copy(status = RequestStatus.IN_PROGRESS, assignedStaff = "Staff Demo") else it
-        }
+        val updatedList =
+            initial.requests.map {
+                if (it.id == target.id) it.copy(status = RequestStatus.IN_PROGRESS, assignedStaff = "Staff Demo")
+                else it
+            }
         val updatedState = initial.copy(requests = updatedList)
 
         assertEquals(1, updatedState.newCount)
@@ -74,9 +80,10 @@ class StaffRequestsUiStateTest {
         val initial = StaffRequestsUiState(requests = dummyStaffRequestsList)
         val target = initial.requests.first { it.id == "req-003" }
 
-        val updatedList = initial.requests.map {
-            if (it.id == target.id) it.copy(status = RequestStatus.DONE) else it
-        }
+        val updatedList =
+            initial.requests.map {
+                if (it.id == target.id) it.copy(status = RequestStatus.DONE) else it
+            }
         val updatedState = initial.copy(requests = updatedList)
 
         assertEquals(0, updatedState.inProgressCount)

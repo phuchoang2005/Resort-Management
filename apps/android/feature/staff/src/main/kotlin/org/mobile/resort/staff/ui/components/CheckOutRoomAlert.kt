@@ -13,28 +13,27 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
 @Composable
-fun CheckOutRoomAlert(
-    modifier: Modifier = Modifier
-) {
+fun CheckOutRoomAlert(modifier: Modifier = Modifier) {
     Surface(
         color = MaterialTheme.colorScheme.surfaceVariant,
         shape = MaterialTheme.shapes.small,
-        modifier = modifier.fillMaxWidth()
+        modifier = modifier.fillMaxWidth(),
     ) {
         Row(
             modifier = Modifier.padding(12.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Text(
                 text = "ℹ",
                 style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.primary
+                color = MaterialTheme.colorScheme.primary,
             )
             Text(
-                text = "Sau khi check-out, phòng sẽ tự động chuyển sang trạng thái Cần dọn dẹp và tạo yêu cầu dọn phòng cho buồng phòng.",
+                text =
+                    "Sau khi check-out, phòng sẽ tự động chuyển sang trạng thái Cần dọn dẹp và tạo yêu cầu dọn phòng cho buồng phòng.",
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }

@@ -19,8 +19,10 @@ import org.mobile.resort.core.ui.BackButton
 
 @Composable
 fun ServiceBookingDetailScreen(
-    state: ServiceBookingDetailUiState, onBack: () -> Unit,
-    onRetry: () -> Unit, onCancel: (String) -> Unit,
+    state: ServiceBookingDetailUiState,
+    onBack: () -> Unit,
+    onRetry: () -> Unit,
+    onCancel: (String) -> Unit,
 ) {
     Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -33,14 +35,17 @@ fun ServiceBookingDetailScreen(
             state.isLoading -> CircularProgressIndicator()
             state.error != null && state.bookings.isEmpty() -> Button(onClick = onRetry) { Text("Thử lại") }
             state.bookings.isEmpty() -> Text("Bạn chưa có lượt đặt dịch vụ nào.")
-            else -> LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                items(state.bookings, key = { it.id }) { booking ->
-                    ServiceBookingCard(
-                        booking, state.cancellingBookingId == booking.id, onCancel,
-                        allowCancel = state.isGuestCheckedIn,
-                    )
+            else ->
+                LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    items(state.bookings, key = { it.id }) { booking ->
+                        ServiceBookingCard(
+                            booking,
+                            state.cancellingBookingId == booking.id,
+                            onCancel,
+                            allowCancel = state.isGuestCheckedIn,
+                        )
+                    }
                 }
-            }
         }
     }
 }

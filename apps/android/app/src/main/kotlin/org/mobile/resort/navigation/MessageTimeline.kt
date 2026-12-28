@@ -4,7 +4,8 @@ internal data class MessageTimeline(
     val messages: List<ChatMessage> = emptyList(),
     val contiguous: Int? = null,
 ) {
-    val hasGap: Boolean get() = contiguous?.let { latest -> messages.any { it.seq > latest } } == true
+    val hasGap: Boolean
+        get() = contiguous?.let { latest -> messages.any { it.seq > latest } } == true
 
     fun withInitialPage(page: List<ChatMessage>): MessageTimeline {
         val precedingSeq = page.minOfOrNull { it.seq - 1 } ?: 0

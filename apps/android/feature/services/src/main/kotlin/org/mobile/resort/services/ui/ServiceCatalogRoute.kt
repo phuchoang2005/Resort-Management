@@ -20,9 +20,13 @@ fun ServiceCatalogRoute(
     repository: ServiceRepository = ServiceWorkflowDemoRepositoryProvider.instance,
     customServiceRepository: CustomServiceRepository,
 ) {
-    val vm: ServiceCatalogViewModel = viewModel(factory = viewModelFactory {
-        initializer { ServiceCatalogViewModel(repository) }
-    })
+    val vm: ServiceCatalogViewModel =
+        viewModel(
+            factory =
+                viewModelFactory {
+                    initializer { ServiceCatalogViewModel(repository) }
+                }
+        )
     val state by vm.state.collectAsStateWithLifecycle()
     // Staff may check the guest in while this screen is in the background.
     LifecycleResumeEffect(vm) {
@@ -31,16 +35,38 @@ fun ServiceCatalogRoute(
     }
     var showHistory by remember { mutableStateOf(false) }
     var showCustom by remember { mutableStateOf(false) }
-    val closeSubScreen = { showCustom = false; showHistory = false; vm.retrySlots() }
+    val closeSubScreen = {
+        showCustom = false
+        showHistory = false
+        vm.retrySlots()
+    }
     BackHandler(enabled = showCustom || showHistory, onBack = closeSubScreen)
     when {
-        showCustom -> CustomServiceRequestsRoute(customServiceRepository, state.selectedBookingId,
-            state.isGuestCheckedIn, closeSubScreen)
+        showCustom ->
+            CustomServiceRequestsRoute(
+                customServiceRepository,
+                state.selectedBookingId,
+                state.isGuestCheckedIn,
+                closeSubScreen,
+            )
         showHistory -> ServiceBookingDetailRoute(onBack = closeSubScreen, repository = repository)
-        else -> ServiceCatalogScreen(state, { vm.loadServices(); vm.loadGuestContext() }, vm::selectService,
-            vm::selectDate, vm::selectSlot, vm::retrySlots, vm::createBooking,
-            onOpenHistory = { showHistory = true }, onCategorySelected = vm::selectCategory,
-            onParticipantsChanged = vm::selectParticipants, onInstructionsChanged = vm::updateSpecialInstructions,
-            onOpenCustom = { showCustom = true })
+        else ->
+            ServiceCatalogScreen(
+                state,
+                {
+                    vm.loadServices()
+                    vm.loadGuestContext()
+                },
+                vm::selectService,
+                vm::selectDate,
+                vm::selectSlot,
+                vm::retrySlots,
+                vm::createBooking,
+                onOpenHistory = { showHistory = true },
+                onCategorySelected = vm::selectCategory,
+                onParticipantsChanged = vm::selectParticipants,
+                onInstructionsChanged = vm::updateSpecialInstructions,
+                onOpenCustom = { showCustom = true },
+            )
     }
 }

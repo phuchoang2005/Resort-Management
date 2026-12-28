@@ -6,12 +6,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -41,16 +41,23 @@ internal fun ChatBubble(message: ChatMessage, isMine: Boolean, onOpenAttachment:
                     TextButton(
                         onClick = { onOpenAttachment(attachment) },
                         colors = ButtonDefaults.textButtonColors(contentColor = LocalContentColor.current),
-                    ) { Text("Mở ${attachment.label()} (${attachment.byteSize / 1024} KB)") }
+                    ) {
+                        Text("Mở ${attachment.label()} (${attachment.byteSize / 1024} KB)")
+                    }
                 }
-                Text(sentTime(message.createdAt), Modifier.align(Alignment.End), style = MaterialTheme.typography.labelSmall)
+                Text(
+                    sentTime(message.createdAt),
+                    Modifier.align(Alignment.End),
+                    style = MaterialTheme.typography.labelSmall,
+                )
             }
         }
     }
 }
 
-private fun MessageAttachment.label() = when (mimeType.substringBefore('/')) {
-    "image" -> "ảnh"
-    "video" -> "video"
-    else -> "âm thanh"
-}
+private fun MessageAttachment.label() =
+    when (mimeType.substringBefore('/')) {
+        "image" -> "ảnh"
+        "video" -> "video"
+        else -> "âm thanh"
+    }

@@ -8,9 +8,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Card
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -26,27 +26,25 @@ fun RoomStatusCard(
     room: StaffRoomItem,
     onRequestAction: (StaffRoomItem, RoomActionType) -> Unit,
     onOpenCleaningRequests: (String) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
-    Card(
-        modifier = modifier.fillMaxWidth()
-    ) {
+    Card(modifier = modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+                verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column {
                     Text(
                         text = "Phòng ${room.number}",
                         style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold
+                        fontWeight = FontWeight.Bold,
                     )
                     Text(
                         text = "${room.roomTypeName} • ${room.capacity} khách",
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
                 RoomStatusBadge(status = room.status)
@@ -58,7 +56,7 @@ fun RoomStatusCard(
                 RoomStatus.DIRTY -> {
                     Button(
                         onClick = { onOpenCleaningRequests(room.number) },
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth(),
                     ) {
                         Text("Xem việc dọn phòng")
                     }
@@ -66,7 +64,7 @@ fun RoomStatusCard(
                 RoomStatus.AVAILABLE -> {
                     OutlinedButton(
                         onClick = { onRequestAction(room, RoomActionType.START_MAINTENANCE) },
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth(),
                     ) {
                         Text("Chuyển sang bảo trì")
                     }
@@ -74,7 +72,7 @@ fun RoomStatusCard(
                 RoomStatus.MAINTENANCE -> {
                     OutlinedButton(
                         onClick = { onRequestAction(room, RoomActionType.FINISH_MAINTENANCE) },
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth(),
                     ) {
                         Text("Hoàn tất bảo trì — Mở lại phòng")
                     }
@@ -83,7 +81,7 @@ fun RoomStatusCard(
                     Text(
                         text = "Phòng đang có khách lưu trú",
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.outline
+                        color = MaterialTheme.colorScheme.outline,
                     )
                 }
             }

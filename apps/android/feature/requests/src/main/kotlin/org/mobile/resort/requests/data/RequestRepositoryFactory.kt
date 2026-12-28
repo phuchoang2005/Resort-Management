@@ -11,9 +11,12 @@ import org.mobile.resort.core.network.ApiClientFactory
 import org.mobile.resort.core.session.SessionManager
 
 class RequestFeatureFactory(session: SessionManager, dao: RequestDao) {
-    private val liveRepository = DefaultRequestRepository(
-        RequestApi(ApiClientFactory.client) { ApiClientFactory.baseUrl }, dao, session,
-    )
+    private val liveRepository =
+        DefaultRequestRepository(
+            RequestApi(ApiClientFactory.client) { ApiClientFactory.baseUrl },
+            dao,
+            session,
+        )
     val repository: RequestRepository = liveRepository
 
     init {

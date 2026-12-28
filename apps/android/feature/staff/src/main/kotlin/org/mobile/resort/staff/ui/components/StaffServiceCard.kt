@@ -17,33 +17,31 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import org.mobile.resort.staff.ui.model.StaffServiceItem
 import java.text.NumberFormat
 import java.util.Locale
+import org.mobile.resort.staff.ui.model.StaffServiceItem
 
 @Composable
 fun StaffServiceCard(
     service: StaffServiceItem,
     onCompleteClick: () -> Unit,
     onCancelClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     val formatter = NumberFormat.getNumberInstance(Locale.forLanguageTag("vi-VN"))
 
-    Card(
-        modifier = modifier.fillMaxWidth()
-    ) {
+    Card(modifier = modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+                verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
                     text = service.serviceName,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f),
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 StaffServiceStatusBadge(status = service.status)
@@ -51,12 +49,12 @@ fun StaffServiceCard(
             Spacer(modifier = Modifier.height(6.dp))
             Text(
                 text = "Khách: ${service.guestName} • Phòng ${service.roomNumber}",
-                style = MaterialTheme.typography.bodyMedium
+                style = MaterialTheme.typography.bodyMedium,
             )
             Text(
                 text = "Thời gian: ${service.startsAt}",
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             service.specialInstructions?.let { note ->
                 Text(text = "Ghi chú khách: $note", style = MaterialTheme.typography.bodySmall)
@@ -69,15 +67,19 @@ fun StaffServiceCard(
                     Text(
                         text = "Giá dịch vụ",
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Text(
                         text = "${formatter.format(service.priceVnd)} đ",
                         style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold
+                        fontWeight = FontWeight.Bold,
                     )
                 }
-                StaffServiceAction(status = service.status, onCompleteClick = onCompleteClick, onCancelClick = onCancelClick)
+                StaffServiceAction(
+                    status = service.status,
+                    onCompleteClick = onCompleteClick,
+                    onCancelClick = onCancelClick,
+                )
             }
         }
     }

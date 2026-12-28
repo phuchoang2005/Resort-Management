@@ -17,7 +17,8 @@ class BookingDtosTest {
 
     @Test
     fun availableRoomsResponseMapsToModel() {
-        val body = """{"items":[{"id":"r-1","number":"101","roomType":{"id":"rt-1","name":"Standard","capacity":2},
+        val body =
+            """{"items":[{"id":"r-1","number":"101","roomType":{"id":"rt-1","name":"Standard","capacity":2},
             "nightlyPriceVnd":900000,"totalVnd":1800000,"checkIn":"2026-12-20","checkOut":"2026-12-22"}]}"""
 
         val room = json.decodeFromString<ItemsDto<AvailableRoomDto>>(body).items.single().toModel()
@@ -30,7 +31,8 @@ class BookingDtosTest {
 
     @Test
     fun bookingResponseMapsStatusAndDates() {
-        val body = """{"id":"b-1","code":"BK-1","guestId":"g-1","roomId":"r-1","checkIn":"2026-12-20",
+        val body =
+            """{"id":"b-1","code":"BK-1","guestId":"g-1","roomId":"r-1","checkIn":"2026-12-20",
             "checkOut":"2026-12-22","guests":2,"status":"CANCELLED","nightlyPriceSnapshotVnd":900000,
             "totalAmountVnd":1800000,"room":{"id":"r-1","number":"101","status":"AVAILABLE"}}"""
 
@@ -43,7 +45,8 @@ class BookingDtosTest {
 
     @Test
     fun invoiceResponseKeepsInactiveItemsAndServerTotals() {
-        val body = """{"bookingId":"b-1","items":[{"id":"i-1","type":"ROOM","referenceId":"b-1","amountVnd":1800000,
+        val body =
+            """{"bookingId":"b-1","items":[{"id":"i-1","type":"ROOM","referenceId":"b-1","amountVnd":1800000,
             "active":true},{"id":"i-2","type":"SERVICE","referenceId":"sb-1","amountVnd":300000,"active":false}],
             "totalVnd":1800000,"paidVnd":0,"balanceVnd":1800000}"""
 

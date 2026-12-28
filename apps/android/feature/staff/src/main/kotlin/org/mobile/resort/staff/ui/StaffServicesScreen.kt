@@ -40,29 +40,21 @@ fun StaffServicesScreen(
     onDismissDialog: () -> Unit,
     onRetry: () -> Unit,
     onBack: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     Scaffold(
         topBar = {
             StaffTopAppBar("Lượt dịch vụ", onBack, "${uiState.services.size} lượt đặt")
         },
-        modifier = modifier
+        modifier = modifier,
     ) { innerPadding ->
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-        ) {
+        Box(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
             if (uiState.isLoading) {
-                CircularProgressIndicator(
-                    modifier = Modifier.align(Alignment.Center)
-                )
+                CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
             } else {
                 LazyColumn(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(horizontal = 16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                    modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     if (uiState.errorMessage != null || uiState.successMessage != null) {
                         item {
@@ -73,7 +65,7 @@ fun StaffServicesScreen(
                         StaffServicesSummaryHeader(
                             booked = uiState.bookedCount,
                             done = uiState.doneCount,
-                            cancelled = uiState.cancelledCount
+                            cancelled = uiState.cancelledCount,
                         )
                     }
 
@@ -84,7 +76,7 @@ fun StaffServicesScreen(
                             totalCount = uiState.services.size,
                             bookedCount = uiState.bookedCount,
                             doneCount = uiState.doneCount,
-                            cancelledCount = uiState.cancelledCount
+                            cancelledCount = uiState.cancelledCount,
                         )
                     }
 
@@ -95,12 +87,12 @@ fun StaffServicesScreen(
                     } else {
                         items(
                             items = uiState.filteredServices,
-                            key = { it.id }
+                            key = { it.id },
                         ) { serviceItem ->
                             StaffServiceCard(
                                 service = serviceItem,
                                 onCompleteClick = { onRequestComplete(serviceItem) },
-                                onCancelClick = { onRequestCancel(serviceItem) }
+                                onCancelClick = { onRequestCancel(serviceItem) },
                             )
                         }
                     }
@@ -115,7 +107,7 @@ fun StaffServicesScreen(
                     reason = uiState.reason,
                     onReasonChange = onReasonChange,
                     onConfirm = onConfirmComplete,
-                    onDismiss = onDismissDialog
+                    onDismiss = onDismissDialog,
                 )
             }
         }
@@ -126,11 +118,7 @@ fun StaffServicesScreen(
 @Composable
 fun StaffServicesScreenPreview() {
     var state by remember {
-        mutableStateOf(
-            StaffServicesUiState(
-                services = dummyStaffServicesList
-            )
-        )
+        mutableStateOf(StaffServicesUiState(services = dummyStaffServicesList))
     }
 
     MaterialTheme {
@@ -146,20 +134,22 @@ fun StaffServicesScreenPreview() {
             onConfirmComplete = {
                 val target = state.selectedServiceForAction
                 if (target != null) {
-                    val updated = state.services.map {
-                        if (it.id == target.id) it.copy(status = ServiceBookingStatus.DONE) else it
-                    }
-                    state = state.copy(
-                        services = updated,
-                        selectedServiceForAction = null,
-                        successMessage = "Dịch vụ đã hoàn tất"
-                    )
+                    val updated =
+                        state.services.map {
+                            if (it.id == target.id) it.copy(status = ServiceBookingStatus.DONE) else it
+                        }
+                    state =
+                        state.copy(
+                            services = updated,
+                            selectedServiceForAction = null,
+                            successMessage = "Dịch vụ đã hoàn tất",
+                        )
                 }
             },
             onDismissDialog = {
                 state = state.copy(selectedServiceForAction = null)
             },
-            onRetry = {}
+            onRetry = {},
         )
     }
 }

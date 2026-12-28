@@ -15,93 +15,122 @@ import org.mobile.resort.core.network.dto.UpdateStaffAccountDto
 
 class DefaultAdminRepository : AdminRepository {
     override suspend fun places() = emptyList<org.mobile.resort.core.network.dto.AdminPlaceDto>()
+
     private val lock = Any()
-    private val roomTypes = mutableListOf(
-        RoomTypeDto(ROOM_TYPE_ID, "Deluxe Garden", "Phòng hướng vườn", 2, 900_000, true),
-    )
-    private val rooms = mutableListOf(
-        AdminRoomDto(ROOM_ID, "A101", ROOM_TYPE_ID, RoomStatus.AVAILABLE, true),
-    )
-    private val services = mutableListOf(
-        AdminServiceDto(SERVICE_ID, "Massage thư giãn", "Liệu trình 60 phút", 500_000, true),
-    )
-    private val slots = mutableListOf(
-        AdminServiceSlotDto(SLOT_ID, SERVICE_ID, "2026-10-28T14:00:00+07:00", 4, 3, true),
-    )
-    private val staff = mutableListOf(
-        StaffAccountDto(STAFF_ID, "Trần Bình", "binh.staff@resort.demo", true),
-    )
+    private val roomTypes =
+        mutableListOf(RoomTypeDto(ROOM_TYPE_ID, "Deluxe Garden", "Phòng hướng vườn", 2, 900_000, true))
+    private val rooms = mutableListOf(AdminRoomDto(ROOM_ID, "A101", ROOM_TYPE_ID, RoomStatus.AVAILABLE, true))
+    private val services =
+        mutableListOf(AdminServiceDto(SERVICE_ID, "Massage thư giãn", "Liệu trình 60 phút", 500_000, true))
+    private val slots = mutableListOf(AdminServiceSlotDto(SLOT_ID, SERVICE_ID, "2026-10-28T14:00:00+07:00", 4, 3, true))
+    private val staff = mutableListOf(StaffAccountDto(STAFF_ID, "Trần Bình", "binh.staff@resort.demo", true))
     private var nextId = 1
 
     override suspend fun roomTypes(): List<RoomTypeDto> = synchronized(lock) { roomTypes.toList() }
 
-    override suspend fun saveRoomType(id: String?, input: RoomTypeInputDto): RoomTypeDto = synchronized(lock) {
-        validateRoomType(input)
-        val result = RoomTypeDto(id ?: newId(), input.name.trim(), input.description?.trim()?.ifBlank { null }, input.capacity, input.nightlyPriceVnd, input.active)
-        roomTypes.replaceOrAdd(id, result)
-        result
-    }
+    override suspend fun saveRoomType(id: String?, input: RoomTypeInputDto): RoomTypeDto =
+        synchronized(lock) {
+            validateRoomType(input)
+            val result =
+                RoomTypeDto(
+                    id ?: newId(),
+                    input.name.trim(),
+                    input.description?.trim()?.ifBlank { null },
+                    input.capacity,
+                    input.nightlyPriceVnd,
+                    input.active,
+                )
+            roomTypes.replaceOrAdd(id, result)
+            result
+        }
 
     override suspend fun saveRoomTypePhoto(id: String, jpeg: ByteArray) = Unit
 
     override suspend fun rooms(): List<AdminRoomDto> = synchronized(lock) { rooms.toList() }
 
-    override suspend fun saveRoom(id: String?, input: RoomInputDto): AdminRoomDto = synchronized(lock) {
-        if (input.number.isBlank()) throw AdminValidationException("Số phòng là bắt buộc.")
-        if (roomTypes.none { it.id == input.roomTypeId }) throw AdminValidationException("Chọn một loại phòng hợp lệ.")
-        val existing = id?.let { target -> rooms.firstOrNull { it.id == target } }
-        if (existing?.status in setOf(RoomStatus.OCCUPIED, RoomStatus.DIRTY) && input.status == RoomStatus.MAINTENANCE) {
-            throw AdminValidationException("Không thể chuyển phòng đang có khách hoặc đang bẩn sang bảo trì.")
+    override suspend fun saveRoom(id: String?, input: RoomInputDto): AdminRoomDto =
+        synchronized(lock) {
+            if (input.number.isBlank()) throw AdminValidationException("Số phòng là bắt buộc.")
+            if (roomTypes.none { it.id == input.roomTypeId })
+                throw AdminValidationException("Chọn một loại phòng hợp lệ.")
+            val existing = id?.let { target -> rooms.firstOrNull { it.id == target } }
+            if (
+                existing?.status in setOf(RoomStatus.OCCUPIED, RoomStatus.DIRTY) &&
+                    input.status == RoomStatus.MAINTENANCE
+            ) {
+                throw AdminValidationException("Không thể chuyển phòng đang có khách hoặc đang bẩn sang bảo trì.")
+            }
+            val result = AdminRoomDto(id ?: newId(), input.number.trim(), input.roomTypeId, input.status, input.active)
+            rooms.replaceOrAdd(id, result)
+            result
         }
-        val result = AdminRoomDto(id ?: newId(), input.number.trim(), input.roomTypeId, input.status, input.active)
-        rooms.replaceOrAdd(id, result)
-        result
-    }
 
     override suspend fun services(): List<AdminServiceDto> = synchronized(lock) { services.toList() }
 
-    override suspend fun saveService(id: String?, input: ServiceInputDto): AdminServiceDto = synchronized(lock) {
-        if (input.name.isBlank()) throw AdminValidationException("Tên dịch vụ là bắt buộc.")
-        if (input.priceVnd <= 0) throw AdminValidationException("Giá dịch vụ phải lớn hơn 0 VND.")
-        val result = AdminServiceDto(id ?: newId(), input.name.trim(), input.description?.trim()?.ifBlank { null }, input.priceVnd, input.active)
-        services.replaceOrAdd(id, result)
-        result
-    }
+    override suspend fun saveService(id: String?, input: ServiceInputDto): AdminServiceDto =
+        synchronized(lock) {
+            if (input.name.isBlank()) throw AdminValidationException("Tên dịch vụ là bắt buộc.")
+            if (input.priceVnd <= 0) throw AdminValidationException("Giá dịch vụ phải lớn hơn 0 VND.")
+            val result =
+                AdminServiceDto(
+                    id ?: newId(),
+                    input.name.trim(),
+                    input.description?.trim()?.ifBlank { null },
+                    input.priceVnd,
+                    input.active,
+                )
+            services.replaceOrAdd(id, result)
+            result
+        }
 
     override suspend fun saveServicePhoto(id: String, jpeg: ByteArray) = Unit
 
     override suspend fun serviceSlots(): List<AdminServiceSlotDto> = synchronized(lock) { slots.toList() }
 
-    override suspend fun saveServiceSlot(id: String?, input: ServiceSlotInputDto): AdminServiceSlotDto = synchronized(lock) {
-        if (services.none { it.id == input.serviceId }) throw AdminValidationException("Chọn một dịch vụ hợp lệ.")
-        if (!ISO_OFFSET_DATE_TIME.matches(input.startsAt)) throw AdminValidationException("Khung giờ phải là ISO 8601 có offset.")
-        if (input.capacity <= 0) throw AdminValidationException("Sức chứa phải lớn hơn 0.")
-        val existing = id?.let { target -> slots.firstOrNull { it.id == target } }
-        val remaining = existing?.remaining?.coerceAtMost(input.capacity) ?: input.capacity
-        if (existing != null && input.capacity < existing.capacity - existing.remaining) {
-            throw AdminValidationException("Sức chứa không thể thấp hơn lượt đã xác nhận.")
+    override suspend fun saveServiceSlot(id: String?, input: ServiceSlotInputDto): AdminServiceSlotDto =
+        synchronized(lock) {
+            if (services.none { it.id == input.serviceId }) throw AdminValidationException("Chọn một dịch vụ hợp lệ.")
+            if (!ISO_OFFSET_DATE_TIME.matches(input.startsAt))
+                throw AdminValidationException("Khung giờ phải là ISO 8601 có offset.")
+            if (input.capacity <= 0) throw AdminValidationException("Sức chứa phải lớn hơn 0.")
+            val existing = id?.let { target -> slots.firstOrNull { it.id == target } }
+            val remaining = existing?.remaining?.coerceAtMost(input.capacity) ?: input.capacity
+            if (existing != null && input.capacity < existing.capacity - existing.remaining) {
+                throw AdminValidationException("Sức chứa không thể thấp hơn lượt đã xác nhận.")
+            }
+            val result =
+                AdminServiceSlotDto(
+                    id ?: newId(),
+                    input.serviceId,
+                    input.startsAt,
+                    input.capacity,
+                    remaining,
+                    input.active,
+                )
+            slots.replaceOrAdd(id, result)
+            result
         }
-        val result = AdminServiceSlotDto(id ?: newId(), input.serviceId, input.startsAt, input.capacity, remaining, input.active)
-        slots.replaceOrAdd(id, result)
-        result
-    }
 
     override suspend fun staff(): List<StaffAccountDto> = synchronized(lock) { staff.toList() }
 
-    override suspend fun createStaff(input: CreateStaffAccountDto): StaffAccountDto = synchronized(lock) {
-        if (input.fullName.isBlank()) throw AdminValidationException("Tên nhân viên là bắt buộc.")
-        if (!EMAIL.matches(input.email)) throw AdminValidationException("Email nhân viên không hợp lệ.")
-        if (input.initialPassword.length < 8) throw AdminValidationException("Mật khẩu khởi tạo cần ít nhất 8 ký tự.")
-        if (staff.any { it.email.equals(input.email.trim(), ignoreCase = true) }) throw AdminValidationException("Email nhân viên đã tồn tại.")
-        StaffAccountDto(newId(), input.fullName.trim(), input.email.trim(), input.active).also(staff::add)
-    }
+    override suspend fun createStaff(input: CreateStaffAccountDto): StaffAccountDto =
+        synchronized(lock) {
+            if (input.fullName.isBlank()) throw AdminValidationException("Tên nhân viên là bắt buộc.")
+            if (!EMAIL.matches(input.email)) throw AdminValidationException("Email nhân viên không hợp lệ.")
+            if (input.initialPassword.length < 8)
+                throw AdminValidationException("Mật khẩu khởi tạo cần ít nhất 8 ký tự.")
+            if (staff.any { it.email.equals(input.email.trim(), ignoreCase = true) })
+                throw AdminValidationException("Email nhân viên đã tồn tại.")
+            StaffAccountDto(newId(), input.fullName.trim(), input.email.trim(), input.active).also(staff::add)
+        }
 
-    override suspend fun updateStaff(id: String, input: UpdateStaffAccountDto): StaffAccountDto = synchronized(lock) {
-        if (input.fullName.isBlank()) throw AdminValidationException("Tên nhân viên là bắt buộc.")
-        val index = staff.indexOfFirst { it.id == id }
-        if (index < 0) throw AdminValidationException("Không tìm thấy nhân viên.")
-        staff[index].copy(fullName = input.fullName.trim(), active = input.active).also { staff[index] = it }
-    }
+    override suspend fun updateStaff(id: String, input: UpdateStaffAccountDto): StaffAccountDto =
+        synchronized(lock) {
+            if (input.fullName.isBlank()) throw AdminValidationException("Tên nhân viên là bắt buộc.")
+            val index = staff.indexOfFirst { it.id == id }
+            if (index < 0) throw AdminValidationException("Không tìm thấy nhân viên.")
+            staff[index].copy(fullName = input.fullName.trim(), active = input.active).also { staff[index] = it }
+        }
 
     private fun validateRoomType(input: RoomTypeInputDto) {
         if (input.name.isBlank()) throw AdminValidationException("Tên loại phòng là bắt buộc.")
@@ -114,13 +143,14 @@ class DefaultAdminRepository : AdminRepository {
         if (index >= 0) this[index] = value else add(value)
     }
 
-    private fun itemId(item: Any): String = when (item) {
-        is RoomTypeDto -> item.id
-        is AdminRoomDto -> item.id
-        is AdminServiceDto -> item.id
-        is AdminServiceSlotDto -> item.id
-        else -> error("Unsupported admin catalog item")
-    }
+    private fun itemId(item: Any): String =
+        when (item) {
+            is RoomTypeDto -> item.id
+            is AdminRoomDto -> item.id
+            is AdminServiceDto -> item.id
+            is AdminServiceSlotDto -> item.id
+            else -> error("Unsupported admin catalog item")
+        }
 
     private fun newId(): String = "00000000-0000-4000-8000-${nextId++.toString().padStart(12, '0')}"
 

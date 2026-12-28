@@ -19,21 +19,33 @@ import org.mobile.resort.core.util.formatVnd
 class ExploreTest {
     private val today = LocalDate.of(2026, 12, 27)
 
-    private fun booking(id: String, status: BookingStatus, checkIn: Long, checkOut: Long) = BookingSummary(
-        id, "BK-$id", "guest", "room", today.plusDays(checkIn), today.plusDays(checkOut), 2, status, 0, 0,
-    )
+    private fun booking(id: String, status: BookingStatus, checkIn: Long, checkOut: Long) =
+        BookingSummary(
+            id,
+            "BK-$id",
+            "guest",
+            "room",
+            today.plusDays(checkIn),
+            today.plusDays(checkOut),
+            2,
+            status,
+            0,
+            0,
+        )
 
     private fun api(body: String, status: HttpStatusCode = HttpStatusCode.OK) =
         ExploreApi(HttpClient(MockEngine { respond(body, status) })) { "http://test/api/v1" }
 
     @Test
     fun parsesAndFiltersPlaces() = runTest {
-        val places = api(
-            """{"items":[
+        val places =
+            api(
+                    """{"items":[
                 {"id":"1","name":"Spa","category":"WELLNESS","description":"d","address":"a","openingHours":"h","latitude":10.3,"longitude":107.0,"active":true},
                 {"id":"2","name":"Bến xe","category":"PARKING","description":"d","address":"a","openingHours":"h","latitude":null,"longitude":null,"active":true}
-            ]}""",
-        ).places()
+            ]}"""
+                )
+                .places()
 
         assertEquals(10.3, places.first().latitude)
         assertNull(places.last().latitude)

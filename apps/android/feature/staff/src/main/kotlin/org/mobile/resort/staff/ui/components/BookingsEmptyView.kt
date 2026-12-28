@@ -14,12 +14,12 @@ import androidx.compose.ui.unit.dp
 fun BookingsEmptyView(modifier: Modifier = Modifier) {
     Box(
         modifier = modifier.fillMaxSize().padding(32.dp),
-        contentAlignment = Alignment.Center
+        contentAlignment = Alignment.Center,
     ) {
         Text(
             text = "Không có đặt phòng nào",
             style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.outline
+            color = MaterialTheme.colorScheme.outline,
         )
     }
 }

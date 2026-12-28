@@ -11,7 +11,7 @@ import org.mobile.resort.staff.data.StaffRepository
 
 class CheckInViewModel(
     private val bookingId: String,
-    private val repository: StaffRepository
+    private val repository: StaffRepository,
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(CheckInUiState(isLoading = true))
     val uiState: StateFlow<CheckInUiState> = _uiState.asStateFlow()
@@ -27,14 +27,20 @@ class CheckInViewModel(
             val booking = repository.findBooking(bookingId)
             val room = booking?.let { repository.findRoomByNumber(it.roomNumber) }
             val failure = bookings.exceptionOrNull() ?: rooms.exceptionOrNull()
-            _uiState.value = if (failure != null) {
-                CheckInUiState(isLoading = false, errorMessage = failure.message ?: "Không thể tải đặt phòng")
-            } else if (booking == null) {
-                CheckInUiState(isLoading = false, errorMessage = "Không tìm thấy thông tin đặt phòng ($bookingId).")
-            } else {
-                CheckInUiState(isLoading = false, booking = booking, room = room,
-                    errorMessage = if (room == null) "Không tìm thấy thông tin phòng ${booking.roomNumber}." else null)
-            }
+            _uiState.value =
+                if (failure != null) {
+                    CheckInUiState(isLoading = false, errorMessage = failure.message ?: "Không thể tải đặt phòng")
+                } else if (booking == null) {
+                    CheckInUiState(isLoading = false, errorMessage = "Không tìm thấy thông tin đặt phòng ($bookingId).")
+                } else {
+                    CheckInUiState(
+                        isLoading = false,
+                        booking = booking,
+                        room = room,
+                        errorMessage =
+                            if (room == null) "Không tìm thấy thông tin phòng ${booking.roomNumber}." else null,
+                    )
+                }
         }
     }
 
@@ -42,7 +48,8 @@ class CheckInViewModel(
         if (_uiState.value.isLoading) return
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, errorMessage = null) }
-            repository.checkIn(bookingId)
+            repository
+                .checkIn(bookingId)
                 .onSuccess { updatedBooking ->
                     val updatedRoom = repository.findRoomByNumber(updatedBooking.roomNumber)
                     _uiState.update {
@@ -50,7 +57,7 @@ class CheckInViewModel(
                             isLoading = false,
                             booking = updatedBooking,
                             room = updatedRoom,
-                            isSuccess = true
+                            isSuccess = true,
                         )
                     }
                 }
@@ -62,7 +69,7 @@ class CheckInViewModel(
                             isLoading = false,
                             booking = latestBooking ?: it.booking,
                             room = latestRoom ?: it.room,
-                            errorMessage = error.message ?: "Không thể nhận phòng."
+                            errorMessage = error.message ?: "Không thể nhận phòng.",
                         )
                     }
                 }

@@ -5,7 +5,10 @@ import org.mobile.resort.core.model.CustomServiceStatus
 import org.mobile.resort.staff.ui.model.StaffCustomServiceItem
 
 /** Loại hộp thoại đang mở trên màn dịch vụ riêng của nhân viên. */
-enum class CustomServiceDialogMode { OFFER, DECLINE }
+enum class CustomServiceDialogMode {
+    OFFER,
+    DECLINE,
+}
 
 /** Dữ liệu form lập phương án báo giá dịch vụ riêng (S4-05 / PB-27). */
 data class CustomServiceOfferForm(
@@ -57,10 +60,17 @@ data class StaffCustomServicesUiState(
     val filteredItems: List<StaffCustomServiceItem>
         get() = if (selectedFilter == null) items else items.filter { it.status == selectedFilter }
 
-    val pendingReviewCount: Int get() = items.count { it.status == CustomServiceStatus.PENDING_REVIEW }
-    val offeredCount: Int get() = items.count { it.status == CustomServiceStatus.OFFERED }
-    val acceptedCount: Int get() = items.count { it.status == CustomServiceStatus.ACCEPTED }
-    val closedCount: Int get() = items.count {
-        it.status == CustomServiceStatus.DECLINED || it.status == CustomServiceStatus.EXPIRED
-    }
+    val pendingReviewCount: Int
+        get() = items.count { it.status == CustomServiceStatus.PENDING_REVIEW }
+
+    val offeredCount: Int
+        get() = items.count { it.status == CustomServiceStatus.OFFERED }
+
+    val acceptedCount: Int
+        get() = items.count { it.status == CustomServiceStatus.ACCEPTED }
+
+    val closedCount: Int
+        get() = items.count {
+            it.status == CustomServiceStatus.DECLINED || it.status == CustomServiceStatus.EXPIRED
+        }
 }

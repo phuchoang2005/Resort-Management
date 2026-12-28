@@ -18,7 +18,9 @@ class LoginViewModel(
 
     fun onEmailChange(value: String) = _state.update { it.copy(email = value, emailError = null, error = null) }
 
-    fun onPasswordChange(value: String) = _state.update { it.copy(password = value, passwordError = null, error = null) }
+    fun onPasswordChange(value: String) = _state.update {
+        it.copy(password = value, passwordError = null, error = null)
+    }
 
     fun login() {
         val s = _state.value
@@ -31,7 +33,8 @@ class LoginViewModel(
         }
         _state.update { it.copy(isLoading = true, error = null) }
         viewModelScope.launch {
-            authRepository.login(s.email, s.password)
+            authRepository
+                .login(s.email, s.password)
                 .onSuccess { session ->
                     sessionManager.onLogin(session)
                     _state.update { it.copy(isLoading = false) }

@@ -31,25 +31,31 @@ class RoomStatusViewModel(private val repository: StaffRepository) : ViewModel()
     fun refresh() {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, errorMessage = null) }
-            repository.loadRooms()
+            repository
+                .loadRooms()
                 .onSuccess { list -> _uiState.update { it.copy(rooms = list, isLoading = false) } }
                 .onFailure { error ->
-                    _uiState.update { it.copy(isLoading = false, errorMessage = error.message ?: "Không thể tải phòng.") }
+                    _uiState.update {
+                        it.copy(isLoading = false, errorMessage = error.message ?: "Không thể tải phòng.")
+                    }
                 }
         }
     }
 
     fun requestAction(room: StaffRoomItem, action: RoomActionType) {
         if (_uiState.value.isSubmitting) return
-        val allowed = when (action) {
-            RoomActionType.START_MAINTENANCE -> room.status == RoomStatus.AVAILABLE
-            RoomActionType.FINISH_MAINTENANCE -> room.status == RoomStatus.MAINTENANCE
-        }
+        val allowed =
+            when (action) {
+                RoomActionType.START_MAINTENANCE -> room.status == RoomStatus.AVAILABLE
+                RoomActionType.FINISH_MAINTENANCE -> room.status == RoomStatus.MAINTENANCE
+            }
         if (!allowed) {
             _uiState.update { it.copy(errorMessage = "Trạng thái phòng đã thay đổi. Hãy tải lại.") }
             return
         }
-        _uiState.update { it.copy(selectedRoomForAction = room, actionType = action, errorMessage = null, successMessage = null) }
+        _uiState.update {
+            it.copy(selectedRoomForAction = room, actionType = action, errorMessage = null, successMessage = null)
+        }
     }
 
     fun dismissDialog() {
@@ -62,18 +68,34 @@ class RoomStatusViewModel(private val repository: StaffRepository) : ViewModel()
         val selected = _uiState.value.selectedRoomForAction ?: return
         val action = _uiState.value.actionType ?: return
         if (_uiState.value.isSubmitting) return
-        val target = when (action) {
-            RoomActionType.START_MAINTENANCE -> RoomStatus.MAINTENANCE
-            RoomActionType.FINISH_MAINTENANCE -> RoomStatus.AVAILABLE
-        }
+        val target =
+            when (action) {
+                RoomActionType.START_MAINTENANCE -> RoomStatus.MAINTENANCE
+                RoomActionType.FINISH_MAINTENANCE -> RoomStatus.AVAILABLE
+            }
         viewModelScope.launch {
             _uiState.update { it.copy(isSubmitting = true, errorMessage = null) }
-            repository.changeRoomStatus(selected.id, target)
+            repository
+                .changeRoomStatus(selected.id, target)
                 .onSuccess {
-                    _uiState.update { it.copy(isSubmitting = false, selectedRoomForAction = null, actionType = null, successMessage = "Đã cập nhật phòng ${selected.number}") }
+                    _uiState.update {
+                        it.copy(
+                            isSubmitting = false,
+                            selectedRoomForAction = null,
+                            actionType = null,
+                            successMessage = "Đã cập nhật phòng ${selected.number}",
+                        )
+                    }
                 }
                 .onFailure { error ->
-                    _uiState.update { it.copy(isSubmitting = false, selectedRoomForAction = null, actionType = null, errorMessage = error.message ?: "Không thể cập nhật phòng.") }
+                    _uiState.update {
+                        it.copy(
+                            isSubmitting = false,
+                            selectedRoomForAction = null,
+                            actionType = null,
+                            errorMessage = error.message ?: "Không thể cập nhật phòng.",
+                        )
+                    }
                 }
         }
     }

@@ -21,36 +21,40 @@ class CheckOutUiStateTest {
 
     @Test
     fun canConfirmCheckOut_requiresFullPaymentAndChecklist() {
-        val unpaidState = CheckOutUiState(
-            checkOutItem = dummyUnpaidCheckOut,
-            keyCardReturned = true,
-            roomInspected = true,
-            minibarSettled = true
-        )
+        val unpaidState =
+            CheckOutUiState(
+                checkOutItem = dummyUnpaidCheckOut,
+                keyCardReturned = true,
+                roomInspected = true,
+                minibarSettled = true,
+            )
         assertFalse(unpaidState.canConfirmCheckOut)
 
-        val missingChecklistState = CheckOutUiState(
-            checkOutItem = dummyReadyCheckOut,
-            keyCardReturned = true,
-            roomInspected = false,
-            minibarSettled = true
-        )
+        val missingChecklistState =
+            CheckOutUiState(
+                checkOutItem = dummyReadyCheckOut,
+                keyCardReturned = true,
+                roomInspected = false,
+                minibarSettled = true,
+            )
         assertFalse(missingChecklistState.canConfirmCheckOut)
 
-        val pendingServicesState = CheckOutUiState(
-            checkOutItem = dummyReadyCheckOut.copy(pendingServicesCount = 1),
-            keyCardReturned = true,
-            roomInspected = true,
-            minibarSettled = true
-        )
+        val pendingServicesState =
+            CheckOutUiState(
+                checkOutItem = dummyReadyCheckOut.copy(pendingServicesCount = 1),
+                keyCardReturned = true,
+                roomInspected = true,
+                minibarSettled = true,
+            )
         assertFalse(pendingServicesState.canConfirmCheckOut)
 
-        val readyState = CheckOutUiState(
-            checkOutItem = dummyReadyCheckOut,
-            keyCardReturned = true,
-            roomInspected = true,
-            minibarSettled = true
-        )
+        val readyState =
+            CheckOutUiState(
+                checkOutItem = dummyReadyCheckOut,
+                keyCardReturned = true,
+                roomInspected = true,
+                minibarSettled = true,
+            )
         assertTrue(readyState.canConfirmCheckOut)
     }
 }

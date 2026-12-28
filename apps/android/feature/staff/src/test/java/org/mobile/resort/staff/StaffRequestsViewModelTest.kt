@@ -24,41 +24,44 @@ class StaffRequestsViewModelTest {
     private val dispatcher = StandardTestDispatcher()
 
     @Before fun setUp() = Dispatchers.setMain(dispatcher)
+
     @After fun tearDown() = Dispatchers.resetMain()
 
     @Test
-    fun claimThenCompleteCleaningRequest_releasesDirtyRoom() = runTest(dispatcher) {
-        val repository = DefaultStaffRepository()
-        val viewModel = StaffRequestsViewModel(repository, "Trung")
-        advanceUntilIdle()
-        viewModel.selectFilter(RequestStatus.NEW)
-        val request = viewModel.uiState.value.filteredRequests.first { it.id == "req-001" }
+    fun claimThenCompleteCleaningRequest_releasesDirtyRoom() =
+        runTest(dispatcher) {
+            val repository = DefaultStaffRepository()
+            val viewModel = StaffRequestsViewModel(repository, "Trung")
+            advanceUntilIdle()
+            viewModel.selectFilter(RequestStatus.NEW)
+            val request = viewModel.uiState.value.filteredRequests.first { it.id == "req-001" }
 
-        viewModel.requestAction(request, StaffRequestActionType.CLAIM)
-        viewModel.confirmAction()
-        advanceUntilIdle()
-        val claimed = viewModel.uiState.value.requests.first { it.id == request.id }
-        assertEquals(RequestStatus.IN_PROGRESS, claimed.status)
-        assertEquals("Trung", claimed.assignedStaff)
-        assertEquals(RoomStatus.DIRTY, repository.findRoomByNumber("301")?.status)
+            viewModel.requestAction(request, StaffRequestActionType.CLAIM)
+            viewModel.confirmAction()
+            advanceUntilIdle()
+            val claimed = viewModel.uiState.value.requests.first { it.id == request.id }
+            assertEquals(RequestStatus.IN_PROGRESS, claimed.status)
+            assertEquals("Trung", claimed.assignedStaff)
+            assertEquals(RoomStatus.DIRTY, repository.findRoomByNumber("301")?.status)
 
-        viewModel.requestAction(claimed, StaffRequestActionType.COMPLETE)
-        viewModel.confirmAction()
-        advanceUntilIdle()
-        assertEquals(RequestStatus.DONE, viewModel.uiState.value.requests.first { it.id == request.id }.status)
-        assertEquals(RoomStatus.AVAILABLE, repository.findRoomByNumber("301")?.status)
-        assertNotNull(viewModel.uiState.value.successMessage)
-    }
+            viewModel.requestAction(claimed, StaffRequestActionType.COMPLETE)
+            viewModel.confirmAction()
+            advanceUntilIdle()
+            assertEquals(RequestStatus.DONE, viewModel.uiState.value.requests.first { it.id == request.id }.status)
+            assertEquals(RoomStatus.AVAILABLE, repository.findRoomByNumber("301")?.status)
+            assertNotNull(viewModel.uiState.value.successMessage)
+        }
 
     @Test
-    fun otherStaffCannotCompleteAssignedRequest() = runTest(dispatcher) {
-        val viewModel = StaffRequestsViewModel(DefaultStaffRepository(), "Trung")
-        advanceUntilIdle()
-        val assignedToOther = viewModel.uiState.value.requests.first { it.id == "req-003" }
+    fun otherStaffCannotCompleteAssignedRequest() =
+        runTest(dispatcher) {
+            val viewModel = StaffRequestsViewModel(DefaultStaffRepository(), "Trung")
+            advanceUntilIdle()
+            val assignedToOther = viewModel.uiState.value.requests.first { it.id == "req-003" }
 
-        viewModel.requestAction(assignedToOther, StaffRequestActionType.COMPLETE)
+            viewModel.requestAction(assignedToOther, StaffRequestActionType.COMPLETE)
 
-        assertNull(viewModel.uiState.value.selectedRequestForAction)
-        assertNotNull(viewModel.uiState.value.errorMessage)
-    }
+            assertNull(viewModel.uiState.value.selectedRequestForAction)
+            assertNotNull(viewModel.uiState.value.errorMessage)
+        }
 }

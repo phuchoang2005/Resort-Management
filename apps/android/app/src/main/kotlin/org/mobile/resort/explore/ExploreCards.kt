@@ -27,6 +27,7 @@ import org.mobile.resort.booking.model.BookingSummary
 import org.mobile.resort.core.R
 import org.mobile.resort.core.model.BookingStatus
 import org.mobile.resort.core.network.dto.RoomTypeDto
+import org.mobile.resort.core.ui.CatalogPhoto
 import org.mobile.resort.core.ui.Content
 import org.mobile.resort.core.ui.Empty
 import org.mobile.resort.core.ui.EmptyView
@@ -35,7 +36,6 @@ import org.mobile.resort.core.ui.ErrorView
 import org.mobile.resort.core.ui.Loading
 import org.mobile.resort.core.ui.LoadingView
 import org.mobile.resort.core.ui.UiState
-import org.mobile.resort.core.ui.CatalogPhoto
 import org.mobile.resort.core.ui.roomPhoto
 import org.mobile.resort.core.util.formatVnd
 
@@ -49,11 +49,12 @@ internal fun ExploreHero(name: String) {
             contentScale = ContentScale.Crop,
         )
         val scrim = MaterialTheme.colorScheme.scrim
-        val gradient = Brush.verticalGradient(
-            0f to scrim.copy(alpha = 0f),
-            0.5f to scrim.copy(alpha = 0.6f),
-            1f to scrim.copy(alpha = 0.8f),
-        )
+        val gradient =
+            Brush.verticalGradient(
+                0f to scrim.copy(alpha = 0f),
+                0.5f to scrim.copy(alpha = 0.6f),
+                1f to scrim.copy(alpha = 0.8f),
+            )
         Box(Modifier.matchParentSize().background(gradient))
         Column(Modifier.align(Alignment.BottomStart).padding(16.dp)) {
             val color = MaterialTheme.colorScheme.surfaceContainerLowest
@@ -84,9 +85,10 @@ internal fun RoomTypeRow(roomTypes: UiState<List<RoomTypeDto>>, onRetry: () -> U
         Loading -> LoadingView(Modifier.height(120.dp))
         Empty -> EmptyView("Chưa có loại phòng nào", Modifier.height(80.dp))
         is Error -> ErrorView(roomTypes, onRetry)
-        is Content -> LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            items(roomTypes.data, key = { it.id }) { RoomTypeCard(it, onClick) }
-        }
+        is Content ->
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                items(roomTypes.data, key = { it.id }) { RoomTypeCard(it, onClick) }
+            }
     }
 }
 
@@ -99,7 +101,12 @@ private fun RoomTypeCard(roomType: RoomTypeDto, onClick: () -> Unit) {
             Modifier.fillMaxWidth().height(120.dp),
         )
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(roomType.name, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(
+                roomType.name,
+                style = MaterialTheme.typography.titleMedium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
             Text("Tối đa ${roomType.capacity} khách", style = MaterialTheme.typography.bodyMedium)
             Text("${formatVnd(roomType.nightlyPriceVnd)} / đêm", style = MaterialTheme.typography.titleSmall)
         }

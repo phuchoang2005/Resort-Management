@@ -38,18 +38,22 @@ internal fun PhotoPicker(photo: Any?, @DrawableRes default: Int, onPicked: (Byte
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var failed by remember { mutableStateOf(false) }
-    val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-        if (uri != null) scope.launch {
-            val jpeg = withContext(Dispatchers.IO) { runCatching { readJpeg(context, uri) }.getOrNull() }
-            failed = jpeg == null
-            jpeg?.let(onPicked)
+    val picker =
+        rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+            if (uri != null)
+                scope.launch {
+                    val jpeg = withContext(Dispatchers.IO) { runCatching { readJpeg(context, uri) }.getOrNull() }
+                    failed = jpeg == null
+                    jpeg?.let(onPicked)
+                }
         }
-    }
     CatalogPhoto(photo, default, Modifier.fillMaxWidth().height(140.dp).clip(MaterialTheme.shapes.medium))
     OutlinedButton(
         onClick = { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
         modifier = Modifier.fillMaxWidth(),
-    ) { Text(if (photo == null) "Chọn ảnh" else "Đổi ảnh") }
+    ) {
+        Text(if (photo == null) "Chọn ảnh" else "Đổi ảnh")
+    }
     if (failed) Text("Không đọc được ảnh này", color = MaterialTheme.colorScheme.error)
 }
 
@@ -62,15 +66,18 @@ private fun readJpeg(context: Context, uri: Uri): ByteArray? {
     while (maxOf(bounds.outWidth, bounds.outHeight) / (sample * 2) >= MAX_SIDE) sample *= 2
     val options = BitmapFactory.Options().apply { inSampleSize = sample }
     val bitmap = resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, options) } ?: return null
-    val degrees = resolver.openInputStream(uri)?.use {
-        when (ExifInterface(it).getAttributeInt(ExifInterface.TAG_ORIENTATION, 0)) {
-            ExifInterface.ORIENTATION_ROTATE_90 -> 90f
-            ExifInterface.ORIENTATION_ROTATE_180 -> 180f
-            ExifInterface.ORIENTATION_ROTATE_270 -> 270f
-            else -> 0f
-        }
-    } ?: 0f
-    val upright = if (degrees == 0f) bitmap else
-        Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, Matrix().apply { postRotate(degrees) }, true)
+    val degrees =
+        resolver.openInputStream(uri)?.use {
+            when (ExifInterface(it).getAttributeInt(ExifInterface.TAG_ORIENTATION, 0)) {
+                ExifInterface.ORIENTATION_ROTATE_90 -> 90f
+                ExifInterface.ORIENTATION_ROTATE_180 -> 180f
+                ExifInterface.ORIENTATION_ROTATE_270 -> 270f
+                else -> 0f
+            }
+        } ?: 0f
+    val upright =
+        if (degrees == 0f) bitmap
+        else
+            Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, Matrix().apply { postRotate(degrees) }, true)
     return ByteArrayOutputStream().also { upright.compress(Bitmap.CompressFormat.JPEG, 85, it) }.toByteArray()
 }

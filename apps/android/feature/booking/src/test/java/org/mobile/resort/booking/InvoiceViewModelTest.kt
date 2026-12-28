@@ -25,33 +25,34 @@ class InvoiceViewModelTest {
     private val dispatcher = StandardTestDispatcher()
     private val repository = FakeBookingRepository()
 
-    @Before
-    fun setUp() = Dispatchers.setMain(dispatcher)
+    @Before fun setUp() = Dispatchers.setMain(dispatcher)
 
-    @After
-    fun tearDown() = Dispatchers.resetMain()
+    @After fun tearDown() = Dispatchers.resetMain()
 
     @Test
-    fun opensWithLoadingThenInvoice() = runTest(dispatcher) {
-        val viewModel = InvoiceViewModel("88888888-8888-4888-8888-888888888888", repository)
-        assertEquals(Loading, viewModel.state.value.invoice)
-        advanceUntilIdle()
-        assertEquals(3_200_000L, (viewModel.state.value.invoice as Content).data.balanceVnd)
-    }
+    fun opensWithLoadingThenInvoice() =
+        runTest(dispatcher) {
+            val viewModel = InvoiceViewModel("88888888-8888-4888-8888-888888888888", repository)
+            assertEquals(Loading, viewModel.state.value.invoice)
+            advanceUntilIdle()
+            assertEquals(3_200_000L, (viewModel.state.value.invoice as Content).data.balanceVnd)
+        }
 
     @Test
-    fun bookingNotCheckedInShowsEmpty() = runTest(dispatcher) {
-        val checkIn = LocalDate.of(2026, 11, 10)
-        val id = repository.createBooking("r-101", checkIn, checkIn.plusDays(2), 1).getOrThrow().id
-        val viewModel = InvoiceViewModel(id, repository)
-        advanceUntilIdle()
-        assertEquals(Empty, viewModel.state.value.invoice)
-    }
+    fun bookingNotCheckedInShowsEmpty() =
+        runTest(dispatcher) {
+            val checkIn = LocalDate.of(2026, 11, 10)
+            val id = repository.createBooking("r-101", checkIn, checkIn.plusDays(2), 1).getOrThrow().id
+            val viewModel = InvoiceViewModel(id, repository)
+            advanceUntilIdle()
+            assertEquals(Empty, viewModel.state.value.invoice)
+        }
 
     @Test
-    fun unknownBookingShowsError() = runTest(dispatcher) {
-        val viewModel = InvoiceViewModel("missing", repository)
-        advanceUntilIdle()
-        assertTrue(viewModel.state.value.invoice is Error)
-    }
+    fun unknownBookingShowsError() =
+        runTest(dispatcher) {
+            val viewModel = InvoiceViewModel("missing", repository)
+            advanceUntilIdle()
+            assertTrue(viewModel.state.value.invoice is Error)
+        }
 }

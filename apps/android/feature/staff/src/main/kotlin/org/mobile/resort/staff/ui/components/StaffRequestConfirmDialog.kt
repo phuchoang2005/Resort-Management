@@ -1,12 +1,12 @@
 package org.mobile.resort.staff.ui.components
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.text.font.FontWeight
 import org.mobile.resort.staff.ui.StaffRequestActionType
@@ -20,25 +20,29 @@ fun StaffRequestConfirmDialog(
     reason: String,
     onReasonChange: (String) -> Unit,
     onConfirm: () -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
 ) {
-    val (title, description, confirmText) = when (actionType) {
-        StaffRequestActionType.CLAIM -> Triple(
-            "Xác nhận tiếp nhận yêu cầu",
-            "Bạn có chắc chắn muốn tiếp nhận xử lý yêu cầu \"${request.title}\" cho khách ${request.guestName} (Phòng ${request.roomNumber})?",
-            "Tiếp nhận"
-        )
-        StaffRequestActionType.COMPLETE -> Triple(
-            "Xác nhận hoàn tất yêu cầu",
-            "Xác nhận yêu cầu \"${request.title}\" tại phòng ${request.roomNumber} đã được giải quyết hoàn tất cho khách ${request.guestName}?",
-            "Hoàn tất"
-        )
-        StaffRequestActionType.DECLINE -> Triple(
-            "Từ chối yêu cầu",
-            "Nhập lý do để khách biết vì sao yêu cầu chưa thể thực hiện.",
-            "Từ chối"
-        )
-    }
+    val (title, description, confirmText) =
+        when (actionType) {
+            StaffRequestActionType.CLAIM ->
+                Triple(
+                    "Xác nhận tiếp nhận yêu cầu",
+                    "Bạn có chắc chắn muốn tiếp nhận xử lý yêu cầu \"${request.title}\" cho khách ${request.guestName} (Phòng ${request.roomNumber})?",
+                    "Tiếp nhận",
+                )
+            StaffRequestActionType.COMPLETE ->
+                Triple(
+                    "Xác nhận hoàn tất yêu cầu",
+                    "Xác nhận yêu cầu \"${request.title}\" tại phòng ${request.roomNumber} đã được giải quyết hoàn tất cho khách ${request.guestName}?",
+                    "Hoàn tất",
+                )
+            StaffRequestActionType.DECLINE ->
+                Triple(
+                    "Từ chối yêu cầu",
+                    "Nhập lý do để khách biết vì sao yêu cầu chưa thể thực hiện.",
+                    "Từ chối",
+                )
+        }
 
     AlertDialog(
         onDismissRequest = { if (!isSubmitting) onDismiss() },
@@ -46,7 +50,7 @@ fun StaffRequestConfirmDialog(
             Text(
                 text = title,
                 style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold
+                fontWeight = FontWeight.Bold,
             )
         },
         text = {
@@ -54,15 +58,22 @@ fun StaffRequestConfirmDialog(
                 Text(text = description, style = MaterialTheme.typography.bodyMedium)
                 if (actionType != StaffRequestActionType.CLAIM) {
                     OutlinedTextField(
-                        value = reason, onValueChange = onReasonChange, enabled = !isSubmitting,
-                        label = { Text(if (actionType == StaffRequestActionType.COMPLETE) "Ghi chú hoàn thành" else "Lý do") },
+                        value = reason,
+                        onValueChange = onReasonChange,
+                        enabled = !isSubmitting,
+                        label = {
+                            Text(if (actionType == StaffRequestActionType.COMPLETE) "Ghi chú hoàn thành" else "Lý do")
+                        },
                         maxLines = 3,
                     )
                 }
             }
         },
         confirmButton = {
-            Button(onClick = onConfirm, enabled = !isSubmitting && (actionType != StaffRequestActionType.DECLINE || reason.isNotBlank())) {
+            Button(
+                onClick = onConfirm,
+                enabled = !isSubmitting && (actionType != StaffRequestActionType.DECLINE || reason.isNotBlank()),
+            ) {
                 Text(confirmText)
             }
         },
@@ -70,6 +81,6 @@ fun StaffRequestConfirmDialog(
             TextButton(onClick = onDismiss, enabled = !isSubmitting) {
                 Text("Hủy")
             }
-        }
+        },
     )
 }

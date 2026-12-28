@@ -10,7 +10,7 @@ fun CheckInRoute(
     viewModel: CheckInViewModel,
     onBack: () -> Unit,
     onNavigateToInvoice: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     CheckInScreen(
@@ -24,6 +24,6 @@ fun CheckInRoute(
             viewModel.dismissSuccess()
             onNavigateToInvoice()
         },
-        modifier = modifier
+        modifier = modifier,
     )
 }

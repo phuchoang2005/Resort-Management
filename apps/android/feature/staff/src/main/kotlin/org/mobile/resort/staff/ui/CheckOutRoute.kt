@@ -10,7 +10,7 @@ fun CheckOutRoute(
     viewModel: CheckOutViewModel,
     onNavigateToInvoice: () -> Unit,
     onBack: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     CheckOutScreen(
@@ -28,6 +28,6 @@ fun CheckOutRoute(
             viewModel.dismissSuccess()
             onBack()
         },
-        modifier = modifier
+        modifier = modifier,
     )
 }

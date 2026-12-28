@@ -10,7 +10,7 @@ fun RoomStatusRoute(
     viewModel: RoomStatusViewModel,
     onOpenCleaningRequests: (String) -> Unit,
     onBack: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     RoomStatusScreen(
@@ -22,6 +22,6 @@ fun RoomStatusRoute(
         onDismissDialog = viewModel::dismissDialog,
         onRetry = viewModel::refresh,
         onBack = onBack,
-        modifier = modifier
+        modifier = modifier,
     )
 }

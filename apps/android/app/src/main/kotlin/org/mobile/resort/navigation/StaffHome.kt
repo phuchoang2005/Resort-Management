@@ -33,11 +33,12 @@ import org.mobile.resort.core.model.BookingStatus
 import org.mobile.resort.core.model.RoomStatus
 import org.mobile.resort.staff.data.StaffRepository
 
-private val staffTabs = listOf(
-    "Hôm nay" to R.drawable.ic_calendar_today,
-    "Công việc" to R.drawable.ic_task_alt,
-    "Phòng" to R.drawable.ic_bed,
-)
+private val staffTabs =
+    listOf(
+        "Hôm nay" to R.drawable.ic_calendar_today,
+        "Công việc" to R.drawable.ic_task_alt,
+        "Phòng" to R.drawable.ic_bed,
+    )
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -70,30 +71,70 @@ fun StaffHome(
     val requests by repository.requests.collectAsStateWithLifecycle()
     val rooms by repository.rooms.collectAsStateWithLifecycle()
     var selectedTab by rememberSaveable { mutableIntStateOf(0) }
-    val stats = when (selectedTab) {
-        0 -> listOf(
-            "Chờ nhận phòng" to bookings.count { it.status == BookingStatus.CONFIRMED },
-            "Đang ở" to bookings.count { it.status == BookingStatus.CHECKED_IN },
-        )
-        2 -> listOf(
-            "Phòng trống" to rooms.count { it.status == RoomStatus.AVAILABLE },
-            "Cần dọn" to rooms.count { it.status == RoomStatus.DIRTY },
-        )
-        else -> emptyList()
-    }
-    val messages = StaffDestination("Tin nhắn", "Trao đổi với khách và đồng nghiệp", null, R.drawable.ic_chat, onMessaging)
-    val destinations = when (selectedTab) {
-        0 -> listOf(
-            StaffDestination("Đặt phòng", "Check-in, hóa đơn và check-out", bookings.size, R.drawable.ic_calendar_today, onBookings),
-            messages,
-        )
-        1 -> listOf(
-            StaffDestination("Yêu cầu", "Tiếp nhận và hoàn tất yêu cầu", requests.size, R.drawable.ic_support_agent, onRequests),
-            StaffDestination("Dịch vụ", "Xử lý lượt đặt dịch vụ", services.size, R.drawable.ic_room_service, onServices),
-            StaffDestination("Dịch vụ riêng", "Báo giá và từ chối yêu cầu tùy chỉnh", customServices.size, R.drawable.ic_task_alt, onCustomServices),
-        )
-        else -> listOf(StaffDestination("Trạng thái phòng", "Bảo trì và yêu cầu dọn phòng", rooms.size, R.drawable.ic_bed, onRooms))
-    }
+    val stats =
+        when (selectedTab) {
+            0 ->
+                listOf(
+                    "Chờ nhận phòng" to bookings.count { it.status == BookingStatus.CONFIRMED },
+                    "Đang ở" to bookings.count { it.status == BookingStatus.CHECKED_IN },
+                )
+            2 ->
+                listOf(
+                    "Phòng trống" to rooms.count { it.status == RoomStatus.AVAILABLE },
+                    "Cần dọn" to rooms.count { it.status == RoomStatus.DIRTY },
+                )
+            else -> emptyList()
+        }
+    val messages =
+        StaffDestination("Tin nhắn", "Trao đổi với khách và đồng nghiệp", null, R.drawable.ic_chat, onMessaging)
+    val destinations =
+        when (selectedTab) {
+            0 ->
+                listOf(
+                    StaffDestination(
+                        "Đặt phòng",
+                        "Check-in, hóa đơn và check-out",
+                        bookings.size,
+                        R.drawable.ic_calendar_today,
+                        onBookings,
+                    ),
+                    messages,
+                )
+            1 ->
+                listOf(
+                    StaffDestination(
+                        "Yêu cầu",
+                        "Tiếp nhận và hoàn tất yêu cầu",
+                        requests.size,
+                        R.drawable.ic_support_agent,
+                        onRequests,
+                    ),
+                    StaffDestination(
+                        "Dịch vụ",
+                        "Xử lý lượt đặt dịch vụ",
+                        services.size,
+                        R.drawable.ic_room_service,
+                        onServices,
+                    ),
+                    StaffDestination(
+                        "Dịch vụ riêng",
+                        "Báo giá và từ chối yêu cầu tùy chỉnh",
+                        customServices.size,
+                        R.drawable.ic_task_alt,
+                        onCustomServices,
+                    ),
+                )
+            else ->
+                listOf(
+                    StaffDestination(
+                        "Trạng thái phòng",
+                        "Bảo trì và yêu cầu dọn phòng",
+                        rooms.size,
+                        R.drawable.ic_bed,
+                        onRooms,
+                    )
+                )
+        }
 
     Scaffold(
         topBar = {
@@ -125,11 +166,12 @@ fun StaffHome(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             if (selectedTab == 0) item { Text("Xin chào, $fullName", style = MaterialTheme.typography.headlineSmall) }
-            if (stats.isNotEmpty()) item {
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    stats.forEach { (label, count) -> StaffStat(label, count, Modifier.weight(1f)) }
+            if (stats.isNotEmpty())
+                item {
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        stats.forEach { (label, count) -> StaffStat(label, count, Modifier.weight(1f)) }
+                    }
                 }
-            }
             items(destinations, key = { it.title }) { destination ->
                 StaffDestinationCard(destination, failed = destination.title in failed, onRetry = { reloadToken++ })
             }
