@@ -18,16 +18,20 @@ import java.time.OffsetDateTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
-import org.mobile.resort.services.data.ServiceBookingDemoModel
 import org.mobile.resort.core.model.ServiceBookingStatus
+import org.mobile.resort.services.data.ServiceBookingDemoModel
 
 @Composable
 fun ServiceBookingCard(
-    booking: ServiceBookingDemoModel, isCancelling: Boolean, onCancel: (String) -> Unit,
+    booking: ServiceBookingDemoModel,
+    isCancelling: Boolean,
+    onCancel: (String) -> Unit,
     allowCancel: Boolean = true,
 ) {
     val confirm = remember { mutableStateOf(false) }
-    val canCancel = allowCancel && booking.status == ServiceBookingStatus.BOOKED &&
+    val canCancel =
+        allowCancel &&
+            booking.status == ServiceBookingStatus.BOOKED &&
             OffsetDateTime.parse(booking.startsAt).isAfter(OffsetDateTime.now())
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -38,26 +42,34 @@ fun ServiceBookingCard(
             booking.specialInstructions?.let { Text("Ghi chú: $it") }
             booking.cancelReason?.let { Text("Lý do hủy: $it") }
             Text("Trạng thái: ${booking.status.displayName()}")
-            if (canCancel) Button(onClick = { confirm.value = true }, enabled = !isCancelling) {
-                Text(if (isCancelling) "Đang hủy..." else "Hủy lượt đặt")
-            }
+            if (canCancel)
+                Button(onClick = { confirm.value = true }, enabled = !isCancelling) {
+                    Text(if (isCancelling) "Đang hủy..." else "Hủy lượt đặt")
+                }
         }
     }
-    if (confirm.value) ServiceBookingCancelDialog(
-        booking, onDismiss = { confirm.value = false },
-        onConfirm = { confirm.value = false; onCancel(booking.id) },
-    )
+    if (confirm.value)
+        ServiceBookingCancelDialog(
+            booking,
+            onDismiss = { confirm.value = false },
+            onConfirm = {
+                confirm.value = false
+                onCancel(booking.id)
+            },
+        )
 }
 
-private fun bookingTime(value: String) = OffsetDateTime.parse(value)
-    .atZoneSameInstant(ZoneId.of("Asia/Ho_Chi_Minh"))
-    .format(DateTimeFormatter.ofPattern("dd/MM/yyyy - HH:mm"))
+private fun bookingTime(value: String) =
+    OffsetDateTime.parse(value)
+        .atZoneSameInstant(ZoneId.of("Asia/Ho_Chi_Minh"))
+        .format(DateTimeFormatter.ofPattern("dd/MM/yyyy - HH:mm"))
 
 private fun bookingPrice(value: Long) =
     "Giá đã chốt: ${NumberFormat.getNumberInstance(Locale("vi", "VN")).format(value)} ₫"
 
-private fun ServiceBookingStatus.displayName() = when (this) {
-    ServiceBookingStatus.BOOKED -> "Đã đặt"
-    ServiceBookingStatus.DONE -> "Đã hoàn thành"
-    ServiceBookingStatus.CANCELLED -> "Đã hủy"
-}
+private fun ServiceBookingStatus.displayName() =
+    when (this) {
+        ServiceBookingStatus.BOOKED -> "Đã đặt"
+        ServiceBookingStatus.DONE -> "Đã hoàn thành"
+        ServiceBookingStatus.CANCELLED -> "Đã hủy"
+    }

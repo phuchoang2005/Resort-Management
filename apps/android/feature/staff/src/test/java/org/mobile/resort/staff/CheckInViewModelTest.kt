@@ -24,49 +24,50 @@ import org.mobile.resort.staff.ui.CheckInViewModel
 class CheckInViewModelTest {
     private val dispatcher = StandardTestDispatcher()
 
-    @Before
-    fun setUp() = Dispatchers.setMain(dispatcher)
+    @Before fun setUp() = Dispatchers.setMain(dispatcher)
 
-    @After
-    fun tearDown() = Dispatchers.resetMain()
+    @After fun tearDown() = Dispatchers.resetMain()
 
     @Test
-    fun load_populatesBookingAndRoomForConfirmedBooking() = runTest(dispatcher) {
-        val repo = DefaultStaffRepository()
-        val viewModel = CheckInViewModel("b-001", repo)
-        advanceUntilIdle()
+    fun load_populatesBookingAndRoomForConfirmedBooking() =
+        runTest(dispatcher) {
+            val repo = DefaultStaffRepository()
+            val viewModel = CheckInViewModel("b-001", repo)
+            advanceUntilIdle()
 
-        val state = viewModel.uiState.value
-        assertFalse(state.isLoading)
-        assertNull(state.errorMessage)
-        assertEquals("BK-0001", state.booking?.code)
-        assertEquals(RoomStatus.AVAILABLE, state.room?.status)
-    }
-
-    @Test
-    fun confirmCheckIn_updatesBookingRoomAndSetsSuccess() = runTest(dispatcher) {
-        val repo = DefaultStaffRepository()
-        val viewModel = CheckInViewModel("b-001", repo)
-        advanceUntilIdle()
-
-        viewModel.confirmCheckIn()
-        advanceUntilIdle()
-
-        val state = viewModel.uiState.value
-        assertTrue(state.isSuccess)
-        assertEquals(BookingStatus.CHECKED_IN, state.booking?.status)
-        assertEquals(RoomStatus.OCCUPIED, state.room?.status)
-
-        viewModel.dismissSuccess()
-        assertFalse(viewModel.uiState.value.isSuccess)
-    }
+            val state = viewModel.uiState.value
+            assertFalse(state.isLoading)
+            assertNull(state.errorMessage)
+            assertEquals("BK-0001", state.booking?.code)
+            assertEquals(RoomStatus.AVAILABLE, state.room?.status)
+        }
 
     @Test
-    fun load_unknownBookingSetsErrorMessage() = runTest(dispatcher) {
-        val viewModel = CheckInViewModel("unknown-id", DefaultStaffRepository())
-        advanceUntilIdle()
+    fun confirmCheckIn_updatesBookingRoomAndSetsSuccess() =
+        runTest(dispatcher) {
+            val repo = DefaultStaffRepository()
+            val viewModel = CheckInViewModel("b-001", repo)
+            advanceUntilIdle()
 
-        assertNull(viewModel.uiState.value.booking)
-        assertNotNull(viewModel.uiState.value.errorMessage)
-    }
+            viewModel.confirmCheckIn()
+            advanceUntilIdle()
+
+            val state = viewModel.uiState.value
+            assertTrue(state.isSuccess)
+            assertEquals(BookingStatus.CHECKED_IN, state.booking?.status)
+            assertEquals(RoomStatus.OCCUPIED, state.room?.status)
+
+            viewModel.dismissSuccess()
+            assertFalse(viewModel.uiState.value.isSuccess)
+        }
+
+    @Test
+    fun load_unknownBookingSetsErrorMessage() =
+        runTest(dispatcher) {
+            val viewModel = CheckInViewModel("unknown-id", DefaultStaffRepository())
+            advanceUntilIdle()
+
+            assertNull(viewModel.uiState.value.booking)
+            assertNotNull(viewModel.uiState.value.errorMessage)
+        }
 }

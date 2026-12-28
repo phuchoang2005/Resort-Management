@@ -102,7 +102,9 @@ private fun BookingDetailContent(
                 onClick = onCancelClick,
                 colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
                 modifier = Modifier.fillMaxWidth(),
-            ) { Text("Hủy đặt phòng") }
+            ) {
+                Text("Hủy đặt phòng")
+            }
         }
         if (booking.status == BookingStatus.CHECKED_IN || booking.status == BookingStatus.CHECKED_OUT) {
             Button(onClick = { onOpenInvoice(booking.id) }, modifier = Modifier.fillMaxWidth()) { Text("Xem hóa đơn") }
@@ -131,7 +133,9 @@ private fun CancelBookingDialog(
         title = { Text("Hủy đặt phòng?") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text("Đơn ${booking.code} (${formatDate(booking.checkIn)} – ${formatDate(booking.checkOut)}) sẽ bị hủy.")
+                Text(
+                    "Đơn ${booking.code} (${formatDate(booking.checkIn)} – ${formatDate(booking.checkOut)}) sẽ bị hủy."
+                )
                 error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             }
         },
@@ -146,18 +150,19 @@ private fun CancelBookingDialog(
     )
 }
 
-private val previewBooking = BookingSummary(
-    id = "b-preview-2",
-    code = "BK-0002",
-    guestId = "11111111-1111-4111-8111-111111111111",
-    roomId = "r-201",
-    checkIn = LocalDate.of(2026, 11, 10),
-    checkOut = LocalDate.of(2026, 11, 12),
-    guests = 2,
-    status = BookingStatus.CONFIRMED,
-    nightlyPriceSnapshotVnd = 900_000,
-    totalAmountVnd = 1_800_000,
-)
+private val previewBooking =
+    BookingSummary(
+        id = "b-preview-2",
+        code = "BK-0002",
+        guestId = "11111111-1111-4111-8111-111111111111",
+        roomId = "r-201",
+        checkIn = LocalDate.of(2026, 11, 10),
+        checkOut = LocalDate.of(2026, 11, 12),
+        guests = 2,
+        status = BookingStatus.CONFIRMED,
+        nightlyPriceSnapshotVnd = 900_000,
+        totalAmountVnd = 1_800_000,
+    )
 
 @Composable
 private fun PreviewDetail(state: BookingDetailUiState) {

@@ -22,39 +22,36 @@ fun RoomStatusFilterRow(
     occupiedCount: Int,
     dirtyCount: Int,
     maintenanceCount: Int,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .horizontalScroll(rememberScrollState())
-            .padding(vertical = 4.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
+        modifier = modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(vertical = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         FilterChip(
             selected = selectedFilter == null,
             onClick = { onFilterSelected(null) },
-            label = { Text("Tất cả ($totalCount)") }
+            label = { Text("Tất cả ($totalCount)") },
         )
         FilterChip(
             selected = selectedFilter == RoomStatus.AVAILABLE,
             onClick = { onFilterSelected(RoomStatus.AVAILABLE) },
-            label = { Text("Sẵn sàng ($availableCount)") }
+            label = { Text("Sẵn sàng ($availableCount)") },
         )
         FilterChip(
             selected = selectedFilter == RoomStatus.OCCUPIED,
             onClick = { onFilterSelected(RoomStatus.OCCUPIED) },
-            label = { Text("Đang ở ($occupiedCount)") }
+            label = { Text("Đang ở ($occupiedCount)") },
         )
         FilterChip(
             selected = selectedFilter == RoomStatus.DIRTY,
             onClick = { onFilterSelected(RoomStatus.DIRTY) },
-            label = { Text("Cần dọn ($dirtyCount)") }
+            label = { Text("Cần dọn ($dirtyCount)") },
         )
         FilterChip(
             selected = selectedFilter == RoomStatus.MAINTENANCE,
             onClick = { onFilterSelected(RoomStatus.MAINTENANCE) },
-            label = { Text("Bảo trì ($maintenanceCount)") }
+            label = { Text("Bảo trì ($maintenanceCount)") },
         )
     }
 }

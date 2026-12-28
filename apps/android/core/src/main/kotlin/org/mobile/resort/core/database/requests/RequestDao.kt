@@ -12,26 +12,28 @@ data class CachedRequestSnapshot(
 
 @Dao
 interface RequestDao {
-    @Query("SELECT * FROM cached_support_request WHERE guestId = :guestId AND bookingId = :bookingId ORDER BY createdAt DESC, id")
+    @Query(
+        "SELECT * FROM cached_support_request WHERE guestId = :guestId AND bookingId = :bookingId ORDER BY createdAt DESC, id"
+    )
     suspend fun requests(guestId: String, bookingId: String): List<CachedSupportRequestEntity>
 
-    @Query("""
+    @Query(
+        """
         SELECT history.* FROM cached_request_history AS history
         JOIN cached_support_request AS request ON request.guestId = history.guestId AND request.id = history.requestId
         WHERE request.guestId = :guestId AND request.bookingId = :bookingId
         ORDER BY history.position
-    """)
+    """
+    )
     suspend fun history(guestId: String, bookingId: String): List<CachedRequestHistoryEntity>
 
     @Transaction
     suspend fun snapshot(guestId: String, bookingId: String): CachedRequestSnapshot =
         CachedRequestSnapshot(requests(guestId, bookingId), history(guestId, bookingId))
 
-    @Upsert
-    suspend fun upsertRequests(rows: List<CachedSupportRequestEntity>)
+    @Upsert suspend fun upsertRequests(rows: List<CachedSupportRequestEntity>)
 
-    @Upsert
-    suspend fun upsertHistory(rows: List<CachedRequestHistoryEntity>)
+    @Upsert suspend fun upsertHistory(rows: List<CachedRequestHistoryEntity>)
 
     @Query("DELETE FROM cached_support_request WHERE guestId = :guestId AND bookingId = :bookingId")
     suspend fun deleteForBooking(guestId: String, bookingId: String)

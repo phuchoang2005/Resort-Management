@@ -63,9 +63,10 @@ fun MyBookingsScreen(
                 Loading -> LoadingView()
                 Empty -> EmptyView("Bạn chưa đặt phòng nào")
                 is Error -> ErrorView(bookings, onRetry = onRetry)
-                is Content -> LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    items(bookings.data, key = { it.id }) { BookingCard(it, onClick = { onOpenBooking(it.id) }) }
-                }
+                is Content ->
+                    LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        items(bookings.data, key = { it.id }) { BookingCard(it, onClick = { onOpenBooking(it.id) }) }
+                    }
             }
         }
         PrimaryActionButton("Tìm phòng mới", onSearchRooms)
@@ -97,43 +98,45 @@ private fun BookingCard(booking: BookingSummary, onClick: () -> Unit, modifier: 
 
 @Composable
 internal fun StatusLabel(status: BookingStatus) {
-    val (text, color) = when (status) {
-        BookingStatus.CONFIRMED -> "Đã xác nhận" to MaterialTheme.colorScheme.primary
-        BookingStatus.CHECKED_IN -> "Đang lưu trú" to MaterialTheme.colorScheme.tertiary
-        BookingStatus.CHECKED_OUT -> "Đã trả phòng" to MaterialTheme.colorScheme.onSurfaceVariant
-        BookingStatus.CANCELLED -> "Đã hủy" to MaterialTheme.colorScheme.error
-    }
+    val (text, color) =
+        when (status) {
+            BookingStatus.CONFIRMED -> "Đã xác nhận" to MaterialTheme.colorScheme.primary
+            BookingStatus.CHECKED_IN -> "Đang lưu trú" to MaterialTheme.colorScheme.tertiary
+            BookingStatus.CHECKED_OUT -> "Đã trả phòng" to MaterialTheme.colorScheme.onSurfaceVariant
+            BookingStatus.CANCELLED -> "Đã hủy" to MaterialTheme.colorScheme.error
+        }
     Surface(shape = MaterialTheme.shapes.small, color = color.copy(alpha = 0.12f), contentColor = color) {
         Text(text, Modifier.padding(horizontal = 8.dp, vertical = 4.dp), style = MaterialTheme.typography.labelMedium)
     }
 }
 
-private val previewBookings = listOf(
-    BookingSummary(
-        id = "b-preview-2",
-        code = "BK-0002",
-        guestId = "11111111-1111-4111-8111-111111111111",
-        roomId = "r-201",
-        checkIn = LocalDate.of(2026, 11, 10),
-        checkOut = LocalDate.of(2026, 11, 12),
-        guests = 2,
-        status = BookingStatus.CONFIRMED,
-        nightlyPriceSnapshotVnd = 900_000,
-        totalAmountVnd = 1_800_000,
-    ),
-    BookingSummary(
-        id = "88888888-8888-4888-8888-888888888888",
-        code = "BK-0001",
-        guestId = "11111111-1111-4111-8111-111111111111",
-        roomId = "55555555-5555-4555-8555-555555555555",
-        checkIn = LocalDate.of(2026, 10, 27),
-        checkOut = LocalDate.of(2026, 10, 30),
-        guests = 2,
-        status = BookingStatus.CHECKED_IN,
-        nightlyPriceSnapshotVnd = 900_000,
-        totalAmountVnd = 2_700_000,
-    ),
-)
+private val previewBookings =
+    listOf(
+        BookingSummary(
+            id = "b-preview-2",
+            code = "BK-0002",
+            guestId = "11111111-1111-4111-8111-111111111111",
+            roomId = "r-201",
+            checkIn = LocalDate.of(2026, 11, 10),
+            checkOut = LocalDate.of(2026, 11, 12),
+            guests = 2,
+            status = BookingStatus.CONFIRMED,
+            nightlyPriceSnapshotVnd = 900_000,
+            totalAmountVnd = 1_800_000,
+        ),
+        BookingSummary(
+            id = "88888888-8888-4888-8888-888888888888",
+            code = "BK-0001",
+            guestId = "11111111-1111-4111-8111-111111111111",
+            roomId = "55555555-5555-4555-8555-555555555555",
+            checkIn = LocalDate.of(2026, 10, 27),
+            checkOut = LocalDate.of(2026, 10, 30),
+            guests = 2,
+            status = BookingStatus.CHECKED_IN,
+            nightlyPriceSnapshotVnd = 900_000,
+            totalAmountVnd = 2_700_000,
+        ),
+    )
 
 @Preview(showBackground = true)
 @Composable

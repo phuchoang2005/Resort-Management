@@ -47,18 +47,12 @@ fun StaffCustomServicesScreen(
         },
         modifier = modifier,
     ) { innerPadding ->
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding),
-        ) {
+        Box(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
             if (uiState.isLoading) {
                 CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
             } else {
                 LazyColumn(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(horizontal = 16.dp),
+                    modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     if (uiState.errorMessage != null || uiState.successMessage != null) {
@@ -81,9 +75,7 @@ fun StaffCustomServicesScreen(
                     if (uiState.filteredItems.isEmpty()) {
                         item {
                             Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(vertical = 32.dp),
+                                modifier = Modifier.fillMaxWidth().padding(vertical = 32.dp),
                                 contentAlignment = Alignment.Center,
                             ) {
                                 Text(
@@ -109,30 +101,32 @@ fun StaffCustomServicesScreen(
 
     val pendingItem = uiState.pendingItem
     when (uiState.dialogMode) {
-        CustomServiceDialogMode.OFFER -> if (pendingItem != null) {
-            CustomServiceOfferDialog(
-                item = pendingItem,
-                form = uiState.offerForm,
-                isSubmitting = uiState.isSubmitting,
-                onDescriptionChange = onOfferDescriptionChange,
-                onStartsAtChange = onOfferStartsAtChange,
-                onPriceChange = onOfferPriceChange,
-                onExpiresAtChange = onOfferExpiresAtChange,
-                onCapacityConfirmedChange = onCapacityConfirmedChange,
-                onConfirm = onConfirmOffer,
-                onDismiss = onDismissDialog,
-            )
-        }
-        CustomServiceDialogMode.DECLINE -> if (pendingItem != null) {
-            CustomServiceDeclineDialog(
-                item = pendingItem,
-                reason = uiState.declineReason,
-                isSubmitting = uiState.isSubmitting,
-                onReasonChange = onDeclineReasonChange,
-                onConfirm = onConfirmDecline,
-                onDismiss = onDismissDialog,
-            )
-        }
+        CustomServiceDialogMode.OFFER ->
+            if (pendingItem != null) {
+                CustomServiceOfferDialog(
+                    item = pendingItem,
+                    form = uiState.offerForm,
+                    isSubmitting = uiState.isSubmitting,
+                    onDescriptionChange = onOfferDescriptionChange,
+                    onStartsAtChange = onOfferStartsAtChange,
+                    onPriceChange = onOfferPriceChange,
+                    onExpiresAtChange = onOfferExpiresAtChange,
+                    onCapacityConfirmedChange = onCapacityConfirmedChange,
+                    onConfirm = onConfirmOffer,
+                    onDismiss = onDismissDialog,
+                )
+            }
+        CustomServiceDialogMode.DECLINE ->
+            if (pendingItem != null) {
+                CustomServiceDeclineDialog(
+                    item = pendingItem,
+                    reason = uiState.declineReason,
+                    isSubmitting = uiState.isSubmitting,
+                    onReasonChange = onDeclineReasonChange,
+                    onConfirm = onConfirmDecline,
+                    onDismiss = onDismissDialog,
+                )
+            }
         null -> Unit
     }
 }

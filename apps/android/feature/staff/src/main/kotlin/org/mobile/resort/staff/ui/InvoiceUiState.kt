@@ -7,5 +7,5 @@ data class InvoiceUiState(
     val invoice: StaffInvoiceItem? = null,
     val selectedPaymentMethod: String = "CASH",
     val isPaymentSuccess: Boolean = false,
-    val errorMessage: String? = null
+    val errorMessage: String? = null,
 )

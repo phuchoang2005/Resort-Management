@@ -14,11 +14,9 @@ interface BookingDao {
     @Query("SELECT * FROM cached_booking WHERE id = :id AND guest_id = :guestId")
     suspend fun getMineById(guestId: String, id: String): CachedBookingEntity?
 
-    @Upsert
-    suspend fun upsert(bookings: List<CachedBookingEntity>)
+    @Upsert suspend fun upsert(bookings: List<CachedBookingEntity>)
 
-    @Query("DELETE FROM cached_booking WHERE guest_id = :guestId")
-    suspend fun deleteMine(guestId: String)
+    @Query("DELETE FROM cached_booking WHERE guest_id = :guestId") suspend fun deleteMine(guestId: String)
 
     @Transaction
     suspend fun replaceMine(guestId: String, bookings: List<CachedBookingEntity>) {
@@ -26,6 +24,5 @@ interface BookingDao {
         upsert(bookings)
     }
 
-    @Query("DELETE FROM cached_booking")
-    suspend fun clear()
+    @Query("DELETE FROM cached_booking") suspend fun clear()
 }

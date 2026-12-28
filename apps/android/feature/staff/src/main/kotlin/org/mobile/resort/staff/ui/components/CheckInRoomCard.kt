@@ -20,21 +20,19 @@ import org.mobile.resort.staff.ui.model.StaffRoomItem
 @Composable
 fun CheckInRoomCard(
     room: StaffRoomItem,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
-    Card(
-        modifier = modifier.fillMaxWidth()
-    ) {
+    Card(modifier = modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+                verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
                     text = "Phòng ${room.number}",
                     style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold
+                    fontWeight = FontWeight.Bold,
                 )
                 RoomStatusBadge(status = room.status)
             }
@@ -43,14 +41,14 @@ fun CheckInRoomCard(
 
             Text(
                 text = "Hạng phòng: ${room.roomTypeName}",
-                style = MaterialTheme.typography.bodyMedium
+                style = MaterialTheme.typography.bodyMedium,
             )
 
             Spacer(modifier = Modifier.height(4.dp))
 
             Text(
                 text = "Sức chứa tối đa: ${room.capacity} người",
-                style = MaterialTheme.typography.bodySmall
+                style = MaterialTheme.typography.bodySmall,
             )
         }
     }

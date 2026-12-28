@@ -24,8 +24,11 @@ import org.mobile.resort.services.data.formatCustomServiceTime
 
 @Composable
 internal fun CustomServiceRequestCard(
-    request: CustomServiceRequestModel, canAccept: Boolean, busy: Boolean,
-    onAccept: () -> Unit, onDecline: () -> Unit,
+    request: CustomServiceRequestModel,
+    canAccept: Boolean,
+    busy: Boolean,
+    onAccept: () -> Unit,
+    onDecline: () -> Unit,
 ) {
     var confirming by remember { mutableStateOf(false) }
     Card(Modifier.fillMaxWidth()) {
@@ -41,23 +44,36 @@ internal fun CustomServiceRequestCard(
                 Text("Hạn phản hồi: ${formatCustomServiceTime(offer.expiresAt)}")
             }
             request.declineReason?.let { Text("Lý do từ chối: $it") }
-            if (request.status == "OFFERED") Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (canAccept) Button(onClick = { confirming = true }, enabled = !busy) { Text("Chấp nhận") }
-                TextButton(onClick = onDecline, enabled = !busy) { Text("Từ chối") }
-            }
+            if (request.status == "OFFERED")
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (canAccept) Button(onClick = { confirming = true }, enabled = !busy) { Text("Chấp nhận") }
+                    TextButton(onClick = onDecline, enabled = !busy) { Text("Từ chối") }
+                }
             if (request.serviceBookingId != null) Text("Đã thêm vào mục Lượt dịch vụ đã đặt.")
         }
     }
     val offer = request.offer
-    if (confirming && offer != null) AlertDialog(
-        onDismissRequest = { confirming = false },
-        title = { Text("Chấp nhận phương án?") },
-        text = {
-            Text("Giá trọn gói: ${formatVnd(offer.priceVnd)}\n" +
-                "Thời gian thực hiện: ${formatCustomServiceTime(offer.startsAt)}\n" +
-                "Khoản phí này sẽ được tính vào hóa đơn của bạn.")
-        },
-        confirmButton = { Button(onClick = { confirming = false; onAccept() }) { Text("Chấp nhận") } },
-        dismissButton = { TextButton(onClick = { confirming = false }) { Text("Quay lại") } },
-    )
+    if (confirming && offer != null)
+        AlertDialog(
+            onDismissRequest = { confirming = false },
+            title = { Text("Chấp nhận phương án?") },
+            text = {
+                Text(
+                    "Giá trọn gói: ${formatVnd(offer.priceVnd)}\n" +
+                        "Thời gian thực hiện: ${formatCustomServiceTime(offer.startsAt)}\n" +
+                        "Khoản phí này sẽ được tính vào hóa đơn của bạn."
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        confirming = false
+                        onAccept()
+                    }
+                ) {
+                    Text("Chấp nhận")
+                }
+            },
+            dismissButton = { TextButton(onClick = { confirming = false }) { Text("Quay lại") } },
+        )
 }

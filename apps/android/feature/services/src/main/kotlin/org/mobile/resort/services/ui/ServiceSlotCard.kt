@@ -1,4 +1,3 @@
-
 package org.mobile.resort.services.ui
 
 import androidx.compose.foundation.layout.Arrangement
@@ -21,26 +20,33 @@ import org.mobile.resort.services.data.ServiceSlotDemoModel
 
 @Composable
 fun ServiceSlotCard(
-    slot: ServiceSlotDemoModel, selected: Boolean, onClick: () -> Unit,
+    slot: ServiceSlotDemoModel,
+    selected: Boolean,
+    onClick: () -> Unit,
 ) {
-    val time = OffsetDateTime.parse(slot.startsAt)
-        .atZoneSameInstant(ZoneId.of("Asia/Ho_Chi_Minh"))
-        .format(DateTimeFormatter.ofPattern("HH:mm"))
+    val time =
+        OffsetDateTime.parse(slot.startsAt)
+            .atZoneSameInstant(ZoneId.of("Asia/Ho_Chi_Minh"))
+            .format(DateTimeFormatter.ofPattern("HH:mm"))
     Card(
         onClick = onClick,
         enabled = slot.remaining > 0,
         modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(
-            containerColor = if (selected) MaterialTheme.colorScheme.primaryContainer
-            else MaterialTheme.colorScheme.surfaceVariant
-        ),
+        colors =
+            CardDefaults.cardColors(
+                containerColor =
+                    if (selected) MaterialTheme.colorScheme.primaryContainer
+                    else MaterialTheme.colorScheme.surfaceVariant
+            ),
     ) {
-        Row(Modifier.padding(14.dp), horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            Modifier.padding(14.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             Column {
                 Text(time, style = MaterialTheme.typography.titleMedium)
-                Text(if (slot.remaining > 0) "Còn ${slot.remaining}/${slot.capacity} chỗ"
-                else "Hết chỗ")
+                Text(if (slot.remaining > 0) "Còn ${slot.remaining}/${slot.capacity} chỗ" else "Hết chỗ")
             }
             if (selected) Text("Đã chọn", color = MaterialTheme.colorScheme.primary)
         }

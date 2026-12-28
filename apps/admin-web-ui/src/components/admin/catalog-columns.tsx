@@ -44,7 +44,10 @@ export function columnsFor(
             catalog.roomTypes.find((type) => type.id === item.roomTypeId)
               ?.name ?? item.roomTypeId,
         },
-        { title: "Trạng thái", render: (_, item: Room) => roomStatusLabels[item.status] },
+        {
+          title: "Trạng thái",
+          render: (_, item: Room) => roomStatusLabels[item.status],
+        },
         activeColumn<Room>(),
         action,
       ];
@@ -63,7 +66,11 @@ export function columnsFor(
             catalog.services.find((service) => service.id === item.serviceId)
               ?.name ?? item.serviceId,
         },
-        { title: "Bắt đầu (giờ Việt Nam)", render: (_, row: ServiceSlot) => resortTime(row.startsAt).replace("T", " ") },
+        {
+          title: "Bắt đầu (giờ Việt Nam)",
+          render: (_, row: ServiceSlot) =>
+            resortTime(row.startsAt).replace("T", " "),
+        },
         textColumn<ServiceSlot>("remaining", "Còn lại"),
         activeColumn<ServiceSlot>(),
         action,

@@ -12,7 +12,7 @@ import androidx.compose.ui.Modifier
 fun RecordPaymentDialog(
     onDismiss: () -> Unit,
     onCheckOut: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -20,7 +20,7 @@ fun RecordPaymentDialog(
             Text(
                 text = "✓",
                 style = MaterialTheme.typography.headlineLarge,
-                color = MaterialTheme.colorScheme.primary
+                color = MaterialTheme.colorScheme.primary,
             )
         },
         title = {
@@ -28,7 +28,8 @@ fun RecordPaymentDialog(
         },
         text = {
             Text(
-                text = "Đã ghi nhận thanh toán toàn bộ số dư hóa đơn. Bạn có thể tiến hành thủ tục trả phòng (Check-out) ngay bây giờ."
+                text =
+                    "Đã ghi nhận thanh toán toàn bộ số dư hóa đơn. Bạn có thể tiến hành thủ tục trả phòng (Check-out) ngay bây giờ."
             )
         },
         confirmButton = {
@@ -41,6 +42,6 @@ fun RecordPaymentDialog(
                 Text(text = "Đóng")
             }
         },
-        modifier = modifier
+        modifier = modifier,
     )
 }

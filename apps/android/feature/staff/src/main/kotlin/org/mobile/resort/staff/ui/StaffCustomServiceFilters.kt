@@ -53,18 +53,17 @@ internal fun CustomServiceFilterRow(
     selectedFilter: CustomServiceStatus?,
     onFilterSelected: (CustomServiceStatus?) -> Unit,
 ) {
-    val filters: List<Pair<CustomServiceStatus?, String>> = listOf(
-        null to "Tất cả",
-        CustomServiceStatus.PENDING_REVIEW to "Chờ duyệt",
-        CustomServiceStatus.OFFERED to "Đã báo giá",
-        CustomServiceStatus.ACCEPTED to "Đã chấp nhận",
-        CustomServiceStatus.DECLINED to "Từ chối",
-        CustomServiceStatus.EXPIRED to "Hết hạn",
-    )
+    val filters: List<Pair<CustomServiceStatus?, String>> =
+        listOf(
+            null to "Tất cả",
+            CustomServiceStatus.PENDING_REVIEW to "Chờ duyệt",
+            CustomServiceStatus.OFFERED to "Đã báo giá",
+            CustomServiceStatus.ACCEPTED to "Đã chấp nhận",
+            CustomServiceStatus.DECLINED to "Từ chối",
+            CustomServiceStatus.EXPIRED to "Hết hạn",
+        )
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .horizontalScroll(rememberScrollState()),
+        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         filters.forEach { (status, label) ->

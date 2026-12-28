@@ -4,7 +4,6 @@ import io.ktor.client.request.HttpRequestBuilder
 import io.ktor.client.request.header
 import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsText
-
 import kotlinx.serialization.json.Json
 import org.mobile.resort.core.network.ApiErrorMapper
 import org.mobile.resort.core.network.ApiException

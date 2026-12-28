@@ -40,38 +40,32 @@ fun StaffBookingsScreen(
     onCheckInClick: (String) -> Unit,
     onBookingClick: (StaffBookingItem) -> Unit,
     onBack: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     Scaffold(
         topBar = { StaffTopAppBar("Đặt phòng", onBack) },
-        modifier = modifier
+        modifier = modifier,
     ) { innerPadding ->
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-        ) {
+        Box(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
             if (uiState.isLoading) {
                 CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
             } else {
                 Column(modifier = Modifier.fillMaxSize()) {
                     BookingFilterRow(
                         selectedFilter = uiState.selectedFilter,
-                        onFilterSelected = onFilterSelected
+                        onFilterSelected = onFilterSelected,
                     )
                     uiState.errorMessage?.let { message ->
                         Surface(
                             color = MaterialTheme.colorScheme.errorContainer,
                             shape = MaterialTheme.shapes.small,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 16.dp, vertical = 4.dp)
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
                         ) {
                             Text(
                                 text = message,
                                 color = MaterialTheme.colorScheme.onErrorContainer,
                                 style = MaterialTheme.typography.bodySmall,
-                                modifier = Modifier.padding(12.dp)
+                                modifier = Modifier.padding(12.dp),
                             )
                         }
                     }
@@ -81,13 +75,13 @@ fun StaffBookingsScreen(
                         LazyColumn(
                             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
                             verticalArrangement = Arrangement.spacedBy(12.dp),
-                            modifier = Modifier.fillMaxSize()
+                            modifier = Modifier.fillMaxSize(),
                         ) {
                             items(uiState.filteredBookings, key = { it.id }) { booking ->
                                 BookingItemCard(
                                     booking = booking,
                                     onCheckInClick = { onCheckInClick(booking.id) },
-                                    onBookingClick = { onBookingClick(booking) }
+                                    onBookingClick = { onBookingClick(booking) },
                                 )
                             }
                         }
@@ -105,13 +99,14 @@ fun StaffBookingsScreenPreview() {
     MaterialTheme {
         StaffBookingsScreen(
             onBack = {},
-            uiState = StaffBookingsUiState(
-                bookings = dummyStaffBookings,
-                selectedFilter = filter
-            ),
+            uiState =
+                StaffBookingsUiState(
+                    bookings = dummyStaffBookings,
+                    selectedFilter = filter,
+                ),
             onFilterSelected = { filter = it },
             onCheckInClick = {},
-            onBookingClick = {}
+            onBookingClick = {},
         )
     }
 }

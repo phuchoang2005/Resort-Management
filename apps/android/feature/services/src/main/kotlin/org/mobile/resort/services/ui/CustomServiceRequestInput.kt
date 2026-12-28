@@ -15,7 +15,8 @@ internal fun CustomServiceRequestsUiState.toInput(checkedIn: Boolean): CustomSer
     require(text.length in 1..500) { "Mô tả phải có từ 1 đến 500 ký tự." }
     val time = toCustomServiceOffset(preferredDate, preferredTime)
     require(OffsetDateTime.parse(time).isAfter(OffsetDateTime.now())) { "Thời gian mong muốn phải ở tương lai." }
-    val count = participants.toIntOrNull()?.takeIf { it > 0 }
-        ?: throw IllegalArgumentException("Số khách phải là số nguyên dương.")
+    val count =
+        participants.toIntOrNull()?.takeIf { it > 0 }
+            ?: throw IllegalArgumentException("Số khách phải là số nguyên dương.")
     return CustomServiceRequestInput(text, time, count)
 }

@@ -8,5 +8,5 @@ data class CheckInUiState(
     val booking: StaffBookingItem? = null,
     val room: StaffRoomItem? = null,
     val isSuccess: Boolean = false,
-    val errorMessage: String? = null
+    val errorMessage: String? = null,
 )

@@ -1,9 +1,9 @@
 package org.mobile.resort.admin.data
 
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import kotlinx.coroutines.runBlocking
 import org.mobile.resort.core.network.dto.RoomTypeInputDto
 import org.mobile.resort.core.network.dto.ServiceInputDto
 
@@ -21,7 +21,8 @@ class DefaultAdminRepositoryTest {
     fun invalidServicePriceReturnsValidationError() = runBlocking {
         val error = runCatching {
             DefaultAdminRepository().saveService(null, ServiceInputDto("Spa", null, 0, true))
-        }.exceptionOrNull()
+        }
+            .exceptionOrNull()
 
         assertTrue(error is AdminValidationException)
     }

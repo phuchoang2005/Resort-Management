@@ -12,7 +12,7 @@ import androidx.compose.ui.Modifier
 fun CheckInSuccessDialog(
     onDismiss: () -> Unit,
     onNavigateToInvoice: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -20,16 +20,14 @@ fun CheckInSuccessDialog(
             Text(
                 text = "✓",
                 style = MaterialTheme.typography.headlineLarge,
-                color = MaterialTheme.colorScheme.primary
+                color = MaterialTheme.colorScheme.primary,
             )
         },
         title = {
             Text(text = "Nhận phòng thành công!")
         },
         text = {
-            Text(
-                text = "Khách đã hoàn tất thủ tục nhận phòng. Trạng thái phòng được cập nhật thành Đang ở."
-            )
+            Text(text = "Khách đã hoàn tất thủ tục nhận phòng. Trạng thái phòng được cập nhật thành Đang ở.")
         },
         confirmButton = {
             Button(onClick = onNavigateToInvoice) {
@@ -41,6 +39,6 @@ fun CheckInSuccessDialog(
                 Text(text = "Về danh sách")
             }
         },
-        modifier = modifier
+        modifier = modifier,
     )
 }

@@ -6,7 +6,7 @@ import org.mobile.resort.staff.ui.model.StaffRequestItem
 enum class StaffRequestActionType {
     CLAIM,
     COMPLETE,
-    DECLINE
+    DECLINE,
 }
 
 data class StaffRequestsUiState(
@@ -20,14 +20,23 @@ data class StaffRequestsUiState(
     val isLoading: Boolean = false,
     val isSubmitting: Boolean = false,
     val errorMessage: String? = null,
-    val successMessage: String? = null
+    val successMessage: String? = null,
 ) {
     val filteredRequests: List<StaffRequestItem>
         get() = if (selectedFilter == null) requests else requests.filter { it.status == selectedFilter }
 
-    val newCount: Int get() = requests.count { it.status == RequestStatus.NEW }
-    val inProgressCount: Int get() = requests.count { it.status == RequestStatus.IN_PROGRESS }
-    val doneCount: Int get() = requests.count { it.status == RequestStatus.DONE }
-    val cancelledCount: Int get() = requests.count { it.status == RequestStatus.CANCELLED }
-    val declinedCount: Int get() = requests.count { it.status == RequestStatus.DECLINED }
+    val newCount: Int
+        get() = requests.count { it.status == RequestStatus.NEW }
+
+    val inProgressCount: Int
+        get() = requests.count { it.status == RequestStatus.IN_PROGRESS }
+
+    val doneCount: Int
+        get() = requests.count { it.status == RequestStatus.DONE }
+
+    val cancelledCount: Int
+        get() = requests.count { it.status == RequestStatus.CANCELLED }
+
+    val declinedCount: Int
+        get() = requests.count { it.status == RequestStatus.DECLINED }
 }

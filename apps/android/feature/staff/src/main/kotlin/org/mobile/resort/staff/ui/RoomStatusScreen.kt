@@ -39,29 +39,21 @@ fun RoomStatusScreen(
     onDismissDialog: () -> Unit,
     onRetry: () -> Unit,
     onBack: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     Scaffold(
         topBar = {
             StaffTopAppBar("Trạng thái phòng", onBack, "${uiState.rooms.size} phòng")
         },
-        modifier = modifier
+        modifier = modifier,
     ) { innerPadding ->
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-        ) {
+        Box(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
             if (uiState.isLoading) {
-                CircularProgressIndicator(
-                    modifier = Modifier.align(Alignment.Center)
-                )
+                CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
             } else {
                 LazyColumn(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(horizontal = 16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                    modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     if (uiState.errorMessage != null || uiState.successMessage != null) {
                         item {
@@ -73,7 +65,7 @@ fun RoomStatusScreen(
                             available = uiState.availableCount,
                             occupied = uiState.occupiedCount,
                             dirty = uiState.dirtyCount,
-                            maintenance = uiState.maintenanceCount
+                            maintenance = uiState.maintenanceCount,
                         )
                     }
 
@@ -85,7 +77,7 @@ fun RoomStatusScreen(
                             availableCount = uiState.availableCount,
                             occupiedCount = uiState.occupiedCount,
                             dirtyCount = uiState.dirtyCount,
-                            maintenanceCount = uiState.maintenanceCount
+                            maintenanceCount = uiState.maintenanceCount,
                         )
                     }
 
@@ -94,12 +86,12 @@ fun RoomStatusScreen(
                     } else {
                         items(
                             items = uiState.filteredRooms,
-                            key = { it.id }
+                            key = { it.id },
                         ) { room ->
                             RoomStatusCard(
                                 room = room,
                                 onRequestAction = onRequestAction,
-                                onOpenCleaningRequests = onOpenCleaningRequests
+                                onOpenCleaningRequests = onOpenCleaningRequests,
                             )
                         }
                     }
@@ -112,7 +104,7 @@ fun RoomStatusScreen(
                     actionType = uiState.actionType,
                     isSubmitting = uiState.isSubmitting,
                     onConfirm = onConfirmAction,
-                    onDismiss = onDismissDialog
+                    onDismiss = onDismissDialog,
                 )
             }
         }
@@ -134,10 +126,11 @@ fun RoomStatusScreenPreview() {
                 state = state.copy(selectedFilter = filter)
             },
             onRequestAction = { room, action ->
-                state = state.copy(
-                    selectedRoomForAction = room,
-                    actionType = action
-                )
+                state =
+                    state.copy(
+                        selectedRoomForAction = room,
+                        actionType = action,
+                    )
             },
             onOpenCleaningRequests = { roomNumber ->
                 state = state.copy(successMessage = "Mở việc dọn phòng $roomNumber trong Công việc")
@@ -146,27 +139,31 @@ fun RoomStatusScreenPreview() {
                 val room = state.selectedRoomForAction
                 val action = state.actionType
                 if (room != null && action != null) {
-                    val newStatus = when (action) {
-                        RoomActionType.START_MAINTENANCE -> RoomStatus.MAINTENANCE
-                        RoomActionType.FINISH_MAINTENANCE -> RoomStatus.AVAILABLE
-                    }
-                    val updatedList = state.rooms.map {
-                        if (it.id == room.id) it.copy(status = newStatus) else it
-                    }
-                    state = state.copy(
-                        rooms = updatedList,
-                        selectedRoomForAction = null,
-                        actionType = null
-                    )
+                    val newStatus =
+                        when (action) {
+                            RoomActionType.START_MAINTENANCE -> RoomStatus.MAINTENANCE
+                            RoomActionType.FINISH_MAINTENANCE -> RoomStatus.AVAILABLE
+                        }
+                    val updatedList =
+                        state.rooms.map {
+                            if (it.id == room.id) it.copy(status = newStatus) else it
+                        }
+                    state =
+                        state.copy(
+                            rooms = updatedList,
+                            selectedRoomForAction = null,
+                            actionType = null,
+                        )
                 }
             },
             onDismissDialog = {
-                state = state.copy(
-                    selectedRoomForAction = null,
-                    actionType = null
-                )
+                state =
+                    state.copy(
+                        selectedRoomForAction = null,
+                        actionType = null,
+                    )
             },
-            onRetry = {}
+            onRetry = {},
         )
     }
 }

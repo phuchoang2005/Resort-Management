@@ -13,14 +13,17 @@ object ApiErrorMapper {
         val message = runCatching { error?.get("message")?.jsonPrimitive?.content }.getOrNull() ?: "Yêu cầu thất bại."
         return ApiException(code, message)
     }
-    fun display(error: Throwable): String = when (error) {
-        is ApiException -> when (error.code) {
-            "VALIDATION_ERROR" -> "Dữ liệu không hợp lệ: ${error.message}"
-            "INVALID_STATE" -> "Không thể lưu do xung đột: ${error.message}"
-            "UNAUTHENTICATED" -> "Phiên đăng nhập đã hết hạn."
-            "FORBIDDEN" -> "Bạn không có quyền quản trị."
-            else -> error.message ?: "Yêu cầu thất bại."
+
+    fun display(error: Throwable): String =
+        when (error) {
+            is ApiException ->
+                when (error.code) {
+                    "VALIDATION_ERROR" -> "Dữ liệu không hợp lệ: ${error.message}"
+                    "INVALID_STATE" -> "Không thể lưu do xung đột: ${error.message}"
+                    "UNAUTHENTICATED" -> "Phiên đăng nhập đã hết hạn."
+                    "FORBIDDEN" -> "Bạn không có quyền quản trị."
+                    else -> error.message ?: "Yêu cầu thất bại."
+                }
+            else -> error.message ?: "Không thể kết nối máy chủ."
         }
-        else -> error.message ?: "Không thể kết nối máy chủ."
-    }
 }

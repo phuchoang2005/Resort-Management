@@ -16,34 +16,34 @@ import androidx.compose.ui.unit.dp
 fun InvoicePaymentSelector(
     selectedMethod: String,
     onSelectMethod: (String) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     Column(
         modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Text(
             text = "Phương thức thanh toán:",
             style = MaterialTheme.typography.titleSmall,
-            fontWeight = FontWeight.Bold
+            fontWeight = FontWeight.Bold,
         )
 
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             FilterChip(
                 selected = selectedMethod == "CASH",
                 onClick = { onSelectMethod("CASH") },
                 label = { Text("Tiền mặt") },
-                modifier = Modifier.weight(1f)
+                modifier = Modifier.weight(1f),
             )
 
             FilterChip(
                 selected = selectedMethod == "TRANSFER",
                 onClick = { onSelectMethod("TRANSFER") },
                 label = { Text("Chuyển khoản") },
-                modifier = Modifier.weight(1f)
+                modifier = Modifier.weight(1f),
             )
         }
     }

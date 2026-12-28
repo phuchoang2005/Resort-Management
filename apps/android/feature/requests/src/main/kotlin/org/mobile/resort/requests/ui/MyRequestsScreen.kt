@@ -49,16 +49,22 @@ fun MyRequestsScreen(
                     OutlinedButton(onClick = onRefresh) { Text("Tải lại") }
                 }
             }
-            if (uiState.fromCache) item {
-                Text("Đang xem dữ liệu đã lưu. Chưa tải được trạng thái và chi tiết xe mới nhất.")
-            }
-            if (uiState.bookings.size > 1) items(uiState.bookings, key = { "booking-${it.id}" }) { stay ->
-                FilterChip(selected = stay.id == booking?.id, onClick = { onSelectBooking(stay.id) },
-                    label = { Text(stay.label) })
-            }
-            if (!uiState.isLoading) item {
-                SupportCard(booking, canCreate = !uiState.fromCache, onCreateRequest, onMessage)
-            }
+            if (uiState.fromCache)
+                item {
+                    Text("Đang xem dữ liệu đã lưu. Chưa tải được trạng thái và chi tiết xe mới nhất.")
+                }
+            if (uiState.bookings.size > 1)
+                items(uiState.bookings, key = { "booking-${it.id}" }) { stay ->
+                    FilterChip(
+                        selected = stay.id == booking?.id,
+                        onClick = { onSelectBooking(stay.id) },
+                        label = { Text(stay.label) },
+                    )
+                }
+            if (!uiState.isLoading)
+                item {
+                    SupportCard(booking, canCreate = !uiState.fromCache, onCreateRequest, onMessage)
+                }
             if (booking != null) {
                 item { Text("Yêu cầu của bạn", style = MaterialTheme.typography.titleMedium) }
                 if (uiState.requests.isEmpty() && !uiState.isLoading && uiState.errorMessage == null) {
@@ -88,11 +94,14 @@ private fun SupportCard(
                 Button(
                     onClick = { onCreateRequest(booking.id, false) },
                     modifier = Modifier.fillMaxWidth(),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.tertiary,
-                        contentColor = MaterialTheme.colorScheme.onTertiary,
-                    ),
-                ) { Text("Tạo yêu cầu") }
+                    colors =
+                        ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.tertiary,
+                            contentColor = MaterialTheme.colorScheme.onTertiary,
+                        ),
+                ) {
+                    Text("Tạo yêu cầu")
+                }
                 OutlinedButton(onClick = { onCreateRequest(booking.id, true) }, modifier = Modifier.fillMaxWidth()) {
                     Text("Đặt xe đưa đón")
                 }
@@ -121,7 +130,11 @@ private fun RequestCard(request: SupportRequestDto, onClick: () -> Unit) {
 
 @Composable
 internal fun LoadingRequestContent() {
-    Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(
+        Modifier.fillMaxSize(),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
         CircularProgressIndicator()
     }
 }

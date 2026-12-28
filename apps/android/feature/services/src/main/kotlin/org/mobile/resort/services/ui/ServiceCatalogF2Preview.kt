@@ -19,21 +19,23 @@ fun ServiceCatalogF2Preview() {
     val selectedDate = LocalDate.now(zone).plusDays(1)
 
     // Lọc các slot tương ứng với dịch vụ và ngày mẫu
-    val sampleSlots = if (selectedService != null) {
-        ServiceSlotDemoData.slots.filter { it.serviceId == selectedService.id }
-    } else {
-        emptyList()
-    }
+    val sampleSlots =
+        if (selectedService != null) {
+            ServiceSlotDemoData.slots.filter { it.serviceId == selectedService.id }
+        } else {
+            emptyList()
+        }
 
-    val state = ServiceCatalogUiState(
-        services = services,
-        isLoading = false,
-        selectedServiceId = selectedService?.id,
-        selectedDate = selectedDate,
-        slots = sampleSlots,
-        selectedSlotId = sampleSlots.firstOrNull { it.remaining > 0 }?.id,
-        isLoadingSlots = false
-    )
+    val state =
+        ServiceCatalogUiState(
+            services = services,
+            isLoading = false,
+            selectedServiceId = selectedService?.id,
+            selectedDate = selectedDate,
+            slots = sampleSlots,
+            selectedSlotId = sampleSlots.firstOrNull { it.remaining > 0 }?.id,
+            isLoadingSlots = false,
+        )
 
     MaterialTheme {
         ServiceCatalogScreen(
@@ -42,7 +44,7 @@ fun ServiceCatalogF2Preview() {
             onServiceSelected = {},
             onDateSelected = {},
             onSlotSelected = {},
-            onRetrySlots = {}
+            onRetrySlots = {},
         )
     }
 }

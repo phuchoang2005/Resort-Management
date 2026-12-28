@@ -6,14 +6,15 @@ import androidx.room.ForeignKey
 @Entity(
     tableName = "cached_request_history",
     primaryKeys = ["guestId", "requestId", "id"],
-    foreignKeys = [
-        ForeignKey(
-            entity = CachedSupportRequestEntity::class,
-            parentColumns = ["guestId", "id"],
-            childColumns = ["guestId", "requestId"],
-            onDelete = ForeignKey.CASCADE,
-        ),
-    ],
+    foreignKeys =
+        [
+            ForeignKey(
+                entity = CachedSupportRequestEntity::class,
+                parentColumns = ["guestId", "id"],
+                childColumns = ["guestId", "requestId"],
+                onDelete = ForeignKey.CASCADE,
+            )
+        ],
 )
 data class CachedRequestHistoryEntity(
     val guestId: String,

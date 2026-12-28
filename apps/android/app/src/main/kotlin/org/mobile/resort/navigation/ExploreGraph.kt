@@ -52,7 +52,11 @@ private fun exploreViewModel(
     container: AppContainer,
 ): ExploreViewModel {
     val owner = remember(entry) { navController.getBackStackEntry(GUEST_EXPLORE) }
-    return viewModel(viewModelStoreOwner = owner, factory = viewModelFactory {
-        initializer { ExploreViewModel(container.exploreApi, container.bookingFeatureFactory.repository) }
-    })
+    return viewModel(
+        viewModelStoreOwner = owner,
+        factory =
+            viewModelFactory {
+                initializer { ExploreViewModel(container.exploreApi, container.bookingFeatureFactory.repository) }
+            },
+    )
 }

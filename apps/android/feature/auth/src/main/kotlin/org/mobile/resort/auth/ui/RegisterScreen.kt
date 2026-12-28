@@ -62,10 +62,11 @@ fun RegisterScreen(
         Button(
             onClick = onRegister,
             enabled = !state.isLoading,
-            colors = ButtonDefaults.buttonColors(
-                containerColor = MaterialTheme.colorScheme.tertiary,
-                contentColor = MaterialTheme.colorScheme.onTertiary,
-            ),
+            colors =
+                ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.tertiary,
+                    contentColor = MaterialTheme.colorScheme.onTertiary,
+                ),
             modifier = Modifier.fillMaxWidth(),
         ) {
             if (state.isLoading) CircularProgressIndicator(Modifier.padding(2.dp)) else Text("Tạo tài khoản")

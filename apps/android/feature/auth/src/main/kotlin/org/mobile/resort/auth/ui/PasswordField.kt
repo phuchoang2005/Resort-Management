@@ -39,10 +39,13 @@ internal fun PasswordField(value: String, onValueChange: (String) -> Unit, error
             }
         },
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
-        keyboardActions = KeyboardActions(onDone = {
-            defaultKeyboardAction(ImeAction.Done)
-            onDone()
-        }),
+        keyboardActions =
+            KeyboardActions(
+                onDone = {
+                    defaultKeyboardAction(ImeAction.Done)
+                    onDone()
+                }
+            ),
         singleLine = true,
         modifier = Modifier.fillMaxWidth(),
     )

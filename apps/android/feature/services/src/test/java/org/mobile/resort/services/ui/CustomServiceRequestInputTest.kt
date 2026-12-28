@@ -8,10 +8,13 @@ import org.junit.Test
 import org.mobile.resort.services.data.formatCustomServiceTime
 
 class CustomServiceRequestInputTest {
-    private val valid = CustomServiceRequestsUiState(
-        description = " Tiệc BBQ ", preferredDate = LocalDate.of(2099, 1, 15),
-        preferredTime = LocalTime.of(15, 30), participants = "2",
-    )
+    private val valid =
+        CustomServiceRequestsUiState(
+            description = " Tiệc BBQ ",
+            preferredDate = LocalDate.of(2099, 1, 15),
+            preferredTime = LocalTime.of(15, 30),
+            participants = "2",
+        )
 
     @Test
     fun sendsPickedTimeWithVietnamOffset() {

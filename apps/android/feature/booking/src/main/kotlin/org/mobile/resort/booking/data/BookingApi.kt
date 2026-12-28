@@ -39,21 +39,23 @@ class KtorBookingApi(
     private val json = Json { ignoreUnknownKeys = true }
 
     override suspend fun searchAvailable(checkIn: LocalDate, checkOut: LocalDate, guests: Int): List<AvailableRoomDto> {
-        val response = client.get("${baseUrl()}/rooms/available") {
-            parameter("checkIn", checkIn.toString())
-            parameter("checkOut", checkOut.toString())
-            parameter("guests", guests)
-        }
+        val response =
+            client.get("${baseUrl()}/rooms/available") {
+                parameter("checkIn", checkIn.toString())
+                parameter("checkOut", checkOut.toString())
+                parameter("guests", guests)
+            }
         return json.decodeFromString<ItemsDto<AvailableRoomDto>>(response.bodyOrThrow()).items
     }
 
     override suspend fun createBooking(request: CreateBookingDto, idempotencyKey: String): BookingDto {
-        val response = client.post("${baseUrl()}/bookings") {
-            authorize()
-            header("Idempotency-Key", idempotencyKey)
-            contentType(ContentType.Application.Json)
-            setBody(json.encodeToString(request))
-        }
+        val response =
+            client.post("${baseUrl()}/bookings") {
+                authorize()
+                header("Idempotency-Key", idempotencyKey)
+                contentType(ContentType.Application.Json)
+                setBody(json.encodeToString(request))
+            }
         return json.decodeFromString(response.bodyOrThrow())
     }
 

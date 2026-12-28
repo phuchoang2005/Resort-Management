@@ -9,7 +9,12 @@ import org.mobile.resort.booking.model.Invoice
 interface BookingRepository {
     suspend fun searchAvailable(checkIn: LocalDate, checkOut: LocalDate, guests: Int): Result<List<AvailableRoom>>
 
-    suspend fun createBooking(roomId: String, checkIn: LocalDate, checkOut: LocalDate, guests: Int): Result<BookingSummary>
+    suspend fun createBooking(
+        roomId: String,
+        checkIn: LocalDate,
+        checkOut: LocalDate,
+        guests: Int,
+    ): Result<BookingSummary>
 
     fun observeMyBookings(): Flow<List<BookingSummary>>
 

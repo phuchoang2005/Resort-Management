@@ -17,29 +17,26 @@ fun CheckOutActionButton(
     isPaidInFull: Boolean,
     hasPendingServices: Boolean,
     onConfirmCheckOut: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     Button(
         onClick = onConfirmCheckOut,
         enabled = canCheckOut,
         shape = MaterialTheme.shapes.small,
-        colors = ButtonDefaults.buttonColors(
-            containerColor = MaterialTheme.colorScheme.primary
-        ),
-        modifier = modifier
-            .fillMaxWidth()
-            .height(48.dp)
+        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
+        modifier = modifier.fillMaxWidth().height(48.dp),
     ) {
-        val buttonText = when {
-            !isPaidInFull -> "Chưa thanh toán đủ — Không thể trả phòng"
-            hasPendingServices -> "Còn dịch vụ chưa xong — Không thể trả phòng"
-            canCheckOut -> "Xác nhận Trả phòng"
-            else -> "Vui lòng hoàn tất danh mục kiểm tra"
-        }
+        val buttonText =
+            when {
+                !isPaidInFull -> "Chưa thanh toán đủ — Không thể trả phòng"
+                hasPendingServices -> "Còn dịch vụ chưa xong — Không thể trả phòng"
+                canCheckOut -> "Xác nhận Trả phòng"
+                else -> "Vui lòng hoàn tất danh mục kiểm tra"
+            }
         Text(
             text = buttonText,
             style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.Bold
+            fontWeight = FontWeight.Bold,
         )
     }
 }

@@ -26,22 +26,20 @@ fun StaffRequestCard(
     onClaimClick: () -> Unit,
     onCompleteClick: () -> Unit,
     onDeclineClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
-    Card(
-        modifier = modifier.fillMaxWidth()
-    ) {
+    Card(modifier = modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+                verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
                     text = request.title,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f),
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 StaffRequestStatusBadge(status = request.status)
@@ -49,18 +47,18 @@ fun StaffRequestCard(
             Spacer(modifier = Modifier.height(6.dp))
             Text(
                 text = "Khách: ${request.guestName} • Phòng ${request.roomNumber}",
-                style = MaterialTheme.typography.bodyMedium
+                style = MaterialTheme.typography.bodyMedium,
             )
             Text(
                 text = "Thời gian gửi: ${request.createdAt}",
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = "Chi tiết: ${request.note}",
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Spacer(modifier = Modifier.height(10.dp))
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -69,7 +67,7 @@ fun StaffRequestCard(
                 Text(
                     text = "Nhân viên phụ trách: ${request.assignedStaff ?: "Chưa phân công"}",
                     style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.SemiBold
+                    fontWeight = FontWeight.SemiBold,
                 )
                 StaffRequestAction(
                     status = request.status,
@@ -77,7 +75,9 @@ fun StaffRequestCard(
                     onClaimClick = onClaimClick,
                     onCompleteClick = onCompleteClick,
                     onDeclineClick = onDeclineClick,
-                    canDecline = request.source != org.mobile.resort.core.model.RequestSource.CHECKOUT && (request.status == org.mobile.resort.core.model.RequestStatus.NEW || canComplete)
+                    canDecline =
+                        request.source != org.mobile.resort.core.model.RequestSource.CHECKOUT &&
+                            (request.status == org.mobile.resort.core.model.RequestStatus.NEW || canComplete),
                 )
             }
         }

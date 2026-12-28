@@ -30,11 +30,17 @@ internal fun CustomServiceHeader(onBack: () -> Unit, onRefresh: (() -> Unit)? = 
 
 @Composable
 internal fun CustomServiceRequestsScreen(
-    state: CustomServiceRequestsUiState, canCreate: Boolean,
-    onBack: () -> Unit, onRefresh: () -> Unit,
-    onDescription: (String) -> Unit, onDate: (LocalDate) -> Unit, onTime: (LocalTime) -> Unit,
-    onParticipants: (String) -> Unit, onSubmit: () -> Unit,
-    onAccept: (String) -> Unit, onDecline: (String) -> Unit,
+    state: CustomServiceRequestsUiState,
+    canCreate: Boolean,
+    onBack: () -> Unit,
+    onRefresh: () -> Unit,
+    onDescription: (String) -> Unit,
+    onDate: (LocalDate) -> Unit,
+    onTime: (LocalTime) -> Unit,
+    onParticipants: (String) -> Unit,
+    onSubmit: () -> Unit,
+    onAccept: (String) -> Unit,
+    onDecline: (String) -> Unit,
 ) {
     LazyColumn(
         Modifier.fillMaxSize(),
@@ -51,8 +57,13 @@ internal fun CustomServiceRequestsScreen(
             item { Text("Bạn chưa gửi yêu cầu riêng nào.") }
         }
         items(state.requests, key = { it.id }) { request ->
-            CustomServiceRequestCard(request, canCreate, state.actionRequestId != null,
-                { onAccept(request.id) }, { onDecline(request.id) })
+            CustomServiceRequestCard(
+                request,
+                canCreate,
+                state.actionRequestId != null,
+                { onAccept(request.id) },
+                { onDecline(request.id) },
+            )
         }
     }
 }

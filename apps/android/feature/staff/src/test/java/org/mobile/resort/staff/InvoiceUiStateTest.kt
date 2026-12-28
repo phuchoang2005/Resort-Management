@@ -28,10 +28,11 @@ class InvoiceUiStateTest {
 
     @Test
     fun paidInFullInvoiceHasZeroBalance() {
-        val paidInvoice = dummyStaffInvoice.copy(
-            paidVnd = dummyStaffInvoice.totalVnd,
-            balanceVnd = 0L
-        )
+        val paidInvoice =
+            dummyStaffInvoice.copy(
+                paidVnd = dummyStaffInvoice.totalVnd,
+                balanceVnd = 0L,
+            )
         val state = InvoiceUiState(invoice = paidInvoice)
         assertEquals(0L, state.invoice?.balanceVnd)
     }

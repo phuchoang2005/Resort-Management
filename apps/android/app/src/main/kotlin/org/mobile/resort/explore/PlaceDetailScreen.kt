@@ -57,7 +57,10 @@ private fun PlaceInfo(place: PlaceDto) {
         val latitude = place.latitude
         val longitude = place.longitude
         if (latitude != null && longitude != null) {
-            Button(onClick = { openMap(context, "$latitude,$longitude", place.name) }, modifier = Modifier.fillMaxWidth()) {
+            Button(
+                onClick = { openMap(context, "$latitude,$longitude", place.name) },
+                modifier = Modifier.fillMaxWidth(),
+            ) {
                 Text("Chỉ đường")
             }
         }

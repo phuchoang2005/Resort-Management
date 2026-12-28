@@ -1,6 +1,8 @@
 package org.mobile.resort.navigation
 
-import org.junit.Assert.*
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class MessageTimelineTest {
@@ -16,5 +18,6 @@ class MessageTimelineTest {
         assertEquals(listOf(10, 11, 12), recovered.messages.map { it.seq })
     }
 
-    private fun message(seq: Int) = ChatMessage("message-$seq", "thread", seq, "sender", null, emptyList(), "2027-01-15T00:00:00Z")
+    private fun message(seq: Int) =
+        ChatMessage("message-$seq", "thread", seq, "sender", null, emptyList(), "2027-01-15T00:00:00Z")
 }

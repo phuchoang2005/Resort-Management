@@ -8,9 +8,9 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import java.util.Locale
 import org.mobile.resort.navigation.AppNavHost
 import org.mobile.resort.ui.theme.AndroidTheme
-import java.util.Locale
 
 class MainActivity : ComponentActivity() {
     // The UI text is Vietnamese only, so system widgets like the date picker must match.

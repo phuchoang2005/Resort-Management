@@ -15,13 +15,15 @@ internal fun currentStay(bookings: List<BookingSummary>, today: LocalDate): Book
 
 internal fun shortCode(code: String): String = if (code.startsWith("BK-")) code.take(11) else code
 
-internal fun categoryLabel(code: String): String = when (code) {
-    "RECREATION" -> "Giải trí"
-    "DINING" -> "Ẩm thực"
-    "WELLNESS" -> "Thư giãn"
-    "RECEPTION" -> "Lễ tân"
-    else -> "Khác"
-}
+internal fun categoryLabel(code: String): String =
+    when (code) {
+        "RECREATION" -> "Giải trí"
+        "DINING" -> "Ẩm thực"
+        "WELLNESS" -> "Thư giãn"
+        "RECEPTION" -> "Lễ tân"
+        else -> "Khác"
+    }
 
-internal fun filterPlaces(places: List<PlaceDto>, label: String?): List<PlaceDto> =
-    places.filter { label == null || categoryLabel(it.category) == label }
+internal fun filterPlaces(places: List<PlaceDto>, label: String?): List<PlaceDto> = places.filter {
+    label == null || categoryLabel(it.category) == label
+}

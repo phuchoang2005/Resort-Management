@@ -36,33 +36,53 @@ fun NavGraphBuilder.adminGraph(
             )
         }
         composable(ADMIN_ROOM_TYPES) {
-            val vm: RoomTypesViewModel = viewModel(factory = viewModelFactory {
-                initializer { RoomTypesViewModel(container.adminFeatureFactory.repository) }
-            })
+            val vm: RoomTypesViewModel =
+                viewModel(
+                    factory =
+                        viewModelFactory {
+                            initializer { RoomTypesViewModel(container.adminFeatureFactory.repository) }
+                        }
+                )
             RoomTypesRoute(vm)
         }
         composable(ADMIN_ROOMS) {
-            val vm: RoomsViewModel = viewModel(factory = viewModelFactory {
-                initializer { RoomsViewModel(container.adminFeatureFactory.repository) }
-            })
+            val vm: RoomsViewModel =
+                viewModel(
+                    factory =
+                        viewModelFactory {
+                            initializer { RoomsViewModel(container.adminFeatureFactory.repository) }
+                        }
+                )
             RoomsRoute(vm)
         }
         composable(ADMIN_SERVICES) {
-            val vm: ServicesViewModel = viewModel(factory = viewModelFactory {
-                initializer { ServicesViewModel(container.adminFeatureFactory.repository) }
-            })
+            val vm: ServicesViewModel =
+                viewModel(
+                    factory =
+                        viewModelFactory {
+                            initializer { ServicesViewModel(container.adminFeatureFactory.repository) }
+                        }
+                )
             ServicesRoute(vm)
         }
         composable(ADMIN_SERVICE_SLOTS) {
-            val vm: ServiceSlotsViewModel = viewModel(factory = viewModelFactory {
-                initializer { ServiceSlotsViewModel(container.adminFeatureFactory.repository) }
-            })
+            val vm: ServiceSlotsViewModel =
+                viewModel(
+                    factory =
+                        viewModelFactory {
+                            initializer { ServiceSlotsViewModel(container.adminFeatureFactory.repository) }
+                        }
+                )
             ServiceSlotsRoute(vm)
         }
         composable(ADMIN_STAFF) {
-            val vm: AdminStaffAccountsViewModel = viewModel(factory = viewModelFactory {
-                initializer { AdminStaffAccountsViewModel(container.adminFeatureFactory.repository) }
-            })
+            val vm: AdminStaffAccountsViewModel =
+                viewModel(
+                    factory =
+                        viewModelFactory {
+                            initializer { AdminStaffAccountsViewModel(container.adminFeatureFactory.repository) }
+                        }
+                )
             StaffAccountsRoute(vm)
         }
     }

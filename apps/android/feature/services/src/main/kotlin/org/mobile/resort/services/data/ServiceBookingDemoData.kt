@@ -10,18 +10,39 @@ object ServiceBookingDemoData {
     private val spa = ServiceDemoData.services.first { it.id == ServiceDemoData.SPA_ID }
     private val buffet = ServiceDemoData.services.first { it.id == ServiceDemoData.BUFFET_ID }
 
-    fun initialBookings() = listOf(
-        booking("20000000-0000-4000-8000-000000000001", spa,
-            "past-spa-slot", now.minusDays(2), ServiceBookingStatus.DONE),
-        booking("20000000-0000-4000-8000-000000000002", buffet,
-            "past-buffet-slot", now.minusDays(1), ServiceBookingStatus.CANCELLED),
-    )
+    fun initialBookings() =
+        listOf(
+            booking(
+                "20000000-0000-4000-8000-000000000001",
+                spa,
+                "past-spa-slot",
+                now.minusDays(2),
+                ServiceBookingStatus.DONE,
+            ),
+            booking(
+                "20000000-0000-4000-8000-000000000002",
+                buffet,
+                "past-buffet-slot",
+                now.minusDays(1),
+                ServiceBookingStatus.CANCELLED,
+            ),
+        )
 
     private fun booking(
-        id: String, service: ServiceDemoModel, slotId: String,
-        time: OffsetDateTime, status: ServiceBookingStatus,
-    ) = ServiceBookingDemoModel(
-        id, "30000000-0000-4000-8000-000000000001", service.id,
-        service.name, slotId, time.toString(), status, service.priceVnd,
-    )
+        id: String,
+        service: ServiceDemoModel,
+        slotId: String,
+        time: OffsetDateTime,
+        status: ServiceBookingStatus,
+    ) =
+        ServiceBookingDemoModel(
+            id,
+            "30000000-0000-4000-8000-000000000001",
+            service.id,
+            service.name,
+            slotId,
+            time.toString(),
+            status,
+            service.priceVnd,
+        )
 }

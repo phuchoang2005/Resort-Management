@@ -11,7 +11,7 @@ import org.mobile.resort.staff.data.StaffRepository
 
 class CheckOutViewModel(
     private val bookingId: String,
-    private val repository: StaffRepository
+    private val repository: StaffRepository,
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(CheckOutUiState(isLoading = true))
     val uiState: StateFlow<CheckOutUiState> = _uiState.asStateFlow()
@@ -23,7 +23,8 @@ class CheckOutViewModel(
     fun load() {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, errorMessage = null) }
-            repository.loadCheckOut(bookingId)
+            repository
+                .loadCheckOut(bookingId)
                 .onSuccess { item ->
                     _uiState.update { it.copy(isLoading = false, checkOutItem = item) }
                 }
@@ -31,7 +32,7 @@ class CheckOutViewModel(
                     _uiState.update {
                         it.copy(
                             isLoading = false,
-                            errorMessage = error.message ?: "Không thể tải thông tin trả phòng."
+                            errorMessage = error.message ?: "Không thể tải thông tin trả phòng.",
                         )
                     }
                 }
@@ -54,13 +55,14 @@ class CheckOutViewModel(
         if (!_uiState.value.canConfirmCheckOut) return
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, errorMessage = null) }
-            repository.checkOut(bookingId)
+            repository
+                .checkOut(bookingId)
                 .onSuccess { updated ->
                     _uiState.update {
                         it.copy(
                             isLoading = false,
                             checkOutItem = updated,
-                            isSuccess = true
+                            isSuccess = true,
                         )
                     }
                 }
@@ -70,7 +72,7 @@ class CheckOutViewModel(
                         it.copy(
                             isLoading = false,
                             checkOutItem = latest ?: it.checkOutItem,
-                            errorMessage = error.message ?: "Không thể hoàn tất trả phòng."
+                            errorMessage = error.message ?: "Không thể hoàn tất trả phòng.",
                         )
                     }
                 }

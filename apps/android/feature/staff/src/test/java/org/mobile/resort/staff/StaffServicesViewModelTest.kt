@@ -25,44 +25,51 @@ class StaffServicesViewModelTest {
     private val dispatcher = StandardTestDispatcher()
 
     @Before fun setUp() = Dispatchers.setMain(dispatcher)
+
     @After fun tearDown() = Dispatchers.resetMain()
 
     @Test
-    fun completeService_updatesSharedRepositoryAndFilter() = runTest(dispatcher) {
-        val repository = DefaultStaffRepository()
-        val viewModel = StaffServicesViewModel(repository)
-        advanceUntilIdle()
-        assertFalse(viewModel.uiState.value.isLoading)
-        assertEquals(2, viewModel.uiState.value.bookedCount)
+    fun completeService_updatesSharedRepositoryAndFilter() =
+        runTest(dispatcher) {
+            val repository = DefaultStaffRepository()
+            val viewModel = StaffServicesViewModel(repository)
+            advanceUntilIdle()
+            assertFalse(viewModel.uiState.value.isLoading)
+            assertEquals(2, viewModel.uiState.value.bookedCount)
 
-        viewModel.selectFilter(ServiceBookingStatus.BOOKED)
-        val service = viewModel.uiState.value.filteredServices.first()
-        viewModel.requestComplete(service)
-        assertNotNull(viewModel.uiState.value.selectedServiceForAction)
-        viewModel.confirmComplete()
-        advanceUntilIdle()
+            viewModel.selectFilter(ServiceBookingStatus.BOOKED)
+            val service = viewModel.uiState.value.filteredServices.first()
+            viewModel.requestComplete(service)
+            assertNotNull(viewModel.uiState.value.selectedServiceForAction)
+            viewModel.confirmComplete()
+            advanceUntilIdle()
 
-        assertEquals(ServiceBookingStatus.DONE, repository.serviceBookings.value.first { it.id == service.id }.status)
-        assertEquals(1, viewModel.uiState.value.filteredServices.size)
-        assertNull(viewModel.uiState.value.selectedServiceForAction)
-        assertNotNull(viewModel.uiState.value.successMessage)
-    }
+            assertEquals(
+                ServiceBookingStatus.DONE,
+                repository.serviceBookings.value.first { it.id == service.id }.status,
+            )
+            assertEquals(1, viewModel.uiState.value.filteredServices.size)
+            assertNull(viewModel.uiState.value.selectedServiceForAction)
+            assertNotNull(viewModel.uiState.value.successMessage)
+        }
 
     @Test
-    fun failedCompletion_showsErrorAndKeepsServiceBooked() = runTest(dispatcher) {
-        val base = DefaultStaffRepository()
-        val repository = object : StaffRepository by base {
-            override suspend fun completeService(serviceBookingId: String): Result<StaffServiceItem> =
-                Result.failure(IllegalStateException("Dịch vụ đã bắt đầu"))
-        }
-        val viewModel = StaffServicesViewModel(repository)
-        advanceUntilIdle()
-        viewModel.requestComplete(viewModel.uiState.value.services.first())
-        viewModel.confirmComplete()
-        advanceUntilIdle()
+    fun failedCompletion_showsErrorAndKeepsServiceBooked() =
+        runTest(dispatcher) {
+            val base = DefaultStaffRepository()
+            val repository =
+                object : StaffRepository by base {
+                    override suspend fun completeService(serviceBookingId: String): Result<StaffServiceItem> =
+                        Result.failure(IllegalStateException("Dịch vụ đã bắt đầu"))
+                }
+            val viewModel = StaffServicesViewModel(repository)
+            advanceUntilIdle()
+            viewModel.requestComplete(viewModel.uiState.value.services.first())
+            viewModel.confirmComplete()
+            advanceUntilIdle()
 
-        assertEquals("Dịch vụ đã bắt đầu", viewModel.uiState.value.errorMessage)
-        assertNull(viewModel.uiState.value.selectedServiceForAction)
-        assertEquals(ServiceBookingStatus.BOOKED, base.serviceBookings.value.first().status)
-    }
+            assertEquals("Dịch vụ đã bắt đầu", viewModel.uiState.value.errorMessage)
+            assertNull(viewModel.uiState.value.selectedServiceForAction)
+            assertEquals(ServiceBookingStatus.BOOKED, base.serviceBookings.value.first().status)
+        }
 }

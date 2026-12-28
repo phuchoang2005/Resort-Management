@@ -1,20 +1,21 @@
 package org.mobile.resort.core.session
 
 import android.content.Context
+import android.security.keystore.KeyGenParameterSpec
+import android.security.keystore.KeyProperties
 import android.util.Base64
-import kotlinx.serialization.json.Json
-import org.mobile.resort.core.model.Role
 import java.security.GeneralSecurityException
 import java.security.KeyStore
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
-import android.security.keystore.KeyGenParameterSpec
-import android.security.keystore.KeyProperties
+import kotlinx.serialization.json.Json
+import org.mobile.resort.core.model.Role
 
 interface SecureSessionStore {
     fun load(): Session?
+
     fun save(session: Session?)
 }
 
@@ -29,7 +30,10 @@ class AndroidSecureSessionStore(context: Context) : SecureSessionStore {
             val key = keyStore().getKey(KEY_ALIAS, null) as? SecretKey ?: return null
             val cipher = Cipher.getInstance(TRANSFORMATION)
             cipher.init(Cipher.DECRYPT_MODE, key, GCMParameterSpec(128, bytes.copyOfRange(0, IV_SIZE)))
-            val data = Json.decodeFromString<List<String>>(cipher.doFinal(bytes, IV_SIZE, bytes.size - IV_SIZE).decodeToString())
+            val data =
+                Json.decodeFromString<List<String>>(
+                    cipher.doFinal(bytes, IV_SIZE, bytes.size - IV_SIZE).decodeToString()
+                )
             require(data.size == 4)
             Session(data[0], data[1], Role.valueOf(data[2]), data[3])
         } catch (_: GeneralSecurityException) {
@@ -48,14 +52,21 @@ class AndroidSecureSessionStore(context: Context) : SecureSessionStore {
             return
         }
         try {
-            val key = keyStore().getKey(KEY_ALIAS, null) as? SecretKey ?: KeyGenerator
-                .getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore")
-                .apply {
-                    init(KeyGenParameterSpec.Builder(KEY_ALIAS, KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)
-                        .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
-                        .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
-                        .build())
-                }.generateKey()
+            val key =
+                keyStore().getKey(KEY_ALIAS, null) as? SecretKey
+                    ?: KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore")
+                        .apply {
+                            init(
+                                KeyGenParameterSpec.Builder(
+                                        KEY_ALIAS,
+                                        KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT,
+                                    )
+                                    .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
+                                    .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
+                                    .build()
+                            )
+                        }
+                        .generateKey()
             val cipher = Cipher.getInstance(TRANSFORMATION)
             cipher.init(Cipher.ENCRYPT_MODE, key)
             check(cipher.iv.size == IV_SIZE)

@@ -13,9 +13,7 @@ import org.mobile.resort.staff.data.StaffRepository
 import org.mobile.resort.staff.ui.model.StaffCustomServiceItem
 
 /** ViewModel quản lý hàng đợi yêu cầu dịch vụ riêng, gửi phương án và từ chối (S4-05 / PB-27). */
-class StaffCustomServicesViewModel(
-    private val repository: StaffRepository,
-) : ViewModel() {
+class StaffCustomServicesViewModel(private val repository: StaffRepository) : ViewModel() {
 
     private val _uiState = MutableStateFlow(StaffCustomServicesUiState(isLoading = true))
     val uiState: StateFlow<StaffCustomServicesUiState> = _uiState.asStateFlow()
@@ -32,7 +30,8 @@ class StaffCustomServicesViewModel(
     fun loadRequests() {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, errorMessage = null) }
-            repository.loadCustomServiceRequests()
+            repository
+                .loadCustomServiceRequests()
                 .onSuccess { list ->
                     _uiState.update { it.copy(items = list, isLoading = false) }
                 }
@@ -58,13 +57,14 @@ class StaffCustomServicesViewModel(
             it.copy(
                 pendingItem = item,
                 dialogMode = CustomServiceDialogMode.OFFER,
-                offerForm = CustomServiceOfferForm(
-                    description = item.description,
-                    startsAt = preferred,
-                    priceVndText = "",
-                    expiresAt = preferred,
-                    capacityConfirmed = false,
-                ),
+                offerForm =
+                    CustomServiceOfferForm(
+                        description = item.description,
+                        startsAt = preferred,
+                        priceVndText = "",
+                        expiresAt = preferred,
+                        capacityConfirmed = false,
+                    ),
                 errorMessage = null,
                 successMessage = null,
             )
@@ -131,13 +131,14 @@ class StaffCustomServicesViewModel(
 
         viewModelScope.launch {
             _uiState.update { it.copy(isSubmitting = true, errorMessage = null) }
-            repository.submitCustomServiceOffer(
-                requestId = item.id,
-                description = state.offerForm.description,
-                startsAt = state.offerForm.startsAt,
-                priceVnd = priceVnd,
-                expiresAt = state.offerForm.expiresAt,
-            )
+            repository
+                .submitCustomServiceOffer(
+                    requestId = item.id,
+                    description = state.offerForm.description,
+                    startsAt = state.offerForm.startsAt,
+                    priceVnd = priceVnd,
+                    expiresAt = state.offerForm.expiresAt,
+                )
                 .onSuccess {
                     _uiState.update {
                         it.copy(
@@ -149,11 +150,12 @@ class StaffCustomServicesViewModel(
                     }
                 }
                 .onFailure { error ->
-                    val message = when ((error as? ApiException)?.code) {
-                        "INVALID_STATE" -> "Yêu cầu đã đổi trạng thái, danh sách đã được tải lại."
-                        "IDEMPOTENCY_KEY_REUSED" -> "Khóa gửi lại không khớp nội dung trước đó."
-                        else -> error.message ?: "Gửi phương án thất bại"
-                    }
+                    val message =
+                        when ((error as? ApiException)?.code) {
+                            "INVALID_STATE" -> "Yêu cầu đã đổi trạng thái, danh sách đã được tải lại."
+                            "IDEMPOTENCY_KEY_REUSED" -> "Khóa gửi lại không khớp nội dung trước đó."
+                            else -> error.message ?: "Gửi phương án thất bại"
+                        }
                     _uiState.update {
                         it.copy(
                             isSubmitting = false,
@@ -178,7 +180,8 @@ class StaffCustomServicesViewModel(
 
         viewModelScope.launch {
             _uiState.update { it.copy(isSubmitting = true, errorMessage = null) }
-            repository.declineCustomServiceRequest(item.id, reason)
+            repository
+                .declineCustomServiceRequest(item.id, reason)
                 .onSuccess {
                     _uiState.update {
                         it.copy(
@@ -191,10 +194,11 @@ class StaffCustomServicesViewModel(
                     }
                 }
                 .onFailure { error ->
-                    val message = when ((error as? ApiException)?.code) {
-                        "INVALID_STATE" -> "Yêu cầu không thể từ chối ở trạng thái hiện tại."
-                        else -> error.message ?: "Từ chối yêu cầu thất bại"
-                    }
+                    val message =
+                        when ((error as? ApiException)?.code) {
+                            "INVALID_STATE" -> "Yêu cầu không thể từ chối ở trạng thái hiện tại."
+                            else -> error.message ?: "Từ chối yêu cầu thất bại"
+                        }
                     _uiState.update {
                         it.copy(
                             isSubmitting = false,

@@ -35,7 +35,8 @@ class MyBookingsViewModel(private val repository: BookingRepository) : ViewModel
         if (loadJob?.isActive == true) return
         _state.update { it.copy(bookings = if (it.bookings is Content) it.bookings else Loading, refreshError = null) }
         loadJob = viewModelScope.launch {
-            repository.refreshMyBookings()
+            repository
+                .refreshMyBookings()
                 .onSuccess {
                     refreshed = true
                     show(cached)
@@ -43,12 +44,14 @@ class MyBookingsViewModel(private val repository: BookingRepository) : ViewModel
                 .onFailure { e ->
                     val message = e.message ?: "Không tải được danh sách phòng đã đặt"
                     _state.update {
-                        if (it.bookings is Content) it.copy(refreshError = message) else it.copy(bookings = Error(message))
+                        if (it.bookings is Content) it.copy(refreshError = message)
+                        else it.copy(bookings = Error(message))
                     }
                 }
         }
     }
 
-    private fun show(list: List<BookingSummary>) =
-        _state.update { it.copy(bookings = if (list.isEmpty()) Empty else Content(list)) }
+    private fun show(list: List<BookingSummary>) = _state.update {
+        it.copy(bookings = if (list.isEmpty()) Empty else Content(list))
+    }
 }

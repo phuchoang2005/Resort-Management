@@ -5,8 +5,10 @@ import org.mobile.resort.core.model.ServiceBookingStatus
 
 object ServiceBookingRules {
     fun validateCreate(
-        service: ServiceDemoModel, slot: ServiceSlotDemoModel,
-        context: ServiceGuestDemoContext, participants: Int = 1,
+        service: ServiceDemoModel,
+        slot: ServiceSlotDemoModel,
+        context: ServiceGuestDemoContext,
+        participants: Int = 1,
         specialInstructions: String? = null,
     ) {
         check(context.isCheckedIn) { "Bạn cần nhận phòng trước khi đặt dịch vụ." }
@@ -26,7 +28,8 @@ object ServiceBookingRules {
     }
 
     fun validateCancel(
-        booking: ServiceBookingDemoModel, context: ServiceGuestDemoContext,
+        booking: ServiceBookingDemoModel,
+        context: ServiceGuestDemoContext,
     ) {
         check(!context.invoiceFullyPaid) { "Hóa đơn đã thanh toán đủ, không thể hủy." }
         check(booking.status == ServiceBookingStatus.BOOKED) {

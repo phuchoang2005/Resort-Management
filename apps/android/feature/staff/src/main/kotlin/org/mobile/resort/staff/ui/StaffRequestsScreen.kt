@@ -39,29 +39,21 @@ fun StaffRequestsScreen(
     onDismissDialog: () -> Unit,
     onRetry: () -> Unit,
     onBack: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     Scaffold(
         topBar = {
             StaffTopAppBar("Yêu cầu của khách", onBack, "${uiState.requests.size} yêu cầu")
         },
-        modifier = modifier
+        modifier = modifier,
     ) { innerPadding ->
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-        ) {
+        Box(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
             if (uiState.isLoading) {
-                CircularProgressIndicator(
-                    modifier = Modifier.align(Alignment.Center)
-                )
+                CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
             } else {
                 LazyColumn(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(horizontal = 16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                    modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     if (uiState.errorMessage != null || uiState.successMessage != null) {
                         item {
@@ -73,7 +65,7 @@ fun StaffRequestsScreen(
                             newCount = uiState.newCount,
                             inProgressCount = uiState.inProgressCount,
                             doneCount = uiState.doneCount,
-                            cancelledCount = uiState.cancelledCount + uiState.declinedCount
+                            cancelledCount = uiState.cancelledCount + uiState.declinedCount,
                         )
                     }
 
@@ -86,7 +78,7 @@ fun StaffRequestsScreen(
                             inProgressCount = uiState.inProgressCount,
                             doneCount = uiState.doneCount,
                             cancelledCount = uiState.cancelledCount,
-                            declinedCount = uiState.declinedCount
+                            declinedCount = uiState.declinedCount,
                         )
                     }
 
@@ -97,18 +89,21 @@ fun StaffRequestsScreen(
                     } else {
                         items(
                             items = uiState.filteredRequests,
-                            key = { it.id }
+                            key = { it.id },
                         ) { requestItem ->
                             StaffRequestCard(
                                 request = requestItem,
-                                canComplete = if (uiState.staffId != null && requestItem.assignedStaffId != null) requestItem.assignedStaffId == uiState.staffId else requestItem.assignedStaff == uiState.staffName,
+                                canComplete =
+                                    if (uiState.staffId != null && requestItem.assignedStaffId != null)
+                                        requestItem.assignedStaffId == uiState.staffId
+                                    else requestItem.assignedStaff == uiState.staffName,
                                 onClaimClick = {
                                     onRequestAction(requestItem, StaffRequestActionType.CLAIM)
                                 },
                                 onCompleteClick = {
                                     onRequestAction(requestItem, StaffRequestActionType.COMPLETE)
                                 },
-                                onDeclineClick = { onRequestAction(requestItem, StaffRequestActionType.DECLINE) }
+                                onDeclineClick = { onRequestAction(requestItem, StaffRequestActionType.DECLINE) },
                             )
                         }
                     }
@@ -123,7 +118,7 @@ fun StaffRequestsScreen(
                     reason = uiState.reason,
                     onReasonChange = onReasonChange,
                     onConfirm = onConfirmAction,
-                    onDismiss = onDismissDialog
+                    onDismiss = onDismissDialog,
                 )
             }
         }
@@ -137,7 +132,7 @@ fun StaffRequestsScreenPreview() {
         mutableStateOf(
             StaffRequestsUiState(
                 requests = dummyStaffRequestsList,
-                staffName = "Nguyễn Văn B (Kỹ thuật)"
+                staffName = "Nguyễn Văn B (Kỹ thuật)",
             )
         )
     }
@@ -150,44 +145,47 @@ fun StaffRequestsScreenPreview() {
                 state = state.copy(selectedFilter = filter)
             },
             onRequestAction = { item, actionType ->
-                state = state.copy(
-                    selectedRequestForAction = item,
-                    actionType = actionType
-                )
+                state =
+                    state.copy(
+                        selectedRequestForAction = item,
+                        actionType = actionType,
+                    )
             },
             onConfirmAction = {
                 val target = state.selectedRequestForAction
                 val action = state.actionType
                 if (target != null && action != null) {
-                    val updated = state.requests.map { item ->
-                        if (item.id == target.id) {
-                            when (action) {
-                                StaffRequestActionType.CLAIM -> item.copy(
-                                    status = RequestStatus.IN_PROGRESS,
-                                    assignedStaff = "Bạn (Nhân viên)"
-                                )
-                                StaffRequestActionType.COMPLETE -> item.copy(
-                                    status = RequestStatus.DONE
-                                )
-                                StaffRequestActionType.DECLINE -> item.copy(status = RequestStatus.DECLINED)
-                            }
-                        } else item
-                    }
-                    state = state.copy(
-                        requests = updated,
-                        selectedRequestForAction = null,
-                        actionType = null,
-                        successMessage = "Cập nhật yêu cầu thành công"
-                    )
+                    val updated =
+                        state.requests.map { item ->
+                            if (item.id == target.id) {
+                                when (action) {
+                                    StaffRequestActionType.CLAIM ->
+                                        item.copy(
+                                            status = RequestStatus.IN_PROGRESS,
+                                            assignedStaff = "Bạn (Nhân viên)",
+                                        )
+                                    StaffRequestActionType.COMPLETE -> item.copy(status = RequestStatus.DONE)
+                                    StaffRequestActionType.DECLINE -> item.copy(status = RequestStatus.DECLINED)
+                                }
+                            } else item
+                        }
+                    state =
+                        state.copy(
+                            requests = updated,
+                            selectedRequestForAction = null,
+                            actionType = null,
+                            successMessage = "Cập nhật yêu cầu thành công",
+                        )
                 }
             },
             onDismissDialog = {
-                state = state.copy(
-                    selectedRequestForAction = null,
-                    actionType = null
-                )
+                state =
+                    state.copy(
+                        selectedRequestForAction = null,
+                        actionType = null,
+                    )
             },
-            onRetry = {}
+            onRetry = {},
         )
     }
 }

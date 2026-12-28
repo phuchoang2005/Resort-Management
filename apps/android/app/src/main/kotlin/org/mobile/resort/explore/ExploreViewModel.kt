@@ -66,12 +66,13 @@ class ExploreViewModel(private val api: ExploreApi, private val bookings: Bookin
         }
     }
 
-    private suspend fun <T> fetch(block: suspend () -> List<T>): UiState<List<T>> = try {
-        val items = block()
-        if (items.isEmpty()) Empty else Content(items)
-    } catch (e: CancellationException) {
-        throw e
-    } catch (e: Exception) {
-        Error(if (e is ApiException) ApiErrorMapper.display(e) else "Không kết nối được máy chủ")
-    }
+    private suspend fun <T> fetch(block: suspend () -> List<T>): UiState<List<T>> =
+        try {
+            val items = block()
+            if (items.isEmpty()) Empty else Content(items)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Error(if (e is ApiException) ApiErrorMapper.display(e) else "Không kết nối được máy chủ")
+        }
 }

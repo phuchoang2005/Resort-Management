@@ -13,6 +13,9 @@ tasks:
   lint:
     desc: Run Android lint
     cmds: [./gradlew lintDebug]
+  format:
+    desc: Format Kotlin and Gradle files
+    cmds: [./gradlew spotlessApply]
   check:
     desc: Test, lint and assemble the debug APK
     cmds: [./gradlew --no-daemon testDebugUnitTest lintDebug assembleDebug]

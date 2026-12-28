@@ -29,9 +29,11 @@ fun DemoLoginRow(accounts: List<DemoAccount>, enabled: Boolean, onSelect: (DemoA
                     enabled = enabled,
                     shape = CircleShape,
                     contentPadding = PaddingValues(0.dp),
-                    modifier = Modifier.size(56.dp)
-                        .semantics { contentDescription = "Đăng nhập nhanh ${account.label}" },
-                ) { Text(account.label.take(1), style = MaterialTheme.typography.titleLarge) }
+                    modifier =
+                        Modifier.size(56.dp).semantics { contentDescription = "Đăng nhập nhanh ${account.label}" },
+                ) {
+                    Text(account.label.take(1), style = MaterialTheme.typography.titleLarge)
+                }
                 Text(account.label, style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center)
             }
         }

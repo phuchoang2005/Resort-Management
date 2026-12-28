@@ -27,7 +27,8 @@ class BookingDetailViewModel(
     fun load() {
         _state.update { it.copy(booking = Loading) }
         viewModelScope.launch {
-            repository.getBooking(bookingId)
+            repository
+                .getBooking(bookingId)
                 .onSuccess { booking -> _state.update { it.copy(booking = Content(booking)) } }
                 .onFailure { e ->
                     _state.update { it.copy(booking = Error(e.message ?: "Không tải được đơn đặt phòng")) }
@@ -50,18 +51,20 @@ class BookingDetailViewModel(
         if (_state.value.isCancelling) return
         _state.update { it.copy(isCancelling = true, cancelError = null) }
         viewModelScope.launch {
-            repository.cancelBooking(bookingId)
+            repository
+                .cancelBooking(bookingId)
                 .onSuccess { booking ->
                     _state.update {
                         it.copy(booking = Content(booking), isCancelling = false, showCancelConfirm = false)
                     }
                 }
                 .onFailure { e ->
-                    val message = if (e is InvalidBookingStateException) {
-                        "Đơn này không còn hủy được"
-                    } else {
-                        e.message ?: "Không hủy được đơn đặt phòng"
-                    }
+                    val message =
+                        if (e is InvalidBookingStateException) {
+                            "Đơn này không còn hủy được"
+                        } else {
+                            e.message ?: "Không hủy được đơn đặt phòng"
+                        }
                     _state.update { it.copy(isCancelling = false, cancelError = message) }
                 }
         }

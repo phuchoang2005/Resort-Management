@@ -71,10 +71,11 @@ private fun InvoiceContent(invoice: Invoice) {
 
 @Composable
 private fun InvoiceItemRow(item: InvoiceItem) {
-    val label = when (item.type) {
-        InvoiceItemType.ROOM -> "Tiền phòng"
-        InvoiceItemType.SERVICE -> if (item.active) "Dịch vụ" else "Dịch vụ (đã hủy)"
-    }
+    val label =
+        when (item.type) {
+            InvoiceItemType.ROOM -> "Tiền phòng"
+            InvoiceItemType.SERVICE -> if (item.active) "Dịch vụ" else "Dịch vụ (đã hủy)"
+        }
     val color = if (item.active) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant
     Row {
         Text(label, Modifier.weight(1f), color = color)
@@ -94,17 +95,25 @@ private fun AmountRow(label: String, amountVnd: Long, style: TextStyle = Materia
     }
 }
 
-private val previewInvoice = Invoice(
-    bookingId = "88888888-8888-4888-8888-888888888888",
-    items = listOf(
-        InvoiceItem("ii-room-BK-0001", InvoiceItemType.ROOM, "88888888-8888-4888-8888-888888888888", 2_700_000, true),
-        InvoiceItem("ii-spa", InvoiceItemType.SERVICE, "sb-spa", 500_000, true),
-        InvoiceItem("ii-kayak", InvoiceItemType.SERVICE, "sb-kayak", 300_000, false),
-    ),
-    totalVnd = 3_200_000,
-    paidVnd = 0,
-    balanceVnd = 3_200_000,
-)
+private val previewInvoice =
+    Invoice(
+        bookingId = "88888888-8888-4888-8888-888888888888",
+        items =
+            listOf(
+                InvoiceItem(
+                    "ii-room-BK-0001",
+                    InvoiceItemType.ROOM,
+                    "88888888-8888-4888-8888-888888888888",
+                    2_700_000,
+                    true,
+                ),
+                InvoiceItem("ii-spa", InvoiceItemType.SERVICE, "sb-spa", 500_000, true),
+                InvoiceItem("ii-kayak", InvoiceItemType.SERVICE, "sb-kayak", 300_000, false),
+            ),
+        totalVnd = 3_200_000,
+        paidVnd = 0,
+        balanceVnd = 3_200_000,
+    )
 
 @Preview(showBackground = true)
 @Composable

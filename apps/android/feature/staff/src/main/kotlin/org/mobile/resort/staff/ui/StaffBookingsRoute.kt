@@ -12,7 +12,7 @@ fun StaffBookingsRoute(
     onCheckInClick: (String) -> Unit,
     onBookingClick: (StaffBookingItem) -> Unit,
     onBack: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     StaffBookingsScreen(
@@ -21,6 +21,6 @@ fun StaffBookingsRoute(
         onCheckInClick = onCheckInClick,
         onBookingClick = onBookingClick,
         onBack = onBack,
-        modifier = modifier
+        modifier = modifier,
     )
 }

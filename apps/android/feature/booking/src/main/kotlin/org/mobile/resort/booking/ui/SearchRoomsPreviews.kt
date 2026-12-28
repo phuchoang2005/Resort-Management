@@ -42,12 +42,13 @@ private fun SearchRoomsDateErrorPreview() {
 private fun SearchRoomsEmptyPreview() {
     PreviewSurface {
         SearchRoomsScreen(
-            state = SearchRoomsUiState(
-                checkIn = LocalDate.of(2026, 11, 2),
-                checkOut = LocalDate.of(2026, 11, 4),
-                guests = 6,
-                results = Empty,
-            ),
+            state =
+                SearchRoomsUiState(
+                    checkIn = LocalDate.of(2026, 11, 2),
+                    checkOut = LocalDate.of(2026, 11, 4),
+                    guests = 6,
+                    results = Empty,
+                ),
             onCheckInChange = {},
             onCheckOutChange = {},
             onGuestsChange = {},

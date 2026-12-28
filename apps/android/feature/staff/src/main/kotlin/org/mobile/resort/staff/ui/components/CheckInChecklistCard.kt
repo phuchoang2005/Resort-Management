@@ -14,29 +14,26 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
 @Composable
-fun CheckInChecklistCard(
-    modifier: Modifier = Modifier
-) {
-    Card(
-        modifier = modifier.fillMaxWidth()
-    ) {
+fun CheckInChecklistCard(modifier: Modifier = Modifier) {
+    Card(modifier = modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(
                 text = "Đối chiếu tại quầy lễ tân:",
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
 
             Spacer(modifier = Modifier.height(8.dp))
 
             Text(
-                text = "✓ Khách xuất trình CCCD / Hộ chiếu hợp lệ\n" +
+                text =
+                    "✓ Khách xuất trình CCCD / Hộ chiếu hợp lệ\n" +
                         "✓ Xác nhận thông tin và thời gian lưu trú\n" +
                         "✓ Bàn giao thẻ từ phòng & hướng dẫn tiện ích",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                lineHeight = MaterialTheme.typography.bodySmall.lineHeight
+                lineHeight = MaterialTheme.typography.bodySmall.lineHeight,
             )
         }
     }

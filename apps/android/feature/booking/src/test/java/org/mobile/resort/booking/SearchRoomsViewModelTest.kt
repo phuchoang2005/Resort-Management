@@ -35,11 +35,9 @@ class SearchRoomsViewModelTest {
     private val viewModel = SearchRoomsViewModel(FakeBookingRepository())
     private val day = LocalDate.of(2026, 11, 2)
 
-    @Before
-    fun setUp() = Dispatchers.setMain(dispatcher)
+    @Before fun setUp() = Dispatchers.setMain(dispatcher)
 
-    @After
-    fun tearDown() = Dispatchers.resetMain()
+    @After fun tearDown() = Dispatchers.resetMain()
 
     private fun SearchRoomsViewModel.searchTwoNights(guests: Int) {
         onCheckInChange(day)
@@ -54,45 +52,56 @@ class SearchRoomsViewModelTest {
     }
 
     @Test
-    fun searchShowsLoadingThenRooms() = runTest(dispatcher) {
-        viewModel.searchTwoNights(guests = 2)
-        assertEquals(Loading, viewModel.state.value.results)
-        advanceUntilIdle()
-        val results = viewModel.state.value.results as Content
-        assertEquals(5, results.data.size)
-    }
-
-    @Test
-    fun noFittingRoomShowsEmpty() = runTest(dispatcher) {
-        viewModel.searchTwoNights(guests = MAX_GUESTS)
-        advanceUntilIdle()
-        assertEquals(Empty, viewModel.state.value.results)
-    }
-
-    @Test
-    fun failedSearchShowsError() = runTest(dispatcher) {
-        val failing = object : BookingRepository {
-            override suspend fun searchAvailable(checkIn: LocalDate, checkOut: LocalDate, guests: Int) =
-                Result.failure<List<AvailableRoom>>(IllegalStateException("Mất kết nối"))
-
-            override suspend fun createBooking(roomId: String, checkIn: LocalDate, checkOut: LocalDate, guests: Int) =
-                Result.failure<BookingSummary>(IllegalStateException("Mất kết nối"))
-
-            override fun observeMyBookings() = emptyFlow<List<BookingSummary>>()
-
-            override suspend fun refreshMyBookings() = Result.success(Unit)
-
-            override suspend fun getBooking(id: String) = Result.failure<BookingSummary>(IllegalStateException("Mất kết nối"))
-
-            override suspend fun cancelBooking(id: String) = Result.failure<BookingSummary>(IllegalStateException("Mất kết nối"))
-
-            override suspend fun getInvoice(bookingId: String) = Result.failure<Invoice>(IllegalStateException("Mất kết nối"))
+    fun searchShowsLoadingThenRooms() =
+        runTest(dispatcher) {
+            viewModel.searchTwoNights(guests = 2)
+            assertEquals(Loading, viewModel.state.value.results)
+            advanceUntilIdle()
+            val results = viewModel.state.value.results as Content
+            assertEquals(5, results.data.size)
         }
-        val viewModel = SearchRoomsViewModel(failing)
-        viewModel.searchTwoNights(guests = 2)
-        advanceUntilIdle()
-        assertEquals("Mất kết nối", (viewModel.state.value.results as Error).message)
-    }
+
+    @Test
+    fun noFittingRoomShowsEmpty() =
+        runTest(dispatcher) {
+            viewModel.searchTwoNights(guests = MAX_GUESTS)
+            advanceUntilIdle()
+            assertEquals(Empty, viewModel.state.value.results)
+        }
+
+    @Test
+    fun failedSearchShowsError() =
+        runTest(dispatcher) {
+            val failing =
+                object : BookingRepository {
+                    override suspend fun searchAvailable(checkIn: LocalDate, checkOut: LocalDate, guests: Int) =
+                        Result.failure<List<AvailableRoom>>(IllegalStateException("Mất kết nối"))
+
+                    override suspend fun createBooking(
+                        roomId: String,
+                        checkIn: LocalDate,
+                        checkOut: LocalDate,
+                        guests: Int,
+                    ) = Result.failure<BookingSummary>(IllegalStateException("Mất kết nối"))
+
+                    override fun observeMyBookings() = emptyFlow<List<BookingSummary>>()
+
+                    override suspend fun refreshMyBookings() = Result.success(Unit)
+
+                    override suspend fun getBooking(id: String) =
+                        Result.failure<BookingSummary>(IllegalStateException("Mất kết nối"))
+
+                    override suspend fun cancelBooking(id: String) =
+                        Result.failure<BookingSummary>(IllegalStateException("Mất kết nối"))
+
+                    override suspend fun getInvoice(bookingId: String) =
+                        Result.failure<Invoice>(IllegalStateException("Mất kết nối"))
+                }
+            val viewModel = SearchRoomsViewModel(failing)
+            viewModel.searchTwoNights(guests = 2)
+            advanceUntilIdle()
+            assertEquals("Mất kết nối", (viewModel.state.value.results as Error).message)
+        }
 
     @Test
     fun searchWithoutDatesAsksForBoth() {
@@ -131,41 +140,44 @@ class SearchRoomsViewModelTest {
     }
 
     @Test
-    fun bookingSelectedRoomReturnsConfirmedBooking() = runTest(dispatcher) {
-        viewModel.searchTwoNights(guests = 2)
-        advanceUntilIdle()
-        viewModel.selectRoom("201")
-        viewModel.book()
-        assertTrue(viewModel.state.value.isSubmitting)
-        advanceUntilIdle()
-        val state = viewModel.state.value
-        assertFalse(state.isSubmitting)
-        assertNull(state.selectedRoom)
-        assertEquals("BK-0002", state.createdBooking?.code)
-        assertEquals(1_800_000L, state.createdBooking?.totalAmountVnd)
-    }
+    fun bookingSelectedRoomReturnsConfirmedBooking() =
+        runTest(dispatcher) {
+            viewModel.searchTwoNights(guests = 2)
+            advanceUntilIdle()
+            viewModel.selectRoom("201")
+            viewModel.book()
+            assertTrue(viewModel.state.value.isSubmitting)
+            advanceUntilIdle()
+            val state = viewModel.state.value
+            assertFalse(state.isSubmitting)
+            assertNull(state.selectedRoom)
+            assertEquals("BK-0002", state.createdBooking?.code)
+            assertEquals(1_800_000L, state.createdBooking?.totalAmountVnd)
+        }
 
     @Test
-    fun takenRoomShowsErrorAndLeavesResults() = runTest(dispatcher) {
-        viewModel.searchTwoNights(guests = 2)
-        advanceUntilIdle()
-        viewModel.selectRoom("202")
-        viewModel.book()
-        advanceUntilIdle()
-        val state = viewModel.state.value
-        assertEquals("Phòng vừa có người đặt, vui lòng chọn phòng khác", state.bookingError)
-        assertNull(state.createdBooking)
-        assertFalse((state.results as Content).data.any { it.number == "202" })
-    }
+    fun takenRoomShowsErrorAndLeavesResults() =
+        runTest(dispatcher) {
+            viewModel.searchTwoNights(guests = 2)
+            advanceUntilIdle()
+            viewModel.selectRoom("202")
+            viewModel.book()
+            advanceUntilIdle()
+            val state = viewModel.state.value
+            assertEquals("Phòng vừa có người đặt, vui lòng chọn phòng khác", state.bookingError)
+            assertNull(state.createdBooking)
+            assertFalse((state.results as Content).data.any { it.number == "202" })
+        }
 
     @Test
-    fun secondTapWhileBookingIsIgnored() = runTest(dispatcher) {
-        viewModel.searchTwoNights(guests = 2)
-        advanceUntilIdle()
-        viewModel.selectRoom("201")
-        viewModel.book()
-        viewModel.book()
-        advanceUntilIdle()
-        assertEquals("BK-0002", viewModel.state.value.createdBooking?.code)
-    }
+    fun secondTapWhileBookingIsIgnored() =
+        runTest(dispatcher) {
+            viewModel.searchTwoNights(guests = 2)
+            advanceUntilIdle()
+            viewModel.selectRoom("201")
+            viewModel.book()
+            viewModel.book()
+            advanceUntilIdle()
+            assertEquals("BK-0002", viewModel.state.value.createdBooking?.code)
+        }
 }

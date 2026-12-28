@@ -16,7 +16,11 @@ fun StaffTopAppBar(title: String, onBack: () -> Unit, subtitle: String? = null) 
             Column {
                 Text(title)
                 subtitle?.let {
-                    Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(
+                        it,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
             }
         },

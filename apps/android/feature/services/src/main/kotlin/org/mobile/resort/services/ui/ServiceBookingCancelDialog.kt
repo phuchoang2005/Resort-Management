@@ -9,7 +9,9 @@ import org.mobile.resort.services.data.ServiceBookingDemoModel
 
 @Composable
 fun ServiceBookingCancelDialog(
-    booking: ServiceBookingDemoModel, onDismiss: () -> Unit, onConfirm: () -> Unit,
+    booking: ServiceBookingDemoModel,
+    onDismiss: () -> Unit,
+    onConfirm: () -> Unit,
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,

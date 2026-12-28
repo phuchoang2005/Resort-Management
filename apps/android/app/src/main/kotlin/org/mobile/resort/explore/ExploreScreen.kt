@@ -51,11 +51,14 @@ fun ExploreScreen(
             Button(
                 onClick = onSearchRooms,
                 modifier = Modifier.fillMaxWidth(),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.tertiary,
-                    contentColor = MaterialTheme.colorScheme.onTertiary,
-                ),
-            ) { Text("Tìm phòng") }
+                colors =
+                    ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.tertiary,
+                        contentColor = MaterialTheme.colorScheme.onTertiary,
+                    ),
+            ) {
+                Text("Tìm phòng")
+            }
         }
         item { Text("Loại phòng", style = MaterialTheme.typography.titleLarge) }
         item { RoomTypeRow(state.roomTypes, onRetryRoomTypes, onSearchRooms) }

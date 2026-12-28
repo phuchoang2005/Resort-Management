@@ -50,56 +50,84 @@ fun NavGraphBuilder.staffGraph(
             )
         }
         composable(STAFF_BOOKINGS) {
-            val vm: StaffBookingsViewModel = viewModel(factory = viewModelFactory {
-                initializer { StaffBookingsViewModel(container.staffFeatureFactory.repository) }
-            })
+            val vm: StaffBookingsViewModel =
+                viewModel(
+                    factory =
+                        viewModelFactory {
+                            initializer { StaffBookingsViewModel(container.staffFeatureFactory.repository) }
+                        }
+                )
             StaffBookingsRoute(
                 viewModel = vm,
                 onCheckInClick = { id -> navController.navigate(staffCheckIn(id)) },
                 onBack = { navController.popBackStack() },
                 onBookingClick = { booking ->
-                    val route = if (booking.status == BookingStatus.CONFIRMED) {
-                        staffCheckIn(booking.id)
-                    } else {
-                        staffInvoice(booking.id)
-                    }
+                    val route =
+                        if (booking.status == BookingStatus.CONFIRMED) {
+                            staffCheckIn(booking.id)
+                        } else {
+                            staffInvoice(booking.id)
+                        }
                     navController.navigate(route)
                 },
             )
         }
         composable(STAFF_SERVICES) {
-            val vm: StaffServicesViewModel = viewModel(factory = viewModelFactory {
-                initializer { StaffServicesViewModel(container.staffFeatureFactory.repository) }
-            })
+            val vm: StaffServicesViewModel =
+                viewModel(
+                    factory =
+                        viewModelFactory {
+                            initializer { StaffServicesViewModel(container.staffFeatureFactory.repository) }
+                        }
+                )
             StaffServicesRoute(vm, onBack = { navController.popBackStack() })
         }
         composable(STAFF_CUSTOM_SERVICES) {
-            val vm: StaffCustomServicesViewModel = viewModel(factory = viewModelFactory {
-                initializer { StaffCustomServicesViewModel(container.staffFeatureFactory.repository) }
-            })
+            val vm: StaffCustomServicesViewModel =
+                viewModel(
+                    factory =
+                        viewModelFactory {
+                            initializer { StaffCustomServicesViewModel(container.staffFeatureFactory.repository) }
+                        }
+                )
             StaffCustomServicesRoute(vm, onBack = { navController.popBackStack() })
         }
         composable(STAFF_REQUESTS) {
-            val vm: StaffRequestsViewModel = viewModel(factory = viewModelFactory {
-                initializer { StaffRequestsViewModel(container.staffFeatureFactory.repository, name, userId) }
-            })
+            val vm: StaffRequestsViewModel =
+                viewModel(
+                    factory =
+                        viewModelFactory {
+                            initializer {
+                                StaffRequestsViewModel(container.staffFeatureFactory.repository, name, userId)
+                            }
+                        }
+                )
             StaffRequestsRoute(vm, onBack = { navController.popBackStack() })
         }
         composable(STAFF_ROOMS) {
-            val vm: RoomStatusViewModel = viewModel(factory = viewModelFactory {
-                initializer { RoomStatusViewModel(container.staffFeatureFactory.repository) }
-            })
+            val vm: RoomStatusViewModel =
+                viewModel(
+                    factory =
+                        viewModelFactory {
+                            initializer { RoomStatusViewModel(container.staffFeatureFactory.repository) }
+                        }
+                )
             RoomStatusRoute(
                 viewModel = vm,
                 onOpenCleaningRequests = { navController.navigate(STAFF_REQUESTS) },
                 onBack = { navController.popBackStack() },
             )
         }
-        composable(STAFF_CHECK_IN, arguments = listOf(navArgument("bookingId") { type = NavType.StringType })) { entry ->
+        composable(STAFF_CHECK_IN, arguments = listOf(navArgument("bookingId") { type = NavType.StringType })) { entry
+            ->
             val id = entry.arguments?.getString("bookingId").orEmpty()
-            val vm: CheckInViewModel = viewModel(factory = viewModelFactory {
-                initializer { CheckInViewModel(id, container.staffFeatureFactory.repository) }
-            })
+            val vm: CheckInViewModel =
+                viewModel(
+                    factory =
+                        viewModelFactory {
+                            initializer { CheckInViewModel(id, container.staffFeatureFactory.repository) }
+                        }
+                )
             CheckInRoute(
                 viewModel = vm,
                 onBack = { navController.popBackStack() },
@@ -108,20 +136,29 @@ fun NavGraphBuilder.staffGraph(
         }
         composable(STAFF_INVOICE, arguments = listOf(navArgument("bookingId") { type = NavType.StringType })) { entry ->
             val id = entry.arguments?.getString("bookingId").orEmpty()
-            val vm: InvoiceViewModel = viewModel(factory = viewModelFactory {
-                initializer { InvoiceViewModel(id, container.staffFeatureFactory.repository) }
-            })
+            val vm: InvoiceViewModel =
+                viewModel(
+                    factory =
+                        viewModelFactory {
+                            initializer { InvoiceViewModel(id, container.staffFeatureFactory.repository) }
+                        }
+                )
             InvoiceRoute(
                 viewModel = vm,
                 onCheckOut = { navController.navigate(staffCheckOut(id)) },
                 onBack = { navController.popBackStack() },
             )
         }
-        composable(STAFF_CHECK_OUT, arguments = listOf(navArgument("bookingId") { type = NavType.StringType })) { entry ->
+        composable(STAFF_CHECK_OUT, arguments = listOf(navArgument("bookingId") { type = NavType.StringType })) { entry
+            ->
             val id = entry.arguments?.getString("bookingId").orEmpty()
-            val vm: CheckOutViewModel = viewModel(factory = viewModelFactory {
-                initializer { CheckOutViewModel(id, container.staffFeatureFactory.repository) }
-            })
+            val vm: CheckOutViewModel =
+                viewModel(
+                    factory =
+                        viewModelFactory {
+                            initializer { CheckOutViewModel(id, container.staffFeatureFactory.repository) }
+                        }
+                )
             CheckOutRoute(
                 viewModel = vm,
                 onNavigateToInvoice = { navController.popBackStack() },

@@ -2,14 +2,11 @@ package org.mobile.resort.services.data
 
 import kotlinx.serialization.Serializable
 
-@Serializable
-data class ServiceListDto(val items: List<ServiceDto>)
+@Serializable data class ServiceListDto(val items: List<ServiceDto>)
 
-@Serializable
-data class GuestBookingListDto(val items: List<GuestBookingDto>)
+@Serializable data class GuestBookingListDto(val items: List<GuestBookingDto>)
 
-@Serializable
-data class GuestBookingDto(val id: String, val guests: Int, val status: String)
+@Serializable data class GuestBookingDto(val id: String, val guests: Int, val status: String)
 
 @Serializable
 data class ServiceDto(
@@ -24,8 +21,7 @@ data class ServiceDto(
     val photo: String? = null,
 )
 
-@Serializable
-data class ServiceSlotListDto(val items: List<ServiceSlotDto>)
+@Serializable data class ServiceSlotListDto(val items: List<ServiceSlotDto>)
 
 @Serializable
 data class ServiceSlotDto(
@@ -44,11 +40,9 @@ data class CreateServiceBookingDto(
     val specialInstructions: String? = null,
 )
 
-@Serializable
-data class ServiceBookingListDto(val items: List<ServiceBookingDto>)
+@Serializable data class ServiceBookingListDto(val items: List<ServiceBookingDto>)
 
-@Serializable
-data class ServiceBriefDto(val id: String, val name: String)
+@Serializable data class ServiceBriefDto(val id: String, val name: String)
 
 @Serializable
 data class ServiceBookingDto(

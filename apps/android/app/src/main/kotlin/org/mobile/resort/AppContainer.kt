@@ -8,11 +8,11 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
-import org.mobile.resort.core.network.ApiClientFactory
-import org.mobile.resort.auth.data.AuthRepository
 import org.mobile.resort.admin.data.AdminFeatureFactory
+import org.mobile.resort.auth.data.AuthRepository
 import org.mobile.resort.booking.data.BookingFeatureFactory
 import org.mobile.resort.core.database.AppDatabase
+import org.mobile.resort.core.network.ApiClientFactory
 import org.mobile.resort.core.session.AndroidSecureSessionStore
 import org.mobile.resort.core.session.SessionManager
 import org.mobile.resort.explore.ExploreApi
@@ -38,7 +38,8 @@ class AppContainer(private val context: Context) {
         val token = current.accessToken ?: return
         applicationScope.launch {
             try {
-                val response = ApiClientFactory.client.post("${ApiClientFactory.baseUrl}/auth/logout") { bearerAuth(token) }
+                val response =
+                    ApiClientFactory.client.post("${ApiClientFactory.baseUrl}/auth/logout") { bearerAuth(token) }
                 if (response.status.value !in 200..299 && response.status.value != 401) {
                     Log.w("Auth", "Server session revocation was unsuccessful")
                 }

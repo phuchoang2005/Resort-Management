@@ -10,7 +10,6 @@ import org.mobile.resort.core.model.RequestStatus
 import org.mobile.resort.core.model.RoomStatus
 import org.mobile.resort.core.model.ServiceBookingStatus
 import org.mobile.resort.staff.data.DefaultStaffRepository
-import org.mobile.resort.staff.data.StaffFeatureFactory
 
 class DefaultStaffRepositoryTest {
 
@@ -99,18 +98,28 @@ class DefaultStaffRepositoryTest {
         val repo = DefaultStaffRepository()
 
         assertTrue(
-            repo.submitCustomServiceOffer(
-                requestId = "csr-001",
-                description = "BBQ bãi biển trọn gói",
-                startsAt = "2026-10-20T18:30:00+07:00",
-                priceVnd = 2200000L,
-                expiresAt = "2026-10-20T12:00:00+07:00",
-            ).isSuccess
+            repo
+                .submitCustomServiceOffer(
+                    requestId = "csr-001",
+                    description = "BBQ bãi biển trọn gói",
+                    startsAt = "2026-10-20T18:30:00+07:00",
+                    priceVnd = 2200000L,
+                    expiresAt = "2026-10-20T12:00:00+07:00",
+                )
+                .isSuccess
         )
         assertEquals(CustomServiceStatus.OFFERED, repo.customServiceRequests.value.first { it.id == "csr-001" }.status)
         // Không gửi offer lần 2 cho yêu cầu đã OFFERED
         assertTrue(
-            repo.submitCustomServiceOffer("csr-001", "Khác", "2026-10-20T19:00:00+07:00", 1000L, "2026-10-20T12:00:00+07:00").isFailure
+            repo
+                .submitCustomServiceOffer(
+                    "csr-001",
+                    "Khác",
+                    "2026-10-20T19:00:00+07:00",
+                    1000L,
+                    "2026-10-20T12:00:00+07:00",
+                )
+                .isFailure
         )
         // Không từ chối yêu cầu đã ACCEPTED
         assertTrue(repo.declineCustomServiceRequest("csr-003", "Hết chỗ").isFailure)

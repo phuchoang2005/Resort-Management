@@ -29,11 +29,12 @@ internal fun AuthHeader(welcome: String) {
             modifier = Modifier.matchParentSize(),
             contentScale = ContentScale.Crop,
         )
-        val scrim = Brush.verticalGradient(
-            0f to Color.Transparent,
-            0.5f to Color.Black.copy(alpha = 0.6f),
-            1f to Color.Black.copy(alpha = 0.8f),
-        )
+        val scrim =
+            Brush.verticalGradient(
+                0f to Color.Transparent,
+                0.5f to Color.Black.copy(alpha = 0.6f),
+                1f to Color.Black.copy(alpha = 0.8f),
+            )
         Box(Modifier.matchParentSize().background(scrim))
         Column(Modifier.align(Alignment.BottomStart).padding(16.dp)) {
             Text("Resort", style = MaterialTheme.typography.headlineLarge, color = Color.White)

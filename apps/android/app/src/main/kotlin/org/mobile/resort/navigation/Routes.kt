@@ -38,20 +38,31 @@ internal const val MESSAGING_INBOX = "messaging"
 internal const val MESSAGING_STAY_INBOX = "messaging/stay/{bookingId}"
 internal const val MESSAGING_THREAD = "messaging/{conversationId}"
 
-fun graphFor(session: Session?): String = when (session?.role) {
-    null -> LOGIN
-    Role.GUEST -> GUEST
-    Role.STAFF -> STAFF
-    Role.ADMIN -> ADMIN
-}
+fun graphFor(session: Session?): String =
+    when (session?.role) {
+        null -> LOGIN
+        Role.GUEST -> GUEST
+        Role.STAFF -> STAFF
+        Role.ADMIN -> ADMIN
+    }
 
 internal fun guestRequest(bookingId: String, requestId: String) = "guest_requests/$bookingId/$requestId"
-internal fun createGuestRequest(bookingId: String, transfer: Boolean) = "guest_requests/create?bookingId=$bookingId&transfer=$transfer"
+
+internal fun createGuestRequest(bookingId: String, transfer: Boolean) =
+    "guest_requests/create?bookingId=$bookingId&transfer=$transfer"
+
 internal fun stayMessagingInbox(bookingId: String) = "messaging/stay/$bookingId"
+
 internal fun stayDetail(id: String) = "guest_stays/$id"
+
 internal fun guestPlace(id: String) = "guest/explore/places/$id"
+
 internal fun stayInvoice(id: String) = "guest_stays/$id/invoice"
+
 internal fun staffCheckIn(id: String) = "staff/bookings/$id/check-in"
+
 internal fun staffInvoice(id: String) = "staff/bookings/$id/invoice"
+
 internal fun staffCheckOut(id: String) = "staff/bookings/$id/check-out"
+
 internal fun messagingThread(id: String) = "messaging/$id"

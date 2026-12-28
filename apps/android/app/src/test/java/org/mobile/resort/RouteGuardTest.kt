@@ -13,8 +13,7 @@ import org.mobile.resort.navigation.graphFor
 class RouteGuardTest {
     private fun session(role: Role) = Session("id", "Name", role)
 
-    @Test
-    fun noSessionGoesToLogin() = assertEquals(LOGIN, graphFor(null))
+    @Test fun noSessionGoesToLogin() = assertEquals(LOGIN, graphFor(null))
 
     @Test
     fun eachRoleGoesToItsOwnGraph() {

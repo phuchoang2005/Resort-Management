@@ -6,7 +6,9 @@ data class ServiceGuestDemoContext(
     val invoiceFullyPaid: Boolean = false,
     val bookingGuests: Int = 4,
 ) {
-    init { require(bookingGuests > 0) }
+    init {
+        require(bookingGuests > 0)
+    }
 
     companion object {
         const val SAMPLE_BOOKING_ID = "30000000-0000-4000-8000-000000000001"

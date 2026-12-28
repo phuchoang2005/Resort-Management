@@ -34,11 +34,18 @@ class DefaultStaffRepository : StaffRepository {
     override val customServiceRequests: StateFlow<List<StaffCustomServiceItem>> = _customServiceRequests.asStateFlow()
 
     override suspend fun loadBookings(): Result<List<StaffBookingItem>> = Result.success(_bookings.value)
+
     override suspend fun loadRooms(): Result<List<StaffRoomItem>> = Result.success(_rooms.value)
+
     override suspend fun loadServiceBookings(): Result<List<StaffServiceItem>> = Result.success(_serviceBookings.value)
+
     override suspend fun loadRequests(): Result<List<StaffRequestItem>> = Result.success(_requests.value)
+
     override suspend fun loadCustomServiceRequests(status: CustomServiceStatus?): Result<List<StaffCustomServiceItem>> =
-        Result.success(status?.let { target -> _customServiceRequests.value.filter { it.status == target } } ?: _customServiceRequests.value)
+        Result.success(
+            status?.let { target -> _customServiceRequests.value.filter { it.status == target } }
+                ?: _customServiceRequests.value
+        )
 
     override suspend fun loadInvoice(bookingId: String): Result<StaffInvoiceItem> = runCatching {
         invoices[bookingId] ?: throw IllegalArgumentException("Không tìm thấy hóa đơn cho booking $bookingId")
@@ -49,8 +56,7 @@ class DefaultStaffRepository : StaffRepository {
         buildCheckOutItem(booking)
     }
 
-    override fun findBooking(bookingId: String): StaffBookingItem? =
-        _bookings.value.firstOrNull { it.id == bookingId }
+    override fun findBooking(bookingId: String): StaffBookingItem? = _bookings.value.firstOrNull { it.id == bookingId }
 
     override fun findRoomByNumber(roomNumber: String): StaffRoomItem? =
         _rooms.value.firstOrNull { it.number == roomNumber }
@@ -58,7 +64,9 @@ class DefaultStaffRepository : StaffRepository {
     override suspend fun checkIn(bookingId: String): Result<StaffBookingItem> = runCatching {
         val booking = findBooking(bookingId) ?: throw IllegalArgumentException("Không tìm thấy booking $bookingId")
         check(booking.status == BookingStatus.CONFIRMED) { "Chỉ có thể check-in đặt phòng đang CONFIRMED" }
-        val room = findRoomByNumber(booking.roomNumber) ?: throw IllegalStateException("Không tìm thấy phòng ${booking.roomNumber}")
+        val room =
+            findRoomByNumber(booking.roomNumber)
+                ?: throw IllegalStateException("Không tìm thấy phòng ${booking.roomNumber}")
         check(room.status == RoomStatus.AVAILABLE) { "Phòng ${room.number} chưa sẵn sàng (${room.status})" }
 
         val updatedBooking = booking.copy(status = BookingStatus.CHECKED_IN)
@@ -69,7 +77,8 @@ class DefaultStaffRepository : StaffRepository {
 
     override suspend fun recordPayment(bookingId: String, method: String): Result<StaffInvoiceItem> = runCatching {
         require(method == "CASH" || method == "TRANSFER") { "Phương thức thanh toán không hợp lệ: $method" }
-        val invoice = invoices[bookingId] ?: throw IllegalArgumentException("Không tìm thấy hóa đơn cho booking $bookingId")
+        val invoice =
+            invoices[bookingId] ?: throw IllegalArgumentException("Không tìm thấy hóa đơn cho booking $bookingId")
         check(invoice.balanceVnd > 0L) { "Hóa đơn đã được thanh toán đủ trước đó" }
 
         val paid = invoice.copy(paidVnd = invoice.totalVnd, balanceVnd = 0L)
@@ -93,54 +102,71 @@ class DefaultStaffRepository : StaffRepository {
     }
 
     override suspend fun completeService(serviceBookingId: String): Result<StaffServiceItem> = runCatching {
-        val item = _serviceBookings.value.firstOrNull { it.id == serviceBookingId }
-            ?: throw IllegalArgumentException("Không tìm thấy dịch vụ $serviceBookingId")
+        val item =
+            _serviceBookings.value.firstOrNull { it.id == serviceBookingId }
+                ?: throw IllegalArgumentException("Không tìm thấy dịch vụ $serviceBookingId")
         check(item.status == ServiceBookingStatus.BOOKED) { "Chỉ hoàn thành được dịch vụ đang BOOKED" }
         val updated = item.copy(status = ServiceBookingStatus.DONE)
         _serviceBookings.replaceWhere({ it.id == serviceBookingId }) { updated }
         updated
     }
 
-    override suspend fun cancelService(serviceBookingId: String, reason: String): Result<StaffServiceItem> = runCatching {
-        require(reason.isNotBlank()) { "Cần nhập lý do hủy dịch vụ" }
-        val item = _serviceBookings.value.firstOrNull { it.id == serviceBookingId }
-            ?: throw IllegalArgumentException("Không tìm thấy dịch vụ $serviceBookingId")
-        check(item.status == ServiceBookingStatus.BOOKED) { "Chỉ hủy được dịch vụ đang chờ" }
-        val updated = item.copy(status = ServiceBookingStatus.CANCELLED)
-        _serviceBookings.replaceWhere({ it.id == serviceBookingId }) { updated }
-        updated
-    }
+    override suspend fun cancelService(serviceBookingId: String, reason: String): Result<StaffServiceItem> =
+        runCatching {
+            require(reason.isNotBlank()) { "Cần nhập lý do hủy dịch vụ" }
+            val item =
+                _serviceBookings.value.firstOrNull { it.id == serviceBookingId }
+                    ?: throw IllegalArgumentException("Không tìm thấy dịch vụ $serviceBookingId")
+            check(item.status == ServiceBookingStatus.BOOKED) { "Chỉ hủy được dịch vụ đang chờ" }
+            val updated = item.copy(status = ServiceBookingStatus.CANCELLED)
+            _serviceBookings.replaceWhere({ it.id == serviceBookingId }) { updated }
+            updated
+        }
 
     override suspend fun claimRequest(requestId: String, staffName: String): Result<StaffRequestItem> = runCatching {
         require(staffName.isNotBlank()) { "Tên nhân viên tiếp nhận không được trống" }
-        val item = _requests.value.firstOrNull { it.id == requestId }
-            ?: throw IllegalArgumentException("Không tìm thấy yêu cầu $requestId")
+        val item =
+            _requests.value.firstOrNull { it.id == requestId }
+                ?: throw IllegalArgumentException("Không tìm thấy yêu cầu $requestId")
         check(item.status == RequestStatus.NEW) { "Yêu cầu đã được tiếp nhận hoặc xử lý" }
         val updated = item.copy(status = RequestStatus.IN_PROGRESS, assignedStaff = staffName)
         _requests.replaceWhere({ it.id == requestId }) { updated }
         updated
     }
 
-    override suspend fun completeRequest(requestId: String, resolutionNote: String?): Result<StaffRequestItem> = runCatching {
-        val item = _requests.value.firstOrNull { it.id == requestId }
-            ?: throw IllegalArgumentException("Không tìm thấy yêu cầu $requestId")
-        check(item.status == RequestStatus.IN_PROGRESS) { "Yêu cầu phải ở trạng thái IN_PROGRESS trước khi hoàn tất" }
-        val updated = item.copy(status = RequestStatus.DONE, resolutionNote = resolutionNote?.trim()?.takeIf { it.isNotEmpty() })
-        _requests.replaceWhere({ it.id == requestId }) { updated }
-        if (item.title.startsWith(CLEANING_PREFIX, ignoreCase = true)) {
-            _rooms.replaceWhere({ it.number == item.roomNumber && it.status == RoomStatus.DIRTY }) {
-                it.copy(status = RoomStatus.AVAILABLE)
+    override suspend fun completeRequest(requestId: String, resolutionNote: String?): Result<StaffRequestItem> =
+        runCatching {
+            val item =
+                _requests.value.firstOrNull { it.id == requestId }
+                    ?: throw IllegalArgumentException("Không tìm thấy yêu cầu $requestId")
+            check(item.status == RequestStatus.IN_PROGRESS) {
+                "Yêu cầu phải ở trạng thái IN_PROGRESS trước khi hoàn tất"
             }
+            val updated =
+                item.copy(
+                    status = RequestStatus.DONE,
+                    resolutionNote = resolutionNote?.trim()?.takeIf { it.isNotEmpty() },
+                )
+            _requests.replaceWhere({ it.id == requestId }) { updated }
+            if (item.title.startsWith(CLEANING_PREFIX, ignoreCase = true)) {
+                _rooms.replaceWhere({ it.number == item.roomNumber && it.status == RoomStatus.DIRTY }) {
+                    it.copy(status = RoomStatus.AVAILABLE)
+                }
+            }
+            updated
         }
-        updated
-    }
 
     override suspend fun declineRequest(requestId: String, reason: String): Result<StaffRequestItem> = runCatching {
         require(reason.isNotBlank()) { "Cần nhập lý do từ chối" }
-        val item = _requests.value.firstOrNull { it.id == requestId }
-            ?: throw IllegalArgumentException("Không tìm thấy yêu cầu $requestId")
-        check(item.status == RequestStatus.NEW || item.status == RequestStatus.IN_PROGRESS) { "Không thể từ chối yêu cầu đã kết thúc" }
-        check(!item.title.startsWith(CLEANING_PREFIX, ignoreCase = true)) { "Không thể từ chối yêu cầu dọn phòng sau check-out" }
+        val item =
+            _requests.value.firstOrNull { it.id == requestId }
+                ?: throw IllegalArgumentException("Không tìm thấy yêu cầu $requestId")
+        check(item.status == RequestStatus.NEW || item.status == RequestStatus.IN_PROGRESS) {
+            "Không thể từ chối yêu cầu đã kết thúc"
+        }
+        check(!item.title.startsWith(CLEANING_PREFIX, ignoreCase = true)) {
+            "Không thể từ chối yêu cầu dọn phòng sau check-out"
+        }
         val updated = item.copy(status = RequestStatus.DECLINED)
         _requests.replaceWhere({ it.id == requestId }) { updated }
         updated
@@ -158,24 +184,30 @@ class DefaultStaffRepository : StaffRepository {
         require(priceVnd >= 0L) { "Giá trọn gói không được âm" }
         require(startsAt.isNotBlank()) { "Cần nhập thời gian bắt đầu" }
         require(expiresAt.isNotBlank()) { "Cần nhập hạn phản hồi" }
-        val item = _customServiceRequests.value.firstOrNull { it.id == requestId }
-            ?: throw IllegalArgumentException("Không tìm thấy yêu cầu dịch vụ riêng $requestId")
+        val item =
+            _customServiceRequests.value.firstOrNull { it.id == requestId }
+                ?: throw IllegalArgumentException("Không tìm thấy yêu cầu dịch vụ riêng $requestId")
         check(item.status == CustomServiceStatus.PENDING_REVIEW) {
             "Chỉ gửi được phương án cho yêu cầu đang PENDING_REVIEW"
         }
-        val updated = item.copy(
-            status = CustomServiceStatus.OFFERED,
-            offer = StaffCustomServiceOffer(desc, startsAt.trim(), priceVnd, expiresAt.trim()),
-        )
+        val updated =
+            item.copy(
+                status = CustomServiceStatus.OFFERED,
+                offer = StaffCustomServiceOffer(desc, startsAt.trim(), priceVnd, expiresAt.trim()),
+            )
         _customServiceRequests.replaceWhere({ it.id == requestId }) { updated }
         updated
     }
 
-    override suspend fun declineCustomServiceRequest(requestId: String, reason: String): Result<StaffCustomServiceItem> = runCatching {
+    override suspend fun declineCustomServiceRequest(
+        requestId: String,
+        reason: String,
+    ): Result<StaffCustomServiceItem> = runCatching {
         val trimmed = reason.trim()
         require(trimmed.isNotEmpty() && trimmed.length <= 500) { "Lý do từ chối phải từ 1 đến 500 ký tự" }
-        val item = _customServiceRequests.value.firstOrNull { it.id == requestId }
-            ?: throw IllegalArgumentException("Không tìm thấy yêu cầu dịch vụ riêng $requestId")
+        val item =
+            _customServiceRequests.value.firstOrNull { it.id == requestId }
+                ?: throw IllegalArgumentException("Không tìm thấy yêu cầu dịch vụ riêng $requestId")
         check(item.status == CustomServiceStatus.PENDING_REVIEW || item.status == CustomServiceStatus.OFFERED) {
             "Chỉ từ chối được yêu cầu đang PENDING_REVIEW hoặc OFFERED"
         }
@@ -185,8 +217,9 @@ class DefaultStaffRepository : StaffRepository {
     }
 
     override suspend fun changeRoomStatus(roomId: String, newStatus: RoomStatus): Result<StaffRoomItem> = runCatching {
-        val room = _rooms.value.firstOrNull { it.id == roomId }
-            ?: throw IllegalArgumentException("Không tìm thấy phòng $roomId")
+        val room =
+            _rooms.value.firstOrNull { it.id == roomId }
+                ?: throw IllegalArgumentException("Không tìm thấy phòng $roomId")
         check(isValidRoomTransition(room.status, newStatus)) {
             "Không thể chuyển trạng thái phòng từ ${room.status} sang $newStatus"
         }
@@ -209,7 +242,7 @@ class DefaultStaffRepository : StaffRepository {
             checkOutDate = booking.checkOutDate,
             totalVnd = invoice?.totalVnd ?: booking.totalAmountVnd,
             paidVnd = invoice?.paidVnd ?: 0L,
-            pendingServicesCount = pendingServicesForRoom(booking.roomNumber)
+            pendingServicesCount = pendingServicesForRoom(booking.roomNumber),
         )
     }
 
@@ -217,35 +250,38 @@ class DefaultStaffRepository : StaffRepository {
         _serviceBookings.value.count { it.roomNumber == roomNumber && it.status == ServiceBookingStatus.BOOKED }
 
     private fun ensureSingleCleaningRequest(booking: StaffBookingItem) {
-        val hasOpenCleaning = _requests.value.any {
-            it.roomNumber == booking.roomNumber &&
-                it.title.startsWith(CLEANING_PREFIX, ignoreCase = true) &&
-                (it.status == RequestStatus.NEW || it.status == RequestStatus.IN_PROGRESS)
-        }
+        val hasOpenCleaning =
+            _requests.value.any {
+                it.roomNumber == booking.roomNumber &&
+                    it.title.startsWith(CLEANING_PREFIX, ignoreCase = true) &&
+                    (it.status == RequestStatus.NEW || it.status == RequestStatus.IN_PROGRESS)
+            }
         if (hasOpenCleaning) return
-        val newRequest = StaffRequestItem(
-            id = "req-clean-${booking.roomNumber}",
-            title = "$CLEANING_PREFIX ${booking.roomNumber} sau check-out",
-            guestName = booking.guestName,
-            roomNumber = booking.roomNumber,
-            createdAt = "Vừa xong",
-            note = "Tự động tạo khi hoàn tất check-out ${booking.code}",
-            assignedStaff = null,
-            status = RequestStatus.NEW
-        )
+        val newRequest =
+            StaffRequestItem(
+                id = "req-clean-${booking.roomNumber}",
+                title = "$CLEANING_PREFIX ${booking.roomNumber} sau check-out",
+                guestName = booking.guestName,
+                roomNumber = booking.roomNumber,
+                createdAt = "Vừa xong",
+                note = "Tự động tạo khi hoàn tất check-out ${booking.code}",
+                assignedStaff = null,
+                status = RequestStatus.NEW,
+            )
         _requests.update { listOf(newRequest) + it }
     }
 
-    private fun isValidRoomTransition(from: RoomStatus, to: RoomStatus): Boolean = when (from) {
-        RoomStatus.DIRTY -> false
-        RoomStatus.AVAILABLE -> to == RoomStatus.MAINTENANCE
-        RoomStatus.MAINTENANCE -> to == RoomStatus.AVAILABLE
-        RoomStatus.OCCUPIED -> false
-    }
+    private fun isValidRoomTransition(from: RoomStatus, to: RoomStatus): Boolean =
+        when (from) {
+            RoomStatus.DIRTY -> false
+            RoomStatus.AVAILABLE -> to == RoomStatus.MAINTENANCE
+            RoomStatus.MAINTENANCE -> to == RoomStatus.AVAILABLE
+            RoomStatus.OCCUPIED -> false
+        }
 
     private inline fun <T> MutableStateFlow<List<T>>.replaceWhere(
         crossinline predicate: (T) -> Boolean,
-        crossinline transform: (T) -> T
+        crossinline transform: (T) -> T,
     ) {
         update { list -> list.map { if (predicate(it)) transform(it) else it } }
     }

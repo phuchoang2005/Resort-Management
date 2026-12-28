@@ -21,34 +21,31 @@ fun StaffServicesFilterRow(
     bookedCount: Int,
     doneCount: Int,
     cancelledCount: Int,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .horizontalScroll(rememberScrollState())
-            .padding(vertical = 4.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
+        modifier = modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(vertical = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         FilterChip(
             selected = selectedFilter == null,
             onClick = { onFilterSelected(null) },
-            label = { Text("Tất cả ($totalCount)") }
+            label = { Text("Tất cả ($totalCount)") },
         )
         FilterChip(
             selected = selectedFilter == ServiceBookingStatus.BOOKED,
             onClick = { onFilterSelected(ServiceBookingStatus.BOOKED) },
-            label = { Text("Chờ phục vụ ($bookedCount)") }
+            label = { Text("Chờ phục vụ ($bookedCount)") },
         )
         FilterChip(
             selected = selectedFilter == ServiceBookingStatus.DONE,
             onClick = { onFilterSelected(ServiceBookingStatus.DONE) },
-            label = { Text("Đã xong ($doneCount)") }
+            label = { Text("Đã xong ($doneCount)") },
         )
         FilterChip(
             selected = selectedFilter == ServiceBookingStatus.CANCELLED,
             onClick = { onFilterSelected(ServiceBookingStatus.CANCELLED) },
-            label = { Text("Đã hủy ($cancelledCount)") }
+            label = { Text("Đã hủy ($cancelledCount)") },
         )
     }
 }

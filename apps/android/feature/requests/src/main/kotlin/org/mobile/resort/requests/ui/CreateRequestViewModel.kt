@@ -5,6 +5,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import java.time.Clock
+import java.time.DateTimeException
+import java.time.LocalDate
+import java.time.LocalTime
+import java.time.format.DateTimeFormatter
+import java.util.UUID
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -15,12 +21,6 @@ import org.mobile.resort.core.network.dto.TransferDto
 import org.mobile.resort.requests.data.RequestRepository
 import org.mobile.resort.requests.data.RequestValidationException
 import org.mobile.resort.requests.data.resortZone
-import java.time.Clock
-import java.time.DateTimeException
-import java.time.LocalDate
-import java.time.LocalTime
-import java.time.format.DateTimeFormatter
-import java.util.UUID
 
 class CreateRequestViewModel(
     private val repository: RequestRepository,
@@ -33,6 +33,7 @@ class CreateRequestViewModel(
 
     var uiState by mutableStateOf(CreateRequestUiState(type = initialType))
         private set
+
     private var pending: Pending? = null
     private var loading: Job? = null
     private var loadingPlaces: Job? = null
@@ -49,8 +50,13 @@ class CreateRequestViewModel(
             try {
                 val bookings = repository.stayingBookings()
                 val selected = uiState.selectedBookingId ?: preferredBookingId
-                uiState = uiState.copy(isLoading = false, bookings = bookings,
-                    selectedBookingId = bookings.firstOrNull { it.id == selected }?.id ?: bookings.firstOrNull()?.id)
+                uiState =
+                    uiState.copy(
+                        isLoading = false,
+                        bookings = bookings,
+                        selectedBookingId =
+                            bookings.firstOrNull { it.id == selected }?.id ?: bookings.firstOrNull()?.id,
+                    )
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Exception) {
@@ -65,8 +71,12 @@ class CreateRequestViewModel(
         loadingPlaces = viewModelScope.launch {
             try {
                 val places = repository.places()
-                uiState = uiState.copy(places = places, isLoadingPlaces = false,
-                    placesError = if (places.size < 2) "Hiện chưa có đủ điểm hoạt động để yêu cầu xe." else null)
+                uiState =
+                    uiState.copy(
+                        places = places,
+                        isLoadingPlaces = false,
+                        placesError = if (places.size < 2) "Hiện chưa có đủ điểm hoạt động để yêu cầu xe." else null,
+                    )
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Exception) {
@@ -96,12 +106,13 @@ class CreateRequestViewModel(
 
     fun submit() {
         if (uiState.isSaving || uiState.created != null) return
-        val intent = try {
-            pending ?: newIntent()
-        } catch (error: RequestValidationException) {
-            uiState = uiState.copy(errorMessage = requestError(error))
-            return
-        }
+        val intent =
+            try {
+                pending ?: newIntent()
+            } catch (error: RequestValidationException) {
+                uiState = uiState.copy(errorMessage = requestError(error))
+                return
+            }
         pending = intent
         uiState = uiState.copy(isSaving = true, errorMessage = null)
         viewModelScope.launch {
@@ -113,12 +124,19 @@ class CreateRequestViewModel(
                 throw error
             } catch (error: Exception) {
                 // A transport or server failure can happen after the create transaction commits.
-                val rejected = error is ApiException && (
-                    error.code in setOf("VALIDATION_ERROR", "INVALID_STATE", "IDEMPOTENCY_KEY_REUSED", "FORBIDDEN", "NOT_FOUND") ||
-                        error.code.startsWith("HTTP_4") && error.code != "HTTP_429"
-                    )
+                val rejected =
+                    error is ApiException &&
+                        (error.code in
+                            setOf(
+                                "VALIDATION_ERROR",
+                                "INVALID_STATE",
+                                "IDEMPOTENCY_KEY_REUSED",
+                                "FORBIDDEN",
+                                "NOT_FOUND",
+                            ) || error.code.startsWith("HTTP_4") && error.code != "HTTP_429")
                 if (rejected) pending = null
-                uiState = uiState.copy(isSaving = false, retryPending = pending != null, errorMessage = requestError(error))
+                uiState =
+                    uiState.copy(isSaving = false, retryPending = pending != null, errorMessage = requestError(error))
             }
         }
     }
@@ -142,13 +160,15 @@ class CreateRequestViewModel(
         if (from == to || uiState.places.none { it.id == from } || uiState.places.none { it.id == to }) {
             invalid("Điểm đón và điểm đến phải khác nhau và đang hoạt động.")
         }
-        val pickup = try {
-            LocalDate.parse(draft.date).atTime(LocalTime.parse(draft.time)).atZone(resortZone).toOffsetDateTime()
-        } catch (_: DateTimeException) {
-            invalid("Chọn ngày và giờ đón.")
-        }
+        val pickup =
+            try {
+                LocalDate.parse(draft.date).atTime(LocalTime.parse(draft.time)).atZone(resortZone).toOffsetDateTime()
+            } catch (_: DateTimeException) {
+                invalid("Chọn ngày và giờ đón.")
+            }
         if (!pickup.toInstant().isAfter(clock.instant())) invalid("Giờ đón phải ở tương lai.")
-        val passengers = draft.passengers.toIntOrNull()?.takeIf { it > 0 } ?: invalid("Số khách phải là số nguyên dương.")
+        val passengers =
+            draft.passengers.toIntOrNull()?.takeIf { it > 0 } ?: invalid("Số khách phải là số nguyên dương.")
         val luggage = draft.luggageNote.trim().takeIf { it.isNotEmpty() }
         if (luggage != null && luggage.codePoints().count() > 200) invalid("Ghi chú hành lý tối đa 200 ký tự.")
         return TransferDto(from, to, pickup.format(DateTimeFormatter.ISO_OFFSET_DATE_TIME), passengers, luggage)

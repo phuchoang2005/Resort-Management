@@ -19,7 +19,8 @@ import org.mobile.resort.booking.data.KtorBookingApi
 import org.mobile.resort.core.network.ApiException
 
 class KtorBookingApiTest {
-    private val bookingJson = """{"id":"b-1","code":"BK-1","guestId":"g-1","roomId":"r-1","checkIn":"2026-12-20",
+    private val bookingJson =
+        """{"id":"b-1","code":"BK-1","guestId":"g-1","roomId":"r-1","checkIn":"2026-12-20",
         "checkOut":"2026-12-22","guests":2,"status":"CONFIRMED","nightlyPriceSnapshotVnd":900000,"totalAmountVnd":1800000}"""
     private val requests = mutableListOf<HttpRequestData>()
 
@@ -28,19 +29,28 @@ class KtorBookingApiTest {
         baseUrl: () -> String = { "http://test/api/v1" },
         onUnauthorized: () -> Unit = {},
         handler: suspend MockRequestHandleScope.(HttpRequestData) -> HttpResponseData,
-    ) = KtorBookingApi(
-        client = HttpClient(MockEngine { request -> requests += request; handler(request) }),
-        baseUrl = baseUrl,
-        accessToken = { token },
-        onUnauthorized = onUnauthorized,
-    )
+    ) =
+        KtorBookingApi(
+            client =
+                HttpClient(
+                    MockEngine { request ->
+                        requests += request
+                        handler(request)
+                    }
+                ),
+            baseUrl = baseUrl,
+            accessToken = { token },
+            onUnauthorized = onUnauthorized,
+        )
 
     private fun MockRequestHandleScope.json(body: String, status: HttpStatusCode = HttpStatusCode.OK) =
         respond(body, status, headersOf("Content-Type", "application/json"))
 
     @Test
     fun searchSendsDatesAndGuestsAsQuery() = runTest {
-        val rooms = api { json("""{"items":[]}""") }
+        val rooms = api {
+            json("""{"items":[]}""")
+        }
             .searchAvailable(LocalDate.of(2026, 12, 20), LocalDate.of(2026, 12, 22), 2)
 
         val url = requests.single().url
@@ -63,7 +73,9 @@ class KtorBookingApiTest {
 
     @Test
     fun createBookingSendsTokenAndIdempotencyKey() = runTest {
-        val booking = api { json(bookingJson, HttpStatusCode.Created) }
+        val booking = api {
+            json(bookingJson, HttpStatusCode.Created)
+        }
             .createBooking(CreateBookingDto("r-1", "2026-12-20", "2026-12-22", 2), "key-1")
 
         val headers = requests.single().headers
@@ -98,7 +110,9 @@ class KtorBookingApiTest {
     @Test
     fun unauthorizedResponseNotifiesSession() = runTest {
         var loggedOut = false
-        runCatching { api(onUnauthorized = { loggedOut = true }) { json("{}", HttpStatusCode.Unauthorized) }.getMyBookings() }
+        runCatching {
+            api(onUnauthorized = { loggedOut = true }) { json("{}", HttpStatusCode.Unauthorized) }.getMyBookings()
+        }
 
         assertTrue(loggedOut)
     }

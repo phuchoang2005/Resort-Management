@@ -16,9 +16,13 @@ import org.mobile.resort.services.data.ServiceSlotDemoModel
 
 @Composable
 fun ServiceBookingOptions(
-    service: ServiceDemoModel, slot: ServiceSlotDemoModel, participants: Int,
-    instructions: String, bookingGuests: Int,
-    onParticipants: (Int) -> Unit, onInstructions: (String) -> Unit,
+    service: ServiceDemoModel,
+    slot: ServiceSlotDemoModel,
+    participants: Int,
+    instructions: String,
+    bookingGuests: Int,
+    onParticipants: (Int) -> Unit,
+    onInstructions: (String) -> Unit,
 ) {
     val limit = minOf(service.maxParticipants, slot.remaining, bookingGuests)
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -36,9 +40,12 @@ fun ServiceBookingOptions(
         }
         Text("Tối đa $limit người theo dịch vụ, lượt lưu trú và sức chứa.", style = MaterialTheme.typography.bodySmall)
         OutlinedTextField(
-            value = instructions, onValueChange = onInstructions, modifier = Modifier.fillMaxWidth(),
+            value = instructions,
+            onValueChange = onInstructions,
+            modifier = Modifier.fillMaxWidth(),
             label = { Text("Ghi chú cá nhân (không bắt buộc)") },
-            supportingText = { Text("${instructions.length}/500 ký tự") }, minLines = 2,
+            supportingText = { Text("${instructions.length}/500 ký tự") },
+            minLines = 2,
         )
     }
 }
