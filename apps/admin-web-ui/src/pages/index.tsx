@@ -1,4 +1,4 @@
-import { HomeRedirect } from '../components/admin/home-redirect';
+import { HomeRedirect } from "../components/admin/home-redirect";
 
 export default async function HomePage() {
   return <HomeRedirect />;
@@ -6,6 +6,6 @@ export default async function HomePage() {
 
 export const getConfig = async () => {
   return {
-    render: 'static',
+    render: "static",
   } as const;
 };

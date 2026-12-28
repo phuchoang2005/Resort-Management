@@ -1,6 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import fixture from "../../../../../fixtures/api/v1/demo-read-models.json";
-import { type AdminCatalog, type AdminApi, type AdminDraft, type AdminResource, type AdminRecordMap } from "../../lib/admin-api";
+import {
+  type AdminCatalog,
+  type AdminApi,
+  type AdminDraft,
+  type AdminResource,
+  type AdminRecordMap,
+} from "../../lib/admin-api";
 import { RecordModal } from "./record-modal";
 
 const catalog = cloneFixture();
@@ -46,11 +52,15 @@ function createFakeAdminApi(): AdminApi {
   const records: AdminCatalog = cloneFixture();
 
   return {
-    async places() { return []; },
+    async places() {
+      return [];
+    },
     async savePhoto() {},
     async list(resource) {
       await wait();
-      return structuredClone(records[resource]) as AdminRecordMap[typeof resource][];
+      return structuredClone(
+        records[resource],
+      ) as AdminRecordMap[typeof resource][];
     },
     async save(resource, draft, id) {
       await wait();
@@ -68,7 +78,12 @@ function cloneFixture(): AdminCatalog {
   return structuredClone({
     roomTypes: fixture.roomTypes,
     rooms: fixture.rooms,
-    services: fixture.services.map(item => ({ ...item, category: "STANDARD", meetingPlaceId: null, maxParticipants: 1 })),
+    services: fixture.services.map((item) => ({
+      ...item,
+      category: "STANDARD",
+      meetingPlaceId: null,
+      maxParticipants: 1,
+    })),
     serviceSlots: fixture.serviceSlots,
     staff: fixture.staff,
   }) as AdminCatalog;

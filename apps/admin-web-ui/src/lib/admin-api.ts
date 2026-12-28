@@ -40,7 +40,9 @@ export type AdminRecordMap = {
   staff: StaffAccount;
 };
 
-export type AdminCatalog = { [K in AdminResource]: AdminRecordMap[K][] } & { places?: { id: string; name: string }[] };
+export type AdminCatalog = { [K in AdminResource]: AdminRecordMap[K][] } & {
+  places?: { id: string; name: string }[];
+};
 export type AdminDraft = Record<string, string | number | boolean | null>;
 
 export interface AdminApi {
@@ -68,23 +70,33 @@ export function createLiveAdminApi(token: string): AdminApi {
       ...init,
       headers: {
         Authorization: `Bearer ${token}`,
-        ...(init?.body instanceof FormData ? {} : { "Content-Type": "application/json" }),
+        ...(init?.body instanceof FormData
+          ? {}
+          : { "Content-Type": "application/json" }),
         ...init?.headers,
       },
     });
-    if (response.status === 401) throw new Error("UNAUTHENTICATED: Phiên đăng nhập đã hết hạn.");
+    if (response.status === 401)
+      throw new Error("UNAUTHENTICATED: Phiên đăng nhập đã hết hạn.");
     const body: unknown = await response.json();
     if (!response.ok) {
       const parsed = parseApiError(body);
-      const prefix = response.status === 400 ? "Dữ liệu không hợp lệ" :
-        response.status === 409 ? "Không thể lưu do xung đột" : parsed.error.code;
+      const prefix =
+        response.status === 400
+          ? "Dữ liệu không hợp lệ"
+          : response.status === 409
+            ? "Không thể lưu do xung đột"
+            : parsed.error.code;
       throw new Error(`${prefix}: ${parsed.error.message}`);
     }
     return body;
   }
   return {
     async places() {
-      return parseAdminList(await call("/resort/places"), item => item as { id: string; name: string }).items;
+      return parseAdminList(
+        await call("/resort/places"),
+        (item) => item as { id: string; name: string },
+      ).items;
     },
     async list(resource) {
       const path = resourcePaths[resource];
@@ -105,13 +117,18 @@ export function createLiveAdminApi(token: string): AdminApi {
         delete payload.remaining;
         const time = String(payload.startsAt);
         if (payload.startsAt && !/(Z|[+-]\d\d:\d\d)$/.test(time))
-          payload.startsAt = (time.length === 16 ? time + ":00" : time) + "+07:00";
+          payload.startsAt =
+            (time.length === 16 ? time + ":00" : time) + "+07:00";
       }
       if (resource === "services") {
         if ("description" in draft) payload.description ||= null;
         if ("meetingPlaceId" in draft) payload.meetingPlaceId ||= null;
       }
-      if (resource === "roomTypes" && "description" in draft && !payload.description)
+      if (
+        resource === "roomTypes" &&
+        "description" in draft &&
+        !payload.description
+      )
         payload.description = null;
       return (await call(`${path}${id ? `/${id}` : ""}`, {
         method: id ? "PATCH" : "POST",
@@ -121,7 +138,10 @@ export function createLiveAdminApi(token: string): AdminApi {
     async savePhoto(resource, id, file) {
       const body = new FormData();
       body.append("file", file);
-      await call(`${resourcePaths[resource]}/${id}/photo`, { method: "POST", body });
+      await call(`${resourcePaths[resource]}/${id}/photo`, {
+        method: "POST",
+        body,
+      });
     },
   };
 }
@@ -170,7 +190,15 @@ export function emptyDraft(resource: AdminResource): AdminDraft {
     case "rooms":
       return { number: "", roomTypeId: "", status: "AVAILABLE", active: true };
     case "services":
-      return { name: "", description: "", priceVnd: 1, active: true, category: "STANDARD", maxParticipants: 1, meetingPlaceId: null };
+      return {
+        name: "",
+        description: "",
+        priceVnd: 1,
+        active: true,
+        category: "STANDARD",
+        maxParticipants: 1,
+        meetingPlaceId: null,
+      };
     case "serviceSlots":
       return {
         serviceId: "",
@@ -190,7 +218,6 @@ export function recordDraft(record: { id: string }): AdminDraft {
     values.startsAt = resortTime(values.startsAt);
   return values;
 }
-
 
 export function resortTime(iso: string) {
   const date = new Date(iso);

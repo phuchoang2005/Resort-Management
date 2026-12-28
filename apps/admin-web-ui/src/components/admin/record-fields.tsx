@@ -58,13 +58,27 @@ export function Fields({
           <TextField name="name" label="Tên dịch vụ" />{" "}
           <TextField name="description" label="Mô tả" optional />{" "}
           <NumberField name="priceVnd" label="Giá (VND)" min={1} />
-          <SelectField name="category" label="Loại dịch vụ" options={[
-            { value: "STANDARD", label: "Tiêu chuẩn" },
-            { value: "EXPERIENCE", label: "Trải nghiệm" },
-          ]} />
+          <SelectField
+            name="category"
+            label="Loại dịch vụ"
+            options={[
+              { value: "STANDARD", label: "Tiêu chuẩn" },
+              { value: "EXPERIENCE", label: "Trải nghiệm" },
+            ]}
+          />
           <NumberField name="maxParticipants" label="Số người tối đa" min={1} />
-          <Form.Item name="meetingPlaceId" label="Điểm gặp" normalize={value => value ?? null}>
-            <Select allowClear options={(catalog.places ?? []).map(place => ({ value: place.id, label: place.name }))} />
+          <Form.Item
+            name="meetingPlaceId"
+            label="Điểm gặp"
+            normalize={(value) => value ?? null}
+          >
+            <Select
+              allowClear
+              options={(catalog.places ?? []).map((place) => ({
+                value: place.id,
+                label: place.name,
+              }))}
+            />
           </Form.Item>
           {active}
         </>
@@ -87,20 +101,29 @@ export function Fields({
           >
             <Input type="datetime-local" step={1} />
           </Form.Item>{" "}
-          <NumberField name="capacity" label="Sức chứa" min={1} />{" "}
-          {active}
+          <NumberField name="capacity" label="Sức chứa" min={1} /> {active}
         </>
       );
     case "staff":
       return (
         <>
           <TextField name="fullName" label="Họ tên" />{" "}
-          {editing ? <Form.Item label="Email" name="email"><Input disabled /></Form.Item> : <>
-            <TextField name="email" label="Email" type="email" />
-            <Form.Item name="initialPassword" label="Mật khẩu ban đầu" rules={[{ required: true, min: 8 }]}>
-              <Input.Password autoComplete="new-password" />
+          {editing ? (
+            <Form.Item label="Email" name="email">
+              <Input disabled />
             </Form.Item>
-          </>}
+          ) : (
+            <>
+              <TextField name="email" label="Email" type="email" />
+              <Form.Item
+                name="initialPassword"
+                label="Mật khẩu ban đầu"
+                rules={[{ required: true, min: 8 }]}
+              >
+                <Input.Password autoComplete="new-password" />
+              </Form.Item>
+            </>
+          )}
           {active}
         </>
       );

@@ -59,7 +59,9 @@ export function RecordModal({
         try {
           await api.savePhoto(resource, saved.id, photo);
         } catch (reason) {
-          message.error(`Đã lưu nhưng chưa tải được ảnh. ${reason instanceof Error ? reason.message : ""}`);
+          message.error(
+            `Đã lưu nhưng chưa tải được ảnh. ${reason instanceof Error ? reason.message : ""}`,
+          );
           await onSaved();
           return;
         }
@@ -97,8 +99,17 @@ export function RecordModal({
       <Form form={form} layout="vertical" preserve={false}>
         <Fields editing={!!record} resource={resource} catalog={catalog} />
         {hasPhoto(resource) && (
-          <Form.Item label="Ảnh (JPEG, PNG hoặc WebP, tối đa 10 MB)" htmlFor="photo">
-            {currentPhoto && <Image src={photoUrl(currentPhoto)} alt="Ảnh hiện tại" height={120} />}
+          <Form.Item
+            label="Ảnh (JPEG, PNG hoặc WebP, tối đa 10 MB)"
+            htmlFor="photo"
+          >
+            {currentPhoto && (
+              <Image
+                src={photoUrl(currentPhoto)}
+                alt="Ảnh hiện tại"
+                height={120}
+              />
+            )}
             <input
               id="photo"
               type="file"

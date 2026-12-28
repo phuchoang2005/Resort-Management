@@ -40,7 +40,11 @@ export function CatalogClient({ resource }: { resource: AdminResource }) {
         needed.map(async (key) => [key, await api.list(key)] as const),
       );
       const places = resource === "services" ? await api.places() : [];
-      setCatalog((current) => ({ ...current, places, ...Object.fromEntries(entries) }));
+      setCatalog((current) => ({
+        ...current,
+        places,
+        ...Object.fromEntries(entries),
+      }));
     } catch (reason) {
       const msg =
         reason instanceof Error ? reason.message : "Không tải được dữ liệu.";
