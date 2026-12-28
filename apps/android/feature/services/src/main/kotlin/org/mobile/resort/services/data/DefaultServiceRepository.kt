@@ -53,9 +53,6 @@ class DefaultServiceRepository(
     } catch (error: CancellationException) {
         throw error
     } catch (error: Exception) {
-        // The server has no slot or service booking routes yet.
-        if (error is ApiException && error.code == "HTTP_404") {
-            Result.failure(ApiException(error.code, "Dịch vụ chưa nhận đặt trong app. Vui lòng liên hệ lễ tân."))
-        } else Result.failure(error)
+        Result.failure(error)
     }
 }

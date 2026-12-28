@@ -582,7 +582,7 @@
         "status": 409,
         "body": {
           "error": {
-            "code": "INVALID_STATE",
+            "code": "OFFER_EXPIRED",
             "message": "Phương án đã hết hạn.",
             "details": {}
           }

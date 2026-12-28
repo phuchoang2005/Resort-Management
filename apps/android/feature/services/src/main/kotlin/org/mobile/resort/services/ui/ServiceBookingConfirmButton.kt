@@ -48,4 +48,4 @@ private fun dateTime(value: String) = OffsetDateTime.parse(value)
     .format(DateTimeFormatter.ofPattern("dd/MM/yyyy - HH:mm"))
 
 private fun price(value: Long) =
-    "Giá: ${NumberFormat.getNumberInstance(Locale("vi", "VN")).format(value)} ₫"
+    "Giá cho cả lượt đặt: ${NumberFormat.getNumberInstance(Locale("vi", "VN")).format(value)} ₫"

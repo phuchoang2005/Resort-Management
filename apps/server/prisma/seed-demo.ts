@@ -105,6 +105,8 @@ async function seed() {
     await tx.paymentRecord.deleteMany({ where: { invoice: owned } });
     await tx.invoiceItem.deleteMany({ where: { invoice: owned } });
     await tx.invoice.deleteMany({ where: owned });
+    await tx.customServiceRequest.deleteMany({ where: owned });
+    await tx.serviceBooking.deleteMany({ where: owned });
     await tx.booking.deleteMany({ where: { id: { in: ids } } });
     await tx.room.updateMany({ where: { id: { in: used.map((b) => b.roomId) }, status: { in: ['OCCUPIED', 'DIRTY'] } }, data: { status: 'AVAILABLE' } });
 
@@ -151,7 +153,24 @@ async function seed() {
       } });
     }
 
+    // number, booking, service, participants, status, note
+    for (const [n, stay, serviceId, participants, status, specialInstructions] of [
+      [501, 102, id(34), 2, 'BOOKED', 'Mình mới tập lần đầu, nhờ giáo viên hướng dẫn kỹ.'],
+      [502, 103, id(31), 4, 'BOOKED', 'Có một bé 5 tuổi bị dị ứng tôm.'],
+    ] as const) {
+      const invoice = await tx.invoice.findUnique({ where: { bookingId: id(stay) } });
+      const slot = await tx.serviceSlot.findFirst({ where: { serviceId, startsAt: { gt: new Date() } }, orderBy: { startsAt: 'asc' }, include: { service: true } });
+      if (!invoice || !slot) continue;
+      await tx.serviceBooking.create({ data: {
+        id: id(n), bookingId: id(stay), slotId: slot.id, source: 'CATALOG', startsAt: slot.startsAt, participants, status, specialInstructions, priceSnapshotVnd: slot.service.priceVnd,
+        invoiceItem: { create: { invoiceId: invoice.id, type: 'SERVICE', referenceId: id(n), amountVnd: slot.service.priceVnd } },
+      } });
+    }
+
     if (await tx.booking.findUnique({ where: { id: id(102) } })) {
+      await tx.customServiceRequest.create({ data: {
+        id: id(601), bookingId: id(102), description: 'Bữa tối riêng hai người trên bãi biển, có nến và hoa.', participants: 2, preferredAt: new Date(`${date(1).toISOString().slice(0, 10)}T18:00:00+07:00`),
+      } });
       const chat = [
         [huong, 'Chào bạn, resort có cho mượn xe đạp không ạ?'],
         [binh.id, 'Dạ chào chị Hương, resort có xe đạp miễn phí ở sảnh lễ tân từ 6 giờ đến 18 giờ ạ.'],

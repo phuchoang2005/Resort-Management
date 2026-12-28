@@ -45,6 +45,8 @@ model User {
   requestHistory RequestHistory[]
   requestKeys    RequestKey[]
   payments       PaymentRecord[]
+  idempotencyKeys  IdempotencyKey[]
+  customOffers     CustomServiceRequest[]
 
   @@map("users")
 }
@@ -101,6 +103,8 @@ model Booking {
   invoice                 Invoice?
   conversations           Conversation[]
   requests                SupportRequest[]
+  serviceBookings         ServiceBooking[]
+  customRequests          CustomServiceRequest[]
 
   @@index([roomId, checkInDate, checkOutDate])
   @@index([guestId, createdAt])
@@ -144,6 +148,8 @@ model InvoiceItem {
   referenceId String          @map("reference_id") @db.Uuid
   amountVnd   BigInt          @map("amount_vnd")
   active      Boolean         @default(true)
+  serviceBookingId String?         @unique @map("service_booking_id") @db.Uuid
+  serviceBooking   ServiceBooking? @relation(fields: [serviceBookingId], references: [id], onDelete: Restrict)
 
   @@index([invoiceId])
   @@map("invoice_items")
@@ -161,6 +167,7 @@ model Service {
   maxParticipants  Int             @map("max_participants")
   active           Boolean         @default(true)
   slots            ServiceSlot[]
+  customRequests  CustomServiceRequest[]
 
   @@index([meetingPlaceId])
   @@map("services")
@@ -190,6 +197,7 @@ model ServiceSlot {
   startsAt  DateTime @map("starts_at") @db.Timestamptz(3)
   capacity  Int
   active    Boolean  @default(true)
+  bookings  ServiceBooking[]
 
   @@unique([serviceId, startsAt])
   @@map("service_slots")
@@ -403,4 +411,84 @@ model PaymentRecord {
 
   @@unique([recordedBy, key])
   @@map("payment_records")
+}
+
+enum ServiceBookingSource {
+  CATALOG
+  CUSTOM
+}
+
+enum ServiceBookingStatus {
+  BOOKED
+  DONE
+  CANCELLED
+}
+
+model ServiceBooking {
+  id                  String                @id @default(uuid()) @db.Uuid
+  bookingId           String                @map("booking_id") @db.Uuid
+  slotId              String?               @map("slot_id") @db.Uuid
+  source              ServiceBookingSource
+  startsAt            DateTime              @map("starts_at") @db.Timestamptz(3)
+  participants        Int
+  specialInstructions String?               @map("special_instructions") @db.VarChar(500)
+  cancelReason        String?               @map("cancel_reason") @db.VarChar(500)
+  status              ServiceBookingStatus  @default(BOOKED)
+  priceSnapshotVnd    BigInt                @map("price_snapshot_vnd")
+  createdAt           DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
+  booking             Booking               @relation(fields: [bookingId], references: [id])
+  slot                ServiceSlot?          @relation(fields: [slotId], references: [id], onDelete: Restrict)
+  invoiceItem         InvoiceItem?
+  customRequest       CustomServiceRequest?
+
+  @@index([bookingId, createdAt])
+  @@index([slotId, status])
+  @@index([status, startsAt])
+  @@map("service_bookings")
+}
+
+enum CustomServiceStatus {
+  PENDING_REVIEW
+  OFFERED
+  ACCEPTED
+  DECLINED
+  EXPIRED
+}
+
+model CustomServiceRequest {
+  id               String              @id @default(uuid()) @db.Uuid
+  bookingId        String              @map("booking_id") @db.Uuid
+  serviceId        String?             @map("service_id") @db.Uuid
+  serviceBookingId String?             @unique @map("service_booking_id") @db.Uuid
+  description      String              @db.VarChar(500)
+  preferredAt      DateTime            @map("preferred_at") @db.Timestamptz(3)
+  participants     Int
+  status           CustomServiceStatus @default(PENDING_REVIEW)
+  offerDescription String?             @map("offer_description") @db.VarChar(500)
+  offerStartsAt    DateTime?           @map("offer_starts_at") @db.Timestamptz(3)
+  offerPriceVnd    BigInt?             @map("offer_price_vnd")
+  offerExpiresAt   DateTime?           @map("offer_expires_at") @db.Timestamptz(3)
+  offeredBy        String?             @map("offered_by") @db.Uuid
+  declineReason    String?             @map("decline_reason") @db.VarChar(500)
+  createdAt        DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+  booking          Booking             @relation(fields: [bookingId], references: [id])
+  service          Service?            @relation(fields: [serviceId], references: [id], onDelete: Restrict)
+  serviceBooking   ServiceBooking?     @relation(fields: [serviceBookingId], references: [id], onDelete: Restrict)
+  staff            User?               @relation(fields: [offeredBy], references: [id], onDelete: Restrict)
+
+  @@index([bookingId, createdAt])
+  @@index([status, createdAt])
+  @@map("custom_service_requests")
+}
+
+model IdempotencyKey {
+  actorId   String @map("actor_id") @db.Uuid
+  operation String
+  key       String @db.Uuid
+  bodyHash  String @map("body_hash")
+  response  Json
+  actor     User   @relation(fields: [actorId], references: [id])
+
+  @@id([actorId, operation, key])
+  @@map("idempotency_keys")
 }

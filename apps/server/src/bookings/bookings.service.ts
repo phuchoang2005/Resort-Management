@@ -1,5 +1,5 @@
 import { requestFields } from '../requests/requests.service.js';
-import { ServiceUnavailableException, ConflictException, Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
+import { ConflictException, Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
 import { Booking, BookingStatus, InvoiceItemType, Prisma, RoomStatus } from '@prisma/client';
 import { createHash, randomBytes } from 'node:crypto';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -12,6 +12,7 @@ const err = (code: string, message: string) => ({ error: { code, message, detail
 const unavailable = () => new ConflictException(err('ROOM_UNAVAILABLE', 'Phòng không còn trống trong khoảng ngày đã chọn'));
 const reused = () => new ConflictException(err('IDEMPOTENCY_KEY_REUSED', 'Khóa đã dùng cho yêu cầu khác'));
 const missing = () => new NotFoundException(err('NOT_FOUND', 'Không tìm thấy booking'));
+const pendingServices = () => new ConflictException(err('INVALID_STATE', 'Còn dịch vụ chưa hoàn tất. Hãy hoàn thành hoặc hủy trước.'));
 const invalidCheckIn = () => new ConflictException(err('INVALID_STATE', 'Không thể nhận phòng cho booking ở trạng thái hiện tại'));
 const resortDate = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh', year: 'numeric', month: '2-digit', day: '2-digit' });
 const staffBookingInclude = { guest: { select: { fullName: true } }, room: true } satisfies Prisma.BookingInclude;
@@ -46,7 +47,7 @@ function staffBookingJson(row: Prisma.BookingGetPayload<{ include: typeof staffB
 }
 const overlap = (from: Date, to: Date): Prisma.BookingWhereInput => ({ status: { in: [BookingStatus.CONFIRMED, BookingStatus.CHECKED_IN] }, checkInDate: { lt: to }, checkOutDate: { gt: from } });
 
-async function readInvoice(db: Prisma.TransactionClient, bookingId: string) {
+export async function readInvoice(db: Prisma.TransactionClient, bookingId: string) {
   const invoice = await db.invoice.findUnique({
     where: { bookingId },
     include: {
@@ -70,16 +71,8 @@ async function readInvoice(db: Prisma.TransactionClient, bookingId: string) {
   return { invoiceId: invoice.id, result };
 }
 
-// Replace this adapter with the PB-16 Prisma model when TV3's migration lands.
 async function hasPendingServices(tx: Prisma.TransactionClient, bookingId: string) {
-  const [schema] = await tx.$queryRaw<{ ready: boolean }[]>
-    `SELECT to_regclass('service_bookings') IS NOT NULL AS ready`;
-  if (!schema.ready) throw new ServiceUnavailableException(err('SERVICE_UNAVAILABLE', 'Chưa có dữ liệu lượt dịch vụ'));
-  const [state] = await tx.$queryRaw<{ pending: boolean }[]>`
-    SELECT EXISTS (
-      SELECT 1 FROM service_bookings WHERE booking_id = ${bookingId}::uuid AND status = 'BOOKED'
-    ) AS pending`;
-  return state.pending;
+  return await tx.serviceBooking.count({ where: { bookingId, status: 'BOOKED' } }) > 0;
 }
 
 @Injectable()
@@ -165,7 +158,8 @@ export class BookingsService {
 
       const { result } = await readInvoice(tx, booking.id);
       if (result.balanceVnd > 0) throw new ConflictException(err('PAYMENT_REQUIRED', 'Hóa đơn chưa thanh toán đủ'));
-      if (result.balanceVnd !== 0 || await hasPendingServices(tx, booking.id)) throw invalid();
+      if (result.balanceVnd !== 0) throw invalid();
+      if (await hasPendingServices(tx, booking.id)) throw pendingServices();
 
       const updated = await tx.booking.update({
         where: { id },
@@ -228,7 +222,8 @@ export class BookingsService {
       if (!booking) throw missing();
       if (booking.status !== BookingStatus.CHECKED_IN) throw invalid();
       const { invoiceId, result } = await readInvoice(tx, bookingId);
-      if (result.paidVnd || result.balanceVnd <= 0 || await hasPendingServices(tx, bookingId)) throw invalid();
+      if (result.paidVnd || result.balanceVnd <= 0) throw invalid();
+      if (await hasPendingServices(tx, bookingId)) throw pendingServices();
 
       const response = { ...result, paidVnd: result.totalVnd, balanceVnd: 0 };
       await tx.paymentRecord.create({

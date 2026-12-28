@@ -22,7 +22,7 @@ class ServiceBookingDetailViewModel(private val repository: ServiceRepository) :
                     activeBookingId = bookingId
                     _state.update { it.copy(isGuestCheckedIn = context?.isCheckedIn == true) }
                     if (bookingId == null) {
-                        _state.update { it.copy(isLoading = false, bookings = emptyList(), error = "Không tìm thấy lịch sử lưu trú.") }
+                        _state.update { it.copy(isLoading = false, bookings = emptyList()) }
                     } else repository.loadBookings(bookingId).fold(
                         onSuccess = { rows -> _state.update { it.copy(bookings = rows, isLoading = false) } },
                         onFailure = { error -> _state.update { it.copy(isLoading = false, error = error.message ?: "Lỗi tải lịch sử.") } },

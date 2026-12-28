@@ -6,5 +6,5 @@ internal fun String.customServiceStatusLabel(): String = when (this) {
     "ACCEPTED" -> "Đã chấp nhận"
     "DECLINED" -> "Đã từ chối"
     "EXPIRED" -> "Đã hết hạn"
-    else -> this
+    else -> "Đang xử lý"
 }

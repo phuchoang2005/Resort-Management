@@ -412,11 +412,6 @@ describe('Phase 1 request APIs against PostgreSQL', () => {
             app,
             new DocumentBuilder().setTitle('Test').setVersion('1').build(),
         );
-        expect(
-            Object.keys(doc.paths).some((path) =>
-                path.includes('custom-service-requests'),
-            ),
-        ).toBe(false);
         const booking = doc.paths[`${prefix}/bookings/{id}/requests`];
         expect(booking.get?.responses['200']).toBeDefined();
         expect(Object.keys(booking.post?.responses ?? {})).toEqual(

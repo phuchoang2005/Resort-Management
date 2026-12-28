@@ -44,9 +44,9 @@ Trả object trực tiếp hoặc danh sách `{ items: [...] }`. Không bọc nh
 | Công khai | `GET /services` | `category?` | dịch vụ đang mở; lọc `EXPERIENCE` khi cần |
 | Công khai | `GET /services/{id}/slots?date=` | ngày | khung giờ, capacity/remaining |
 | Khách | `POST /bookings/{id}/services` | `slotId`, `participants` (mặc định 1), `specialInstructions?` | service booking + invoice item; header `Idempotency-Key` bắt buộc |
-| Khách/nhân viên | `GET /bookings/{id}/services` | — | lịch sử dịch vụ của booking |
+| Khách/nhân viên | `GET /bookings/{id}/services` | — | lịch sử dịch vụ của booking, kèm `source`, `serviceId`, `serviceName` |
 | Khách | `POST /service-bookings/{id}/cancel` | — | `CANCELLED` |
-| Nhân viên | `GET /staff/service-bookings?date=&status=` | bộ lọc tùy chọn | danh sách xử lý |
+| Nhân viên | `GET /staff/service-bookings?date=&status=` | bộ lọc tùy chọn | danh sách xử lý, kèm `guestName`, `roomNumber` |
 | Nhân viên | `POST /staff/service-bookings/{id}/complete` | — | `DONE` |
 | Nhân viên | `POST /staff/service-bookings/{id}/cancel` | `reason` | hủy `BOOKED` trước giờ bắt đầu, vô hiệu invoice item trong transaction |
 | Khách | `POST /bookings/{id}/requests` | `type`, `description`; với `TRANSFER`: `transfer {fromPlaceId,toPlaceId,requestedAt,passengers,luggageNote?}` | request `NEW`; header `Idempotency-Key` bắt buộc |
@@ -59,7 +59,7 @@ Trả object trực tiếp hoặc danh sách `{ items: [...] }`. Không bọc nh
 | Công khai | `GET /resort/places` | `category?` | địa điểm đang hiển thị, gồm tọa độ/địa chỉ/giờ mở cửa |
 | Khách | `POST /bookings/{id}/custom-service-requests` | `serviceId?`, `description`, `preferredAt`, `participants` | `PENDING_REVIEW`, chưa ghi invoice; `Idempotency-Key` bắt buộc |
 | Khách | `GET /bookings/{id}/custom-service-requests` | — | các yêu cầu và phương án của mình |
-| Nhân viên | `GET /staff/custom-service-requests?status=` | — | hàng đợi và chi tiết tùy chỉnh |
+| Nhân viên | `GET /staff/custom-service-requests?status=` | mặc định `PENDING_REVIEW` và `OFFERED` | hàng đợi, kèm `guestName`, `roomNumber` |
 | Nhân viên | `POST /staff/custom-service-requests/{id}/offer` | `description`, `startsAt`, `priceVnd`, `expiresAt` | `OFFERED`, chỉ một phương án; staff xác nhận khả năng phục vụ trước khi gửi; `Idempotency-Key` bắt buộc |
 | Nhân viên | `POST /staff/custom-service-requests/{id}/decline` | `reason` | `DECLINED` khi chưa có phương án được chấp nhận |
 | Khách | `POST /custom-service-requests/{id}/accept` | — | `ACCEPTED`, tạo một service booking + invoice item trong transaction; `Idempotency-Key` bắt buộc |
@@ -187,4 +187,4 @@ Dùng token STAFF và booking CHECKED_IN đã thu đủ, không còn lượt BOO
 1. Gọi `POST /staff/bookings/{id}/check-out` không body. Lưu `request.id` từ 200. Đối chiếu `GET /staff/requests?status=NEW` theo ID đó và `GET /staff/rooms` theo `room.id` (DIRTY).
 2. Gọi `POST /staff/requests/{id}/claim` bằng ID việc dọn. Người khác gọi `complete` nhận 403. Gọi `decline` kèm lý do trả 409 cho việc CHECKOUT.
 3. Người nhận gọi `POST /staff/requests/{id}/complete`. Tải lại `GET /staff/requests?status=DONE` và `GET /staff/rooms` để đối chiếu DONE và AVAILABLE.
-4. Nếu thiếu bảng PB-16, API trả 503 trước khi ghi. Nếu còn nợ, 409 PAYMENT_REQUIRED. Nếu trả lại phòng đã đóng, 409 INVALID_STATE và tải lại dữ liệu như hướng dẫn trên.
+4. Nếu còn lượt dịch vụ `BOOKED`, 409 INVALID_STATE. Nếu còn nợ, 409 PAYMENT_REQUIRED. Nếu trả lại phòng đã đóng, 409 INVALID_STATE và tải lại dữ liệu như hướng dẫn trên.

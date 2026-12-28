@@ -1,7 +1,7 @@
 import { BadRequestException } from '@nestjs/common';
 import { RequestStatus, RequestType } from '@prisma/client';
 import { validationError } from '../auth/auth.errors.js';
-import { objectInput, uuid } from '../request-input.js';
+import { enumValue, objectInput, offsetTime, uuid } from '../request-input.js';
 
 export function requestText(
   value: unknown,
@@ -40,9 +40,6 @@ export function requestText(
   return normalized || null;
 }
 
-const offsetDateTime =
-  /^(\d{4}-\d{2}-\d{2})T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|[+-](?:[01]\d|2[0-3]):[0-5]\d)$/;
-
 function transferInput(input: unknown) {
   const data = objectInput(input, [
     'fromPlaceId',
@@ -55,7 +52,6 @@ function transferInput(input: unknown) {
   const toPlaceId = uuid(data.toPlaceId);
   const { passengers } = data;
   if (
-    typeof data.requestedAt !== 'string' ||
     fromPlaceId === toPlaceId ||
     typeof passengers !== 'number' ||
     !Number.isInteger(passengers) ||
@@ -64,30 +60,13 @@ function transferInput(input: unknown) {
   ) {
     throw validationError();
   }
-  const match = offsetDateTime.exec(data.requestedAt);
-  const requestedAt = new Date(data.requestedAt);
-  if (!match || !Number.isFinite(requestedAt.getTime()))
-    throw validationError();
-  const localDate = new Date(`${match[1]}T00:00:00Z`);
-  if (
-    !Number.isFinite(localDate.getTime()) ||
-    !localDate.toISOString().startsWith(match[1])
-  ) {
-    throw validationError();
-  }
   return {
     fromPlaceId,
     toPlaceId,
-    requestedAt,
+    requestedAt: offsetTime(data.requestedAt),
     passengers,
     luggageNote: requestText(data.luggageNote, 'luggageNote', 200),
   };
-}
-
-function enumValue<T extends string>(value: unknown, values: readonly T[]): T {
-  const match = values.find((item) => item === value);
-  if (!match) throw validationError();
-  return match;
 }
 
 export function createRequestInput(input: unknown) {

@@ -17,11 +17,12 @@ fun ServiceCatalogScreen(
     onCategorySelected: (ServiceCategory?) -> Unit = {},
     onParticipantsChanged: (Int) -> Unit = {},
     onInstructionsChanged: (String) -> Unit = {},
+    onOpenCustom: () -> Unit = {},
 ) {
     ServiceCatalogScreenContent(
         state, onRetry, onServiceSelected, onDateSelected, onSlotSelected,
         onRetrySlots, onCreateBooking, onOpenHistory, onCategorySelected,
-        onParticipantsChanged, onInstructionsChanged,
+        onParticipantsChanged, onInstructionsChanged, onOpenCustom,
     )
 }
 

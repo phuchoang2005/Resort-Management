@@ -26,7 +26,7 @@ fun RoomActionDialog(
         )
         RoomActionType.FINISH_MAINTENANCE -> Triple(
             "Mở lại phòng sau bảo trì",
-            "Công tác bảo trì tại phòng ${room.number} đã xong. Phòng sẽ chuyển sang trạng thái Sẵn sàng (AVAILABLE).",
+            "Công tác bảo trì tại phòng ${room.number} đã xong. Phòng sẽ chuyển sang trạng thái Sẵn sàng.",
             "Mở lại phòng"
         )
     }

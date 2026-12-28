@@ -82,31 +82,33 @@ describe('admin catalog against PostgreSQL', () => {
     const created = (await create('service-slots').send(slot).expect(201)).body;
     expect(created).toMatchObject({ capacity: 6, remaining: 6, active: false });
     await create('service-slots').send(slot).expect(409);
-    const [schema] = await db.$queryRaw<{ ready: boolean }[]>
-      `SELECT to_regclass('service_bookings') IS NOT NULL AS ready`;
-    if (!schema.ready) {
-      await patch('service-slots/' + created.id).send({ capacity: 1 }).expect(503);
-      return;
-    }
     const changed = await patch('service-slots/' + created.id).send({ capacity: 5 }).expect(200);
     expect(changed.body).toMatchObject({ capacity: 5, remaining: 5 });
     expect((await list('service-slots').expect(200)).body.items).toContainEqual(changed.body);
   });
 
-  // Opt in only on a disposable database with a PB-16 slot_id/status/participants fixture.
-  it.runIf(process.env.ADMIN_SLOT_FIXTURE === '1')('waits for the booking lock and counts BOOKED and DONE only', async () => {
+  it('waits for the booking lock and counts BOOKED and DONE only', async () => {
     const service = await db.service.create({ data: { name, maxParticipants: 5, priceVnd: 100000 } });
     const slot = await db.serviceSlot.create({
       data: { serviceId: service.id, startsAt: new Date(), capacity: 6 },
     });
+    const roomType = await db.roomType.create({ data: { name, capacity: 5, nightlyPriceVnd: 100000 } });
+    const room = await db.room.create({ data: { number: randomUUID(), roomTypeId: roomType.id } });
+    const stay = await db.booking.create({ data: {
+      code: randomUUID(), guestId: '11111111-1111-4111-8111-111111111111', roomId: room.id, guests: 5,
+      checkInDate: new Date(), checkOutDate: new Date(Date.now() + 86_400_000), nightlyPriceSnapshotVnd: 100000, totalAmountVnd: 100000,
+    } });
+    const taken = { bookingId: stay.id, slotId: slot.id, source: 'CATALOG' as const, startsAt: slot.startsAt, priceSnapshotVnd: 100000 };
     const path = 'service-slots/' + slot.id;
     try {
       let reduction: Promise<request.Response> | undefined;
       await db.$transaction(async tx => {
         await tx.$queryRaw`SELECT id FROM service_slots WHERE id = ${slot.id}::uuid FOR UPDATE`;
-        await tx.$executeRaw`INSERT INTO service_bookings (slot_id, status, participants)
-          VALUES (${slot.id}::uuid, 'BOOKED', 2), (${slot.id}::uuid, 'DONE', 2),
-                 (${slot.id}::uuid, 'CANCELLED', 3)`;
+        await tx.serviceBooking.createMany({ data: [
+          { ...taken, status: 'BOOKED', participants: 2 },
+          { ...taken, status: 'DONE', participants: 2 },
+          { ...taken, status: 'CANCELLED', participants: 3 },
+        ] });
         reduction = patch(path).send({ capacity: 3 }).then(response => response);
         await vi.waitFor(async () => {
           const [state] = await tx.$queryRaw<{ waiting: boolean }[]>`
@@ -122,7 +124,10 @@ describe('admin catalog against PostgreSQL', () => {
       expect(exact.body.remaining).toBe(0);
       expect((await list('service-slots').expect(200)).body.items).toContainEqual(exact.body);
     } finally {
-      await db.$executeRaw`DELETE FROM service_bookings WHERE slot_id = ${slot.id}::uuid`;
+      await db.serviceBooking.deleteMany({ where: { slotId: slot.id } });
+      await db.booking.delete({ where: { id: stay.id } });
+      await db.room.delete({ where: { id: room.id } });
+      await db.roomType.delete({ where: { id: roomType.id } });
     }
   });
 });

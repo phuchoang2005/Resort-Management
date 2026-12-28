@@ -53,15 +53,16 @@ class StaffCustomServicesViewModel(
 
     fun openOfferDialog(item: StaffCustomServiceItem) {
         if (item.status != CustomServiceStatus.PENDING_REVIEW) return
+        val preferred = parseVietnamTime(item.preferredAt)?.toVietnamIso().orEmpty()
         _uiState.update {
             it.copy(
                 pendingItem = item,
                 dialogMode = CustomServiceDialogMode.OFFER,
                 offerForm = CustomServiceOfferForm(
                     description = item.description,
-                    startsAt = item.preferredAt,
+                    startsAt = preferred,
                     priceVndText = "",
-                    expiresAt = item.preferredAt,
+                    expiresAt = preferred,
                     capacityConfirmed = false,
                 ),
                 errorMessage = null,

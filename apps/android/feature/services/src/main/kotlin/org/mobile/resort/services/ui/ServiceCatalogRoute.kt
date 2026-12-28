@@ -1,18 +1,12 @@
 package org.mobile.resort.services.ui
 
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
-import androidx.compose.material3.Text
+import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
@@ -24,27 +18,29 @@ import org.mobile.resort.services.data.ServiceWorkflowDemoRepositoryProvider
 @Composable
 fun ServiceCatalogRoute(
     repository: ServiceRepository = ServiceWorkflowDemoRepositoryProvider.instance,
-    customServiceRepository: CustomServiceRepository? = null,
+    customServiceRepository: CustomServiceRepository,
 ) {
     val vm: ServiceCatalogViewModel = viewModel(factory = viewModelFactory {
         initializer { ServiceCatalogViewModel(repository) }
     })
     val state by vm.state.collectAsStateWithLifecycle()
+    // Staff may check the guest in while this screen is in the background.
+    LifecycleResumeEffect(vm) {
+        vm.loadGuestContext()
+        onPauseOrDispose {}
+    }
     var showHistory by remember { mutableStateOf(false) }
     var showCustom by remember { mutableStateOf(false) }
+    val closeSubScreen = { showCustom = false; showHistory = false; vm.retrySlots() }
+    BackHandler(enabled = showCustom || showHistory, onBack = closeSubScreen)
     when {
         showCustom -> CustomServiceRequestsRoute(customServiceRepository, state.selectedBookingId,
-            state.selectedServiceId, state.isGuestCheckedIn, { showCustom = false; vm.retrySlots() })
-        showHistory -> ServiceBookingDetailRoute(
-            onBack = { showHistory = false; vm.retrySlots() }, repository = repository,
-        )
-        else -> Box(Modifier.fillMaxSize()) {
-            ServiceCatalogScreen(state, { vm.loadServices(); vm.loadGuestContext() }, vm::selectService,
-                vm::selectDate, vm::selectSlot, vm::retrySlots, vm::createBooking,
-                onOpenHistory = { showHistory = true }, onCategorySelected = vm::selectCategory,
-                onParticipantsChanged = vm::selectParticipants, onInstructionsChanged = vm::updateSpecialInstructions)
-            Button(onClick = { showCustom = true },
-                modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp)) { Text("Yêu cầu riêng") }
-        }
+            state.isGuestCheckedIn, closeSubScreen)
+        showHistory -> ServiceBookingDetailRoute(onBack = closeSubScreen, repository = repository)
+        else -> ServiceCatalogScreen(state, { vm.loadServices(); vm.loadGuestContext() }, vm::selectService,
+            vm::selectDate, vm::selectSlot, vm::retrySlots, vm::createBooking,
+            onOpenHistory = { showHistory = true }, onCategorySelected = vm::selectCategory,
+            onParticipantsChanged = vm::selectParticipants, onInstructionsChanged = vm::updateSpecialInstructions,
+            onOpenCustom = { showCustom = true })
     }
 }

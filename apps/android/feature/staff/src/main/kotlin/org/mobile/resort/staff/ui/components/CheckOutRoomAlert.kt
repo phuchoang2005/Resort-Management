@@ -32,7 +32,7 @@ fun CheckOutRoomAlert(
                 color = MaterialTheme.colorScheme.primary
             )
             Text(
-                text = "Sau khi check-out, phòng sẽ tự động chuyển sang trạng thái Cần dọn dẹp (DIRTY) và tạo yêu cầu dọn phòng cho buồng phòng.",
+                text = "Sau khi check-out, phòng sẽ tự động chuyển sang trạng thái Cần dọn dẹp và tạo yêu cầu dọn phòng cho buồng phòng.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )

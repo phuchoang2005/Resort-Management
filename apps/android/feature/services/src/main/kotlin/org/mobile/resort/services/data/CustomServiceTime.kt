@@ -1,19 +1,18 @@
 package org.mobile.resort.services.data
 
-import java.time.LocalDateTime
+import java.time.LocalDate
+import java.time.LocalTime
+import java.time.OffsetDateTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
-import java.time.format.DateTimeParseException
-import java.time.format.ResolverStyle
 
 private val customServiceZone = ZoneId.of("Asia/Ho_Chi_Minh")
-private val customServiceInput = DateTimeFormatter.ofPattern("uuuu-MM-dd'T'HH:mm")
-    .withResolverStyle(ResolverStyle.STRICT)
+private val customServiceDisplay = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")
 
-fun defaultCustomServiceTime(): String = LocalDateTime.now(customServiceZone)
-    .plusDays(1).withHour(10).withMinute(0).withSecond(0).withNano(0).format(customServiceInput)
+fun defaultCustomServiceDate(): LocalDate = LocalDate.now(customServiceZone).plusDays(1)
 
-internal fun toCustomServiceOffset(value: String): String? = try {
-    LocalDateTime.parse(value, customServiceInput).atZone(customServiceZone)
-        .toOffsetDateTime().format(DateTimeFormatter.ISO_OFFSET_DATE_TIME)
-} catch (_: DateTimeParseException) { null }
+internal fun toCustomServiceOffset(date: LocalDate, time: LocalTime): String =
+    date.atTime(time).atZone(customServiceZone).format(DateTimeFormatter.ISO_OFFSET_DATE_TIME)
+
+internal fun formatCustomServiceTime(value: String): String =
+    OffsetDateTime.parse(value).atZoneSameInstant(customServiceZone).format(customServiceDisplay)
