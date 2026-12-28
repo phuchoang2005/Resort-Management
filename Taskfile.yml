@@ -59,6 +59,9 @@ tasks:
   lint:
     desc: Lint server and Android and type-check web
     deps: [server:lint, web:typecheck, android:lint]
+  format:
+    desc: Format code in all three applications
+    deps: [server:format, web:format, android:format]
   check:
     desc: Run standard checks and builds without database integration tests
     deps: [web:check, server:check, android:check]

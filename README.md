@@ -77,6 +77,7 @@ Sign in with a demo account. The password is `DemoPass123!` for all of them.
 | `task android:build` | Build the debug APK |
 | `task db:up`, `task db:down` | Start or stop PostgreSQL and keep its data |
 | `task db:migrate`, `task db:seed` | Apply migrations or add the base accounts |
+| `task format` | Format code in all three apps |
 | `task check` | Run the standard checks and builds for all three apps |
 
 Use `task server:check`, `task web:check` or `task android:check` for a single app. Database integration tests (`task server:test:db`) write and delete records, so point them at a separate database.
