@@ -1,45 +1,122 @@
 # Resort Management
 
-Run [Go Task](https://taskfile.dev/) from the repository root. Each application owns its build configuration. The two Node projects have independent npm lockfiles, and Android uses its Gradle wrapper.
+One resort, three roles, one system. Guests book rooms and services from an Android app, staff run the day from the same app, and admins keep the catalog up to date on Android or the web.
 
-| Directory | Contents |
-| --- | --- |
-| [apps/server](apps/server/README.md) | NestJS API, Prisma migrations, PostgreSQL Compose service |
-| [apps/admin-web-ui](apps/admin-web-ui/README.md) | Waku admin UI and Storybook |
-| [apps/android](apps/android/README.md) | Android client and Gradle modules |
-| [fixtures](fixtures/README.md) | Shared API examples |
-| [docs](docs/) | Architecture and contracts |
+<p>
+  <img src="docs/images/guest-home.jpg" width="24%" alt="Guest home with the next stay and room types">
+  <img src="docs/images/guest-services.jpg" width="24%" alt="Services a guest can book">
+  <img src="docs/images/staff-today.jpg" width="24%" alt="Staff overview of arrivals and current stays">
+  <img src="docs/images/admin-home.jpg" width="24%" alt="Admin menu on Android">
+</p>
 
-## First run
+## Quick start
 
-Use Node.js 24 with npm, Docker with Compose v2 or newer, and Go Task v3. CI uses Task 3.45.4. Install it with `npm install --global @go-task/cli@3.45.4` or follow the [installation guide](https://taskfile.dev/installation/).
-
-For Android and the full repository checks, use JDK 17 as in CI and set `ANDROID_HOME` to an SDK with platform-tools, platform android-37.0 and build-tools 36.0.0. On macOS the usual SDK path is `$HOME/Library/Android/sdk`.
+You need Node.js 24, Docker with Compose v2 and [Go Task](https://taskfile.dev/installation/) v3 (`npm install --global @go-task/cli@3.45.4`). The Android app also needs JDK 17 and an Android SDK; see [Android setup](#android-setup).
 
 ```sh
-task                 # Show available commands
-task doctor          # Check tools for all three apps
-task setup           # Prepare the local demo environment
-task dev             # Start PostgreSQL, the API and admin UI
+task setup                                  # Dependencies, .env, database and base accounts
+npm --prefix apps/server run db:seed:demo   # Rooms, services and bookings dated around today
+task dev                                    # PostgreSQL, API and admin web
+task android:install                        # In another terminal, with an emulator running
 ```
 
-Setup creates `apps/server/.env` with a random JWT secret if missing, installs dependencies, generates Prisma Client, waits for PostgreSQL, applies migrations and seeds demo records. **Check DATABASE_URL before setup** if you have an existing environment. Setup writes to the configured database. Use a local development database only.
+> [!WARNING]
+> `task setup` writes to the database in `apps/server/.env`. Use a local development database only.
 
-Open [the admin UI](http://localhost:3001), [API health](http://localhost:3000/api/v1/health) or [Swagger](http://localhost:3000/api/docs). See the [server guide](apps/server/README.md) for demo accounts. Ctrl+C stops the development servers. Run `task db:down` to stop PostgreSQL and retain its volume.
+| Open | Address |
+| --- | --- |
+| Admin web | http://localhost:3001 |
+| API docs (Swagger) | http://localhost:3000/api/docs |
+| API health | http://localhost:3000/api/v1/health |
 
-## Daily commands
+Sign in with a demo account. The password is `DemoPass123!` for all of them.
+
+| Role | Email |
+| --- | --- |
+| Guest | `an.guest@resort.demo`, `mai.guest@resort.demo` |
+| Staff | `binh.staff@resort.demo` |
+| Admin | `chi.admin@resort.demo` |
+
+## Features by role
+
+| Role | What they can do |
+| --- | --- |
+| **Guest** | Find and book a room, follow the stay and invoice, book services, ask for a custom service and accept or decline the offer, send support requests, chat with staff |
+| **Staff** | Check guests in and out, record payments, handle service bookings, custom offers and support requests, track housekeeping, chat |
+| **Admin** | Manage room types, rooms, services, time slots, photos and staff accounts |
+
+![Room list in the admin web](docs/images/admin-web.png)
+
+## Tech stack
+
+| Part | Built with |
+| --- | --- |
+| [Android app](apps/android/README.md) | Kotlin, Jetpack Compose, Material 3, Ktor, Room, Coil |
+| [API server](apps/server/README.md) | NestJS, Prisma, PostgreSQL 17, WebSocket |
+| [Admin web](apps/admin-web-ui/README.md) | Waku, React, Ant Design, Tailwind CSS, Storybook |
+| Tooling | Go Task, Docker Compose, GitHub Actions |
+
+The Android app and the admin web share the same API. PostgreSQL holds the business data, and Room only caches it on the phone.
+
+## Development
 
 | Command | Purpose |
 | --- | --- |
-| `task install` | Install both Node apps and generate Prisma Client without changing database data |
-| `task web:dev`, `task server:dev` | Start one application |
-| `task web:storybook`, `task web:storybook:build` | Preview components on port 6006 or build static stories |
-| `task android:build`, `task android:install` | Assemble a debug APK or install it on a connected device |
-| `task db:up`, `task db:status`, `task db:migrate`, `task db:seed` | Manage local PostgreSQL and Prisma |
-| `task test`, `task lint`, `task build` | Run the corresponding checks across apps |
-| `task check` | Run all three standard app checks, including builds |
-| `task clean` | Remove generated builds and test outputs while retaining local data |
+| `task` | List every command |
+| `task doctor` | Check that the required tools are installed |
+| `task server:dev`, `task web:dev` | Start one app |
+| `task web:storybook` | Preview web components on port 6006 |
+| `task android:build` | Build the debug APK |
+| `task db:up`, `task db:down` | Start or stop PostgreSQL and keep its data |
+| `task db:migrate`, `task db:seed` | Apply migrations or add the base accounts |
+| `task check` | Run the standard checks and builds for all three apps |
 
-For a single app run `task web:check`, `task server:check` or `task android:check`. CI also runs `task db:migrate db:seed server:test:db` against an isolated PostgreSQL 17 service. Use a dedicated test database for that command because the integration tests write and delete records.
+Use `task server:check`, `task web:check` or `task android:check` for a single app. Database integration tests (`task server:test:db`) write and delete records, so point them at a separate database.
 
-For a physical Android device, pass the API origin through Gradle, for example `task android:build -- -PresortApiBaseUrl=https://resort.example/api/v1`. The emulator defaults to the host API on port 3000.
+### Android setup
+
+Set `ANDROID_HOME` to an SDK with platform-tools, platform android-37.0 and build-tools 36.0.0. The emulator reaches the API on your computer without extra configuration.
+
+For a real phone, connect it to the same Wi-Fi and build with your computer's address:
+
+```sh
+task android:build -- -PresortApiBaseUrl=http://<computer-ip>:3000/api/v1
+```
+
+The APK is written to `apps/android/app/build/outputs/apk/debug/`.
+
+## Production
+
+1. **Configure the server.** In `apps/server/.env`, set `DATABASE_URL`, `ADMIN_WEB_ORIGIN` and a random `JWT_SECRET` of at least 32 bytes. Set `MEDIA_ROOT` to a persistent folder for uploads.
+2. **Start the API.** The seed commands create accounts with a public password, so skip them here.
+
+   ```sh
+   task server:install db:migrate server:build
+   task server:start
+   ```
+
+   To create the first admin, register an account in the app, then promote it in the database:
+
+   ```sql
+   UPDATE users SET role = 'ADMIN' WHERE email = 'you@resort.example';
+   ```
+
+3. **Start the admin web.** The API address is fixed at build time.
+
+   ```sh
+   task web:install
+   VITE_API_BASE_URL=https://resort.example/api/v1 task web:build
+   task web:start
+   ```
+
+4. **Build the app** with `-PresortApiBaseUrl=https://resort.example/api/v1`. The repository has no release signing key, so use the debug APK or sign a release build with your own.
+
+Serve the API and admin web over HTTPS through a reverse proxy that allows WebSocket upgrades on `/ws/messages`. The [deployment guide](apps/server/deploy/README.md) covers push delivery and backups.
+
+## Project layout
+
+| Folder | Contents |
+| --- | --- |
+| `apps/` | Android app, API server and admin web |
+| [`docs/`](docs/README.md) | Scope, business rules, architecture, API contract and diagrams (Vietnamese) |
+| [`fixtures/`](fixtures/README.md) | Shared API examples |

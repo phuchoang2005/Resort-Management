@@ -16,7 +16,7 @@ export class TokenService {
     if (Buffer.byteLength(this.secret) < 32) throw new Error('JWT_SECRET must contain at least 32 bytes');
   }
 
-  sign(userId: string, expiresInSeconds = 900): string {
+  sign(userId: string, expiresInSeconds = 3600): string {
     const header = encode({ alg: 'HS256', typ: 'JWT' });
     const payload = encode({ sub: userId, sid: randomUUID(), iat: Math.floor(Date.now() / 1000), exp: Math.floor(Date.now() / 1000) + expiresInSeconds });
     const input = `${header}.${payload}`;

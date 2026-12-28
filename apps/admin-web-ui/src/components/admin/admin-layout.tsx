@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, ConfigProvider, Layout, Tag, Typography } from "antd";
+import { Button, ConfigProvider, Layout, Typography } from "antd";
 import type { ReactNode } from "react";
 import { Link, useRouter } from "waku";
 import {
@@ -34,9 +34,8 @@ export function AdminLayout({ children }: { children: ReactNode }) {
                 RESORT MANAGEMENT
               </Typography.Text>
               <Typography.Title level={4} style={{ margin: "4px 0 8px" }}>
-                Quản trị Waku
+                Quản trị resort
               </Typography.Title>
-              <Tag color="cyan">Phòng thật · Sprint 2</Tag>
             </div>
             <nav aria-label="Quản trị" className="admin-nav">
               {adminResources.map((resource) => (

@@ -26,7 +26,7 @@ export function Login() {
         <Typography.Text type="secondary">RESORT MANAGEMENT</Typography.Text>
         <Typography.Title level={2}>Đăng nhập quản trị</Typography.Title>
         <Typography.Paragraph type="secondary">
-          Đăng nhập qua NestJS. Tải lại trang cần đăng nhập lại.
+          Quản lý phòng, dịch vụ và nhân viên. Tải lại trang cần đăng nhập lại.
         </Typography.Paragraph>
         {error && (
           <Alert
