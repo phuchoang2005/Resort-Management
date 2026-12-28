@@ -1,4 +1,4 @@
-import { requestFields } from '../requests/requests.service.js';
+import { requestFields } from '../requests/requests.view.js';
 import {
     ConflictException,
     Injectable,
