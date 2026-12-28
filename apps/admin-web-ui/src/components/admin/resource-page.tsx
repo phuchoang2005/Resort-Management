@@ -1,3 +1,5 @@
+"use client";
+
 import { Space, Typography } from "antd";
 import { resourceLabels, type AdminResource } from "../../lib/admin-api";
 import { CatalogClient } from "./catalog-client";
