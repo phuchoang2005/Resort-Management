@@ -1,70 +1,22 @@
-import {
-    ConflictException,
-    Injectable,
-    NotFoundException,
-} from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { Prisma, ServiceBookingStatus } from '@prisma/client';
 import { randomUUID } from 'node:crypto';
 import { validationError } from '../auth/auth.errors.js';
 import { assertBookingAccess } from '../auth/auth.guard.js';
 import type { SafeUser } from '../auth/auth.service.js';
-import { readInvoice } from '../bookings/bookings.service.js';
+import { readInvoice } from '../bookings/bookings.view.js';
 import { slotUsage } from '../catalog/catalog.service.js';
 import { once } from '../idempotency.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { enumValue, objectInput, offsetTime, uuid } from '../request-input.js';
 import { requestText } from '../requests/requests.input.js';
-
-const include = {
-    slot: { include: { service: true } },
-    customRequest: { include: { service: true } },
-    booking: { include: { guest: { select: { fullName: true } }, room: true } },
-} satisfies Prisma.ServiceBookingInclude;
-
-function item(
-    row: Prisma.ServiceBookingGetPayload<{ include: typeof include }>,
-) {
-    const {
-        id,
-        bookingId,
-        slotId,
-        startsAt,
-        status,
-        source,
-        participants,
-        specialInstructions,
-        cancelReason,
-    } = row;
-    const service = row.slot?.service ?? row.customRequest?.service;
-    return {
-        id,
-        bookingId,
-        slotId,
-        startsAt,
-        status,
-        source,
-        participants,
-        specialInstructions,
-        cancelReason,
-        priceSnapshotVnd: Number(row.priceSnapshotVnd),
-        serviceId: service?.id ?? null,
-        serviceName: service?.name ?? 'Dịch vụ riêng',
-    };
-}
-
-const body = (code: string, message: string) => ({
-    error: { code, message, details: {} },
-});
-const notFound = () =>
-    new NotFoundException(body('NOT_FOUND', 'Không tìm thấy dữ liệu'));
-const conflict = (code: string, message: string) =>
-    new ConflictException(body(code, message));
-const invalidState = () =>
-    conflict(
-        'INVALID_STATE',
-        'Không thể thực hiện thao tác ở trạng thái hiện tại',
-    );
-const started = () => conflict('SERVICE_ALREADY_STARTED', 'Dịch vụ đã bắt đầu');
+import {
+    conflict,
+    invalidState,
+    notFound,
+    started,
+} from './service-bookings.rules.js';
+import { include, item } from './service-bookings.view.js';
 
 // Midnight at the resort (UTC+7, no daylight saving).
 function resortDay(date: unknown) {

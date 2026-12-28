@@ -34,7 +34,7 @@ import {
 } from '../auth/auth.guard.js';
 import { RoomDto, RoomTypeDto } from '../catalog/catalog.dto.js';
 import { BookingDto, InvoiceDto } from './bookings.controller.js';
-import { BookingsService } from './bookings.service.js';
+import { StaffBookingsService } from './staff-bookings.service.js';
 
 class StaffBookingDto extends BookingDto {
     @ApiProperty() guestName!: string;
@@ -78,7 +78,7 @@ class CheckOutDto extends CheckInDto {
 @Roles(Role.STAFF)
 @Controller('staff')
 export class StaffBookingsController {
-    constructor(private readonly bookings: BookingsService) {}
+    constructor(private readonly bookings: StaffBookingsService) {}
 
     @Get('bookings')
     @ApiQuery({
