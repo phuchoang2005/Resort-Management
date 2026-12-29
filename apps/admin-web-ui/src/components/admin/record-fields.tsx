@@ -118,7 +118,13 @@ export function Fields({
               <Form.Item
                 name="initialPassword"
                 label="Mật khẩu ban đầu"
-                rules={[{ required: true, min: 8 }]}
+                rules={[
+                  {
+                    required: true,
+                    min: 8,
+                    message: "Mật khẩu cần ít nhất 8 ký tự.",
+                  },
+                ]}
               >
                 <Input.Password autoComplete="new-password" />
               </Form.Item>

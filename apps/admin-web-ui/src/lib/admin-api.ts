@@ -87,7 +87,11 @@ export function createLiveAdminApi(token: string): AdminApi {
           : response.status === 409
             ? "Không thể lưu do xung đột"
             : parsed.error.code;
-      throw new Error(`${prefix}: ${parsed.error.message}`);
+      throw new Error(
+        parsed.error.message === prefix
+          ? prefix
+          : `${prefix}: ${parsed.error.message}`,
+      );
     }
     return body;
   }
@@ -158,10 +162,7 @@ export async function loginAdmin(
     body: JSON.stringify({ email, password }),
   });
   const body: unknown = await response.json();
-  if (!response.ok)
-    throw new Error(
-      `${parseApiError(body).error.code}: ${parseApiError(body).error.message}`,
-    );
+  if (!response.ok) throw new Error(parseApiError(body).error.message);
   if (
     !body ||
     typeof body !== "object" ||

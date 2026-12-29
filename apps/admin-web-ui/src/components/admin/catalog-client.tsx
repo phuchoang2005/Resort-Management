@@ -69,17 +69,19 @@ export function CatalogClient({ resource }: { resource: AdminResource }) {
         onCreate={() => setEditing({ resource })}
         onEdit={(record) => setEditing({ resource, record })}
       />
-      <RecordModal
-        api={api}
-        onUnauthorized={logout}
-        editState={editing}
-        catalog={catalog}
-        onClose={() => setEditing(undefined)}
-        onSaved={async () => {
-          await reload();
-          setEditing(undefined);
-        }}
-      />
+      {editing && (
+        <RecordModal
+          api={api}
+          onUnauthorized={logout}
+          editState={editing}
+          catalog={catalog}
+          onClose={() => setEditing(undefined)}
+          onSaved={async () => {
+            await reload();
+            setEditing(undefined);
+          }}
+        />
+      )}
     </>
   );
 }
