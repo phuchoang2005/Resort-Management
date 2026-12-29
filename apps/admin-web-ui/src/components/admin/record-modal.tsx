@@ -1,6 +1,6 @@
 "use client";
 import { Alert, Form, Image, Modal, message } from "antd";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
   emptyDraft,
   hasPhoto,
@@ -38,14 +38,6 @@ export function RecordModal({
     resource && editState.record
       ? catalog[resource].find((item) => item.id === editState.record?.id)
       : undefined;
-  useEffect(() => {
-    if (resource) {
-      form.resetFields();
-      form.setFieldsValue(record ? recordDraft(record) : emptyDraft(resource));
-      setSaveError(undefined);
-      setPhoto(undefined);
-    }
-  }, [form, record, resource]);
   if (!resource) return null;
   const currentPhoto = record && "photo" in record ? record.photo : null;
   const submit = async () => {
@@ -96,7 +88,11 @@ export function RecordModal({
           style={{ marginBottom: 16 }}
         />
       )}
-      <Form form={form} layout="vertical" preserve={false}>
+      <Form
+        form={form}
+        layout="vertical"
+        initialValues={record ? recordDraft(record) : emptyDraft(resource)}
+      >
         <Fields editing={!!record} resource={resource} catalog={catalog} />
         {hasPhoto(resource) && (
           <Form.Item

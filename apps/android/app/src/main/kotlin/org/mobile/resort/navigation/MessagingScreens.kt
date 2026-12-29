@@ -71,6 +71,7 @@ fun MessagingInbox(
     var selectedStay by remember(initialBookingId) { mutableStateOf(initialBookingId) }
     var contacts by remember { mutableStateOf<List<MessageContact>>(emptyList()) }
     var conversations by remember { mutableStateOf<List<ConversationPreview>>(emptyList()) }
+    var peerNames by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
     var loading by remember { mutableStateOf(true) }
     var error by remember { mutableStateOf<String?>(null) }
     var opening by remember { mutableStateOf<String?>(null) }
@@ -107,6 +108,18 @@ fun MessagingInbox(
             if (stays.isNotEmpty()) error = cause.message
         }
     }
+    val bookingIds = conversations.map { it.bookingId }.toSet()
+    LaunchedEffect(api, bookingIds) {
+        bookingIds.forEach { bookingId ->
+            try {
+                peerNames += api.contacts(bookingId).associate { it.id to it.fullName }
+            } catch (cause: CancellationException) {
+                throw cause
+            } catch (_: Exception) {
+                // Contacts of a finished stay are closed, the generic title stays
+            }
+        }
+    }
     LaunchedEffect(api) {
         while (isActive) {
             try {
@@ -129,9 +142,10 @@ fun MessagingInbox(
             item { if (loading) CircularProgressIndicator() }
             item { error?.let { Text(it, color = MaterialTheme.colorScheme.error) } }
             item { Text("Hội thoại", style = MaterialTheme.typography.titleLarge) }
+            if (!loading && error == null && conversations.isEmpty()) item { Text("Chưa có hội thoại nào.") }
             items(conversations, key = { it.id }) { conversation ->
                 val peerId = conversation.memberIds.firstOrNull { it != userId }.orEmpty()
-                val label = contacts.firstOrNull { it.id == peerId }?.fullName ?: "Hội thoại ${conversation.id.take(8)}"
+                val label = peerNames[peerId] ?: "Hội thoại đã kết thúc"
                 Card(onClick = { onOpenThread(conversation.id) }, modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp)) {
                         Text(label, style = MaterialTheme.typography.titleMedium)

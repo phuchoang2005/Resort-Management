@@ -4,6 +4,7 @@ import io.ktor.client.HttpClient
 import io.ktor.client.engine.okhttp.OkHttp
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.serialization.kotlinx.json.json
+import java.io.IOException
 import kotlinx.serialization.json.Json
 
 object ApiClientFactory {
@@ -23,6 +24,16 @@ object ApiClientFactory {
 
     val client: HttpClient by lazy {
         HttpClient(OkHttp) {
+            engine {
+                // Screens show the message as is, and OkHttp's own is English with the server address.
+                addInterceptor { chain ->
+                    try {
+                        chain.proceed(chain.request())
+                    } catch (e: IOException) {
+                        throw IOException("Không kết nối được máy chủ. Hãy kiểm tra mạng.", e)
+                    }
+                }
+            }
             install(ContentNegotiation) { json(Json { ignoreUnknownKeys = true }) }
         }
     }

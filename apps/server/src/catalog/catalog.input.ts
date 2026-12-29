@@ -1,6 +1,6 @@
 import { Prisma, RoomStatus } from '@prisma/client';
 import { validationError } from '../auth/auth.errors.js';
-import { offsetTime } from '../request-input.js';
+import { maxInt, offsetTime } from '../request-input.js';
 
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 type Data = Record<string, unknown>;
@@ -21,7 +21,8 @@ export function fields(
     return data;
 }
 export function string(value: unknown): string {
-    if (typeof value !== 'string' || !value.trim()) throw validationError();
+    if (typeof value !== 'string' || !value.trim() || value.includes('\0'))
+        throw validationError();
     return value.trim();
 }
 function positive(value: unknown): number {
@@ -54,7 +55,7 @@ export function roomTypeData(
     if ('description' in data)
         result.description =
             data.description === null ? null : string(data.description);
-    if ('capacity' in data) result.capacity = positive(data.capacity);
+    if ('capacity' in data) result.capacity = count(data.capacity);
     if ('nightlyPriceVnd' in data)
         result.nightlyPriceVnd = BigInt(positive(data.nightlyPriceVnd));
     if ('active' in data) result.active = boolean(data.active);
@@ -79,7 +80,7 @@ export function roomData(
 }
 function count(value: unknown) {
     const n = positive(value);
-    if (n > 2147483647) throw validationError();
+    if (n > maxInt) throw validationError();
     return n;
 }
 
