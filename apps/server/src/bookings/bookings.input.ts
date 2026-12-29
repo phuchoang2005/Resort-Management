@@ -1,4 +1,5 @@
 import { validationError } from '../auth/auth.errors.js';
+import { maxInt } from '../request-input.js';
 
 export const uuid =
     /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -42,7 +43,8 @@ export function dates(input: Record<string, unknown>): Dates {
         nights < 1 ||
         typeof input.guests !== 'number' ||
         !Number.isSafeInteger(input.guests) ||
-        input.guests < 1
+        input.guests < 1 ||
+        input.guests > maxInt
     )
         throw validationError();
     return {

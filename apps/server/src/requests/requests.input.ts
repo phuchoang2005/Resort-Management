@@ -26,6 +26,7 @@ export function requestText(
     // PostgreSQL varchar limits count Unicode code points.
     if (
         normalized === null ||
+        normalized.includes('\0') ||
         (required && !normalized) ||
         Array.from(normalized).length > maxLength
     ) {
