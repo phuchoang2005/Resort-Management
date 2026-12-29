@@ -18,7 +18,7 @@ object ApiErrorMapper {
         when (error) {
             is ApiException ->
                 when (error.code) {
-                    "VALIDATION_ERROR" -> "Dữ liệu không hợp lệ: ${error.message}"
+                    "VALIDATION_ERROR" -> "${error.message}. Hãy kiểm tra lại các ô đã nhập."
                     "INVALID_STATE" -> "Không thể lưu do xung đột: ${error.message}"
                     "UNAUTHENTICATED" -> "Phiên đăng nhập đã hết hạn."
                     "FORBIDDEN" -> "Bạn không có quyền quản trị."
