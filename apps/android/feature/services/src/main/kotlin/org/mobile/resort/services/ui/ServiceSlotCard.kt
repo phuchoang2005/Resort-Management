@@ -40,7 +40,7 @@ fun ServiceSlotCard(
             ),
     ) {
         Row(
-            Modifier.padding(14.dp),
+            Modifier.fillMaxWidth().padding(14.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
