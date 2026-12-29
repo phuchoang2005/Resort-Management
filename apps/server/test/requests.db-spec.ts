@@ -287,7 +287,7 @@ describe('Phase 1 request APIs against PostgreSQL', () => {
             status: 'DONE',
             resolutionNote: 'Đã giao',
             assignedTo: winner,
-            guestName: 'Nguyễn An',
+            guestName: 'Trần Nguyễn Đăng Khoa',
             roomNumber: 'A101',
             history: [
                 { toStatus: 'NEW' },

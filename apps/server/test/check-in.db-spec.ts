@@ -416,7 +416,7 @@ describe('staff check-in and invoice API against PostgreSQL', () => {
         expect(bookings.body.items).toContainEqual(
             expect.objectContaining({
                 id: booking.id,
-                guestName: 'Nguyễn An',
+                guestName: 'Trần Nguyễn Đăng Khoa',
                 roomNumber: room.number,
                 status: 'CHECKED_IN',
             }),
