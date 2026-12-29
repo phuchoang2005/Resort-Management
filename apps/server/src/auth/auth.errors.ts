@@ -11,8 +11,8 @@ const body = (code: string, message: string) => ({
 
 export const validationError = () =>
     new BadRequestException(body('VALIDATION_ERROR', 'Dữ liệu không hợp lệ'));
-export const unauthenticated = () =>
-    new UnauthorizedException(body('UNAUTHENTICATED', 'Chưa xác thực'));
+export const unauthenticated = (message = 'Chưa xác thực') =>
+    new UnauthorizedException(body('UNAUTHENTICATED', message));
 export const forbidden = () =>
     new ForbiddenException(body('FORBIDDEN', 'Không có quyền truy cập'));
 export const emailConflict = () =>

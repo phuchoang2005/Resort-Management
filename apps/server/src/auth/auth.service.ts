@@ -32,6 +32,7 @@ function email(value: unknown): string {
     const normalized = value.trim().toLowerCase();
     if (
         normalized.length > 254 ||
+        normalized.includes('\0') ||
         !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalized)
     )
         throw validationError();
@@ -54,6 +55,7 @@ export class AuthService {
             data.password.length > 128 ||
             typeof data.fullName !== 'string' ||
             !data.fullName.trim() ||
+            data.fullName.includes('\0') ||
             data.fullName.trim().length > 100
         )
             throw validationError();
@@ -92,7 +94,7 @@ export class AuthService {
             !user.active ||
             !(await compare(data.password, user.passwordHash))
         )
-            throw unauthenticated();
+            throw unauthenticated('Email hoặc mật khẩu không đúng');
         return { accessToken: this.tokens.sign(user.id), user: safeUser(user) };
     }
 }
