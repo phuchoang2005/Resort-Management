@@ -170,8 +170,8 @@ fun MessagingInbox(
             }
             items(contacts, key = { it.id }) { contact ->
                 Card(modifier = Modifier.fillMaxWidth()) {
-                    Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Column {
+                    Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Column(Modifier.weight(1f)) {
                             Text(contact.fullName, style = MaterialTheme.typography.titleMedium)
                             Text(roleLabel(contact.role), style = MaterialTheme.typography.bodySmall)
                         }

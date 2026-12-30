@@ -14,31 +14,31 @@ try {
         {
             id: '11111111-1111-4111-8111-111111111111',
             email: 'an.guest@resort.demo',
-            fullName: 'Nguyễn An',
+            fullName: 'Trần Nguyễn Đăng Khoa',
             role: Role.GUEST,
         },
         {
             id: '22222222-2222-4222-8222-222222222222',
             email: 'binh.staff@resort.demo',
-            fullName: 'Trần Bình',
+            fullName: 'Phạm Nguyễn Thanh Sơn',
             role: Role.STAFF,
         },
         {
             id: '33333333-3333-4333-8333-333333333333',
             email: 'chi.admin@resort.demo',
-            fullName: 'Lê Chi',
+            fullName: 'Lê Nguyễn Hoàng Phúc',
             role: Role.ADMIN,
         },
         {
             id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
             email: 'mai.guest@resort.demo',
-            fullName: 'Mai Nguyễn',
+            fullName: 'Phạm Nguyễn Anh Tuấn',
             role: Role.GUEST,
         },
         {
             id: 'c1000000-0000-4000-8000-000000000004',
             email: 'dung.staff@resort.demo',
-            fullName: 'Phạm Dũng',
+            fullName: 'Tạ Duy Trung',
             role: Role.STAFF,
         },
     ]) {

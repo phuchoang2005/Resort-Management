@@ -419,7 +419,7 @@ describe('service booking API against PostgreSQL', () => {
         expect(queue.body.items).toMatchObject([
             {
                 id: catalog.body.id,
-                guestName: 'Nguyễn An',
+                guestName: 'Trần Nguyễn Đăng Khoa',
                 roomNumber: expect.any(String),
                 serviceName: 'Spa test',
             },

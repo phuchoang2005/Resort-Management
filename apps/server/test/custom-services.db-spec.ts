@@ -313,7 +313,11 @@ describe('custom service request API against PostgreSQL', () => {
             second,
         ]);
         expect(await items('?status=OFFERED')).toEqual([
-            { ...sent.body, guestName: 'Nguyễn An', roomNumber: room.number },
+            {
+                ...sent.body,
+                guestName: 'Trần Nguyễn Đăng Khoa',
+                roomNumber: room.number,
+            },
         ]);
         await get('/staff/custom-service-requests?status=DONE', staffId).expect(
             400,
